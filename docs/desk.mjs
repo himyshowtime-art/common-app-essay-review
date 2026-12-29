@@ -2,10 +2,10 @@ import {families,familyFor} from './families.mjs?v=13';
 import {draft,feedback} from './teacher.mjs?v=13';
 import {example,exampleReview} from './example.mjs?v=13';
 import {readerReport,taskText,localOverview} from './reader.mjs?v=13';
-import {drawReport} from './pane.mjs?v=14';
+import {drawReport} from './pane.mjs?v=15';
 import db from './data.mjs?v=13';
 import {review} from './engine.mjs?v=13';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=14';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=15';
 import {interpret,counter} from './flow.mjs?v=13';
 
 const $=id=>document.getElementById(id);

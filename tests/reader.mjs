@@ -167,3 +167,17 @@ console.log('School-specific evidence, distinct gaps, teacher comments and live-
 const steps=ladder[3].priorities.map(p=>p.step).join(' ');
 assert(steps.includes('硝酸盐浓度')&&steps.includes('雨后多久')&&!steps.includes('进组愿望'));
 assert(!ladder[4].priorities.some(p=>p.step.includes('雨后多久')));
+
+// Only student-specific assessment belongs above the teaching appendix.
+const report14=reportRows(r);
+const appendix14=report14.findIndex(a=>a.s.startsWith('附录'));
+assert(appendix14>report14.findIndex(a=>a.s==='分项评分与证据'));
+assert(!report14.some(a=>a.s.includes('常见不足') || a.bg));
+assert(!xml.includes('<w:shd'));
+assert(report14.some(a=>a.cells?.[2]==='为什么这样评'&&a.cells[3]==='下一稿怎么改'));
+for(const m of r.metrics){
+ assert(report14.slice(0,appendix14).some(a=>a.cells?.[0]===m.name&&a.cells[2].includes(m.reason)&&a.cells[3]===m.direction));
+}
+assert(report14.slice(appendix14).some(a=>a.s.includes('换一所学校，我的计划')));
+const noPrompt=localOverview(review({essay:'I moved the microphone.',prompt:''},{dimensions:true}));
+assert(!reportRows(noPrompt).some(a=>a.s.includes('把原题拆开')));

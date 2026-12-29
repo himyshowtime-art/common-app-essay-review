@@ -36,6 +36,9 @@ const prompts={
  spark:'在这么短的回答里，哪个细节最容易让人记住我？',judgment:'我作出了什么判断，依据是什么？'
 };
 export function readingGuide(r,m){
+ if(m.key==='answer'&&m.name==='主旨与取材'){
+  return {question:'读完后，别人能用一句话说出我最想让他们记住什么吗？哪个细节支撑了它？',example:''};
+ }
  const item=r.type==='school'&&!r.location?school[m.key]:undefined;
  return {question:item?.[0]||(r.location&&place[m.key])||prompts[m.key]||m.high,example:item?.[1]||''};
 }

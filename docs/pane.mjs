@@ -1,5 +1,5 @@
 import {evidenceRows,guideFor} from './links.mjs?v=13';
-import {readingGuide} from './clarity.mjs?v=14';
+import {readingGuide} from './clarity.mjs?v=15';
 
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{

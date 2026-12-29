@@ -1,4 +1,4 @@
-import {readingGuide} from './clarity.mjs?v=14';
+import {readingGuide} from './clarity.mjs?v=15';
 import {evidenceRows,guideFor} from './links.mjs?v=13';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -83,7 +83,7 @@ export function reportRows(r){
  });
  put(r.reader?'分数仅供改稿参考。':'本机根据文字线索估分，可能漏读上下文。分数仅供改稿参考。',10,dim);
  subtitle('维度评分',true);
- put('先看你最想改的那一项。每一分的依据都可以在后面的「分项评分与证据」里找到。',10.5,dim,false,8);
+ put('每行对应一个维度。想对照自己的原文，可以翻到「分项评分与证据」。',10.5,dim,false,8);
  row(['评估维度','得分','为什么这样评','下一稿怎么改'],true);
  for(const m of r.metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 这项得分受现有选校证据限制。':''),m.direction]);
  put('合计    '+r.score+' / 100',12,title,true,4,{head:true});
@@ -210,7 +210,13 @@ export async function makePDF(r){
    for(const word of para.match(/[a-zA-Z0-9'’.-]{1,32}|\s+|./gu)||[]){
     const tokens=c.measureText(word).width>width?[...word]:[word];
     for(const tok of tokens){
-     if(c.measureText(line+tok).width>width&&line.trim()){lines.push(line.trimEnd());line=tok.trimStart();}
+     if(c.measureText(line+tok).width>width&&line.trim()){
+      // Keep closing punctuation with the preceding Chinese phrase.
+      const tail=/[，。！？、：；）】》”’]/u.test(tok)?line.match(/[\p{Script=Han}]{1,2}$/u)?.[0]:null;
+      if(tail&&line.length>tail.length){
+       lines.push(line.slice(0,-tail.length).trimEnd());line=tail+tok;
+      }else{lines.push(line.trimEnd());line=tok.trimStart();}
+     }
      else line+=tok;
     }
    }
