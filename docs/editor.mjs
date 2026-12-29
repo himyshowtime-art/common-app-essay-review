@@ -311,7 +311,9 @@ function diagnose(l,ctx,x){
  if(type==='thanks'&&f.you&&f.feeling)return keep('保留直接称呼','读到 '+a+' 时，对方能知道这封信是写给自己的。'+(next?'下一句的 '+quote(phrase(next.s))+' 应当是对方能想起来的一件事。':'把这句留在信末，让感谢落到具体的人身上。'));
  if(type==='roommate'&&f.you&&f.concrete)return keep('给室友一个认识你的入口',a+' 是对方可以接话的生活细节。留在这里，读者可以想象你们同住的情景。');
  if((type==='dialogue'||type==='community')&&/disagreed|opposing views|不同意|意见不合/i.test(s)&&!/(?:wanted|thought|while|argued|believed|认为|主张)/i.test(s))return need('让读者知道两个人各自的主张','“'+concept+'” 点出了分歧主题。把这句的后半段换成两个并列的主张，先写对方为什么支持这个方案，再写你的顾虑。');
- if(specific&&/\b(?:percent|increas|decreas|reduc|doubled|raised|grew|improved|saved)\w*|%|提高|增长|降低|减少/i.test(s)&&!/\b(?:from|before|after|over|between|within|compared|since|months?|years?|weeks?)\b|从|相比|每|个月|年内/i.test(s))
+ const numberComparison=/\b(?:from|before|after|between|within|compared|since|than|vs\.?|versus|relative to|baseline|months?|years?|weeks?)\b|相比|同比|环比|上周|去年|上个月|此前|从.{0,12}到/i;
+ const nearBaseline=specific&&[prev,next].some(x=>x&&x.s.includes(specific)&&numberComparison.test(x.s));
+ if(specific&&/\b(?:percent|increas|decreas|reduc|doubled|raised|grew|improved|saved)\w*|%|提高|增长|降低|减少/i.test(s)&&!numberComparison.test(s)&&!nearBaseline)
   return need('给数字补一个比较基准','保留 '+quote(specific)+'。紧挨着它写清与哪一次记录相比、统计了多长时间。如果只有一次观察，就把变化写成那一次的结果。');
  if((type==='lead'||type==='activity'||type==='contribution')&&/^(?:we |our |我们)/i.test(s)&&!/\bI\b|我负责/.test(s)&&!lines.some(z=>/^I\b/.test(z.s)&&actionObject(z.s)))
   return need('把个人分工和集体结果分开','保留团队对 '+a+' 的共同贡献。在这句后面写一项你亲手完成的工作。不要把原句的 “we” 直接改成 “I”。');

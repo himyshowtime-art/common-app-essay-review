@@ -1,4 +1,4 @@
-import {splitDraft,isLocation,isNW,placeRE,visitRE,genericRE,editAll,overview,phrase,position} from './editor.mjs?v=4';
+import {splitDraft,isLocation,isNW,placeRE,visitRE,genericRE,editAll,overview,phrase,position} from './editor.mjs?v=7';
 import db from './data.mjs';
 export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
 export const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'‐‑-][\p{L}\p{N}]+)*/gu)||[]).filter(w=>!han(w)).length;

@@ -1,10 +1,10 @@
 import {example,exampleReview} from './example.mjs?v=6';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=6';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=7';
 import {drawSummary,drawNotes} from './pane.mjs?v=6';
-import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=4';
+import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=7';
 import {availability,deviceReview,applyEdits,validateEdits} from './deep.mjs?v=4';
 import db from './data.mjs';
-import {review} from './engine.mjs?v=5';
+import {review} from './engine.mjs?v=7';
 import {makeWord,makePDF,readFile} from './formats.mjs?v=6';
 import {interpret,counter} from './flow.mjs?v=5';
 

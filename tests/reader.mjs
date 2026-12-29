@@ -24,6 +24,11 @@ assert(xml.includes(r.doubt));assert.equal((xml.match(/<w:commentRangeStart/g)||
 assert(!reportRows(r,true).map(a=>a.s).join('').includes(r.summary));
 assert(taskText(original).includes('impression'));
 const local=localOverview(original);
+assert(local.doubt.includes('make a positive impact'));
+assert(local.summary.includes('almost identical'));
+assert(!local.lines.some(x=>x.title.includes('比较基准')));
+const missing=review({prompt:example.prompt,essay:'We raised attendance by 52%. I kept a record of the students who came to each class.'});
+assert(missing.lines[0].title.includes('比较基准'));
 assert(!local.reader&&local.doubt&&local.summary!==local.lines[0].why);
 for(const change of [a=>a.edits.pop(),a=>a.marks.pop(),a=>a.edits[1].anchor='unseen',a=>a.marks[0].rate=120,a=>a.priorities[0].id=88,a=>a.doubt='',a=>a.edits[2].text='I ran 211 experiments.']){
  const x=structuredClone(exampleReview);change(x);assert.throws(()=>readerReport(original,x));
