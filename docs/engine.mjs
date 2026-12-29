@@ -17,11 +17,13 @@ export function limits(q){
 }
 export function detect(q){
  const match=r=>r.test(q);
+ if(match(/^why (?:major|this field)\b/i)&&!match(/\bat \w|school|university|college|学校/i))return 'major';
+ if(match(/why (?:school|college|us)\b|^为什么.{0,4}(?:选校|这所学校)/i)&&!match(/major|study|专业|学科/i))return 'school';
  if(match(/roommate|室友/i))return 'roommate';
  if(match(/thank.{0,3}you|note of gratitude|感谢/i))return 'thanks';
  if(match(/opposing|disagree|across differences|difference of opinion|different viewpoint|分歧|不同观点/i))return 'dialogue';
  if(match(/non.negotiable|不可妥协/i))return 'principle';
- if(match(/joy|happiness|快乐|开心/i))return 'joy';
+ if(match(/\bjoy\b|happiness|快乐|开心/i))return 'joy';
  if(match(/what.*teach a class|dream up|开设一门/i))return 'project';
  if(match(/open curriculum|successful college experience|开放课程/i))return 'learning';
  if(match(/challenge you|difficult|adversity|obstacle|setback|困难|挑战|挫折/i))return 'challenge';
@@ -31,16 +33,17 @@ export function detect(q){
   return 'community';
  }
  if(match(/contribut|贡献/i))return 'contribution';
- if(match(/leadership|led a|领导力/i))return 'lead';
+ if(match(/leadership|\bled a\b|领导力/i))return 'lead';
  if(match(/extracurricular|activity|responsibilit|课外|活动/i))return 'activity';
- if(match(/intellectual|topic or idea|excited about learning|学术想法|好奇/i)&&!match(/at [A-Z]|our curriculum/))return 'idea';
+ if(match(/intellectual|topic or idea|excited about learning|学术想法|好奇/i)&&!match(/\bat [A-Z]|our curriculum/))return 'idea';
  if(match(/future goals|career goals|hope to use|职业目标/i))return 'goals';
  if(match(/major|study|academic area|field of|discipline|academi[c]|engineering|专业|学科/i)){
-  if(match(/at [A-Z]|our (?:college|university|program)|programs offered|and why (?:this|[A-Z])|at our|在.{1,10}(?:探索|学习)|这所学校/))return 'combined';
+  if(match(/\bat [A-Z]|our (?:college|university|program)|programs offered|and why (?:this|[A-Z])|\bat our|\bat (?:this|your) (?:school|college|university)|在.{1,10}(?:探索|学习)|这所学校/))return 'combined';
   return 'major';
  }
  if(match(/background|identity|raised|growing up|成长|身份/i))return 'identity';
- if(match(/why (?:us|this|our)|good fit|attend|university|college|why [A-Z][a-z]+[?？]|选校|这所学校/i))return 'school';
+ if(match(/why (?:us|this|our)|good fit|attend|university|college|选校|这所学校|为什么.{0,12}大学|为什么选择/i))return 'school';
+ if(match(/^(?:why\b|为什么)/i)&&Object.values(db.schools).some(c=>[...c.name.split(' · '),...c.alias.split(',')].some(v=>v.length>=2&&q.toLowerCase().includes(v.toLowerCase()))))return 'school';
  if(match(/short take|characters|列出|list (?:five|the|a)/i))return 'short';
  return 'other';
 }
@@ -123,10 +126,11 @@ export function review(input){
   if(key==='focus'&&parts.length===1){rate=75;reason='单句只检查是否集中回应题目。';}
   if(weak&&['choice','fit','motive','voice'].includes(key)){rate=Math.min(rate,70);reason+='有常见概括语，核对能否换成个人理由。';anchor=weak;}
   if(!mini&&parts.length<3&&rate>70&&key!=='economy')rate-=12;
+  if(repeats.length&&['focus','voice','thinking'].includes(key)){rate=Math.min(rate,60);reason+='有重复句，请检查是否推进了同一个问题。';}
   if(key==='resource'&&!count('school')&&!campus){rate=count('resource')?74:40;reason='未指定学校，请核对资源名称和适用资格。';}
   return {key,name:d.name,weight,rate,points:round(weight*rate/100),reason,...clip(anchor)};
  });
- const score=Math.round(metrics.reduce((n,m)=>n+m.points,0)),strong=best([]),used=new Set(),tasks=[];
+ const score=Math.round(round(metrics.reduce((n,m)=>n+m.points,0))),strong=best([]),used=new Set(),tasks=[];
  const task=(key,title,action,ask,source)=>{
    if(tasks.length>=(mini?2:3)||tasks.some(t=>t.key===key)||!source)return;
    used.add(source);tasks.push({key,title,action,ask,...clip(source)});
@@ -143,7 +147,6 @@ export function review(input){
   task(m.key,'复核'+d.name,'从这句入手，检查能否做到「'+d.high+'」。'+(m.rate<75?'先用一件真实的小事说明。':'已经交代清楚的部分不用再扩写。'),d.ask,e);
  }
  const ref=db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
- const weakPoint=metrics.slice().sort((a,b)=>(100-b.rate)*b.weight-(100-a.rate)*a.weight)[0];
- const explain=strong.val>=3?'这里能看到'+['act','concrete','turn','method','inquiry','self'].filter(k=>strong.f[k]).slice(0,3).map(k=>titles[k]).join('和')+'，改稿时可以优先保留。':'这是可以展开的一句。核对它是否提供了只有你能讲出的信息。';
- return {type,score,metrics,tasks,warnings,essay,prompt:q,paras,keep:{...clip(strong),why:explain},school:campus?.name||'通用评阅',name:profile.name,focus:preset?.guide||profile.guide,parts:preset?.parts||[],example:ref?.lesson||'',summary:'先看第 '+tasks[0].p+' 段的「'+tasks[0].title+'」。'+weakPoint.name+'这一项还可以再核对。',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
+ const explain=strong.val>=3?'这里能看到'+['act','concrete','turn','method','inquiry','self'].filter(k=>strong.f[k]).slice(0,3).map(k=>titles[k]).join('、')+'，改稿时可以优先保留。':'这是可以展开的一句。核对它是否提供了只有你能讲出的信息。';
+ return {type,score,metrics,tasks,warnings,essay,prompt:q,paras,keep:{...clip(strong),why:explain},school:campus?.name||'通用评阅',name:profile.name,focus:preset?.guide||profile.guide,parts:preset?.parts||[],example:ref?.lesson||'',summary:'建议先看第 '+tasks[0].p+' 段。'+tasks[0].ask,length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
 }

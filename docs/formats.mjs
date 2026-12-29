@@ -73,7 +73,7 @@ export function reportRows(r){
  r.paras.forEach((s,i)=>{
   let notes=r.tasks.map((t,j)=>({...t,id:j+1})).filter(t=>t.p===i+1);
   put((i+1)+'    '+s,11,ink,false,6,{notes});
-  notes.forEach(t=>put('批注 '+t.id+'    '+t.title+'  ·  '+t.ask,10,gold,false,6,{bg:'FFF5DE'}));
+  notes.forEach(t=>put('批注 '+t.id+'    '+t.title+'  ·  “'+Array.from(t.quote).slice(0,44).join('')+(Array.from(t.quote).length>44?'…':'')+'”\n'+t.ask,10,gold,false,6,{bg:'FFF5DE'}));
  });
  heading('评分依据');
  for(let t of r.metrics)put(t.name+'  '+t.points+'/'+t.weight+'    '+t.reason,10,ink,false,4);
@@ -111,8 +111,9 @@ export function pdfBytes(pages){
  const stream=(p,raw)=>join([bytes('<< '+p+' /Length '+raw.length+' >>\nstream\n'),raw,bytes('\nendstream')]);
  add('<< /Type /Catalog /Pages 2 0 R >>');add('');
  add('<< /Type /Font /Subtype /Type0 /BaseFont /STSong-Light /Encoding /UniGB-UCS2-H /DescendantFonts [4 0 R] /ToUnicode 5 0 R >>');
- add('<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> /DW 1000 >>');
+ add('<< /Type /Font /Subtype /CIDFontType0 /BaseFont /STSong-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (GB1) /Supplement 4 >> /FontDescriptor 6 0 R /DW 1000 >>');
  add(stream('',bytes('/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange 1 beginbfrange <0000> <FFFF> <0000> endbfrange endcmap CMapName currentdict /CMap defineresource pop end end')));
+ add('<< /Type /FontDescriptor /FontName /STSong-Light /Flags 6 /FontBBox [-25 -254 1000 880] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 880 /StemV 80 >>');
  const nums=[];
  for(const page of pages){
   const image=add(stream('/Type /XObject /Subtype /Image /Width '+page.w+' /Height '+page.h+' /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /DCTDecode',page.raw));

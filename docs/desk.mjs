@@ -1,6 +1,6 @@
 import db from './data.mjs';
-import {review,words,han,limits,detect} from './engine.mjs';
-import {makeWord,makePDF,readFile} from './formats.mjs';
+import {review,words,han,limits,detect} from './engine.mjs?v=2';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=2';
 const $=id=>document.getElementById(id);
 const el=(tag,s,cls='')=>{let e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 let result=null,edited=false,pick='',active=false,manual=false,min=0,target=0;
