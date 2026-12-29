@@ -4,8 +4,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
-<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./desk.css">
-<script type="module" src="./desk.mjs?v=2"></script></head>
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./desk.css?v=3">
+<script type="module" src="./desk.mjs?v=3"></script></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
 <symbol id="upload" viewBox="0 0 24 24"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 3v13M6 9l6-6 6 6"/></symbol>
@@ -49,21 +49,24 @@
 </div>
 </section>
 <section id="output" aria-label="评分与反馈">
-<div class="heading"><h2>批改反馈</h2><span class="pill" id="state">等待提交</span></div>
+<div class="heading"><h2>全文精批</h2><span class="pill" id="state">等待提交</span></div>
 <div class="empty" id="empty">
 <img src="./reading.svg" alt="" width="232" height="178">
-<h3>你的批改报告将显示在这里</h3>
-<p>查看分项得分、原句点评和优先修改建议，<br>完成后可下载 Word 和 PDF。</p>
+<h3>从第一句看到最后一句</h3>
+<p>逐句查看原文、改法和理由。<br>可直接编辑修订稿，下载 Word 或 PDF。</p>
 <button id="try" type="button" class="outlined"><svg><use href="#book"/></svg>试用示例文书</button>
 </div>
 <div id="result" hidden>
 <div id="topscore" aria-live="polite"></div>
 <div class="downloads"><button type="button" id="word"><svg><use href="#download"/></svg>下载 Word</button><button type="button" id="pdf"><svg><use href="#download"/></svg>下载 PDF</button></div>
-<div role="status" id="saved"></div><div id="details"></div>
+<div role="status" id="saved"></div>
+<div id="modes" aria-label="查看报告">
+<button data-mode="lines">逐句对照</button><button data-mode="draft">修订全文</button><button data-mode="metrics">评分依据</button>
+</div><div id="details"></div>
 </div>
 </section>
 </main>
-<footer><span>Common App · 本科补充文书</span><span>本地规则初评，仅供改稿参考</span></footer>
+<footer><span>Common App · 本科补充文书</span><span>原稿按规则估分，修改建议请本人核对</span></footer>
 <dialog id="popup"><div class="heading"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="inside"></div></dialog>
 <noscript>请启用 JavaScript，以便在本地评阅和导出。</noscript>
 </body></html>

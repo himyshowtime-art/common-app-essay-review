@@ -1,3 +1,4 @@
+import {current,changes,draftParas,lengthNote,position} from './editor.mjs?v=3';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -48,55 +49,76 @@ export async function readFile(f){
  const doc=new DOMParser().parseFromString(xml,'application/xml');
  return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n').trim();
 }
-const caveat='浏览器规则初评 · 分数反映文字线索，不能判断内容真伪或录取概率。请结合原题人工复核。';
+const caveat='分数按原稿估算。改句供讨论，采用前请核对个人经历、学校信息和语气。';
 const ink='183B36',green='0A705D',dim='496761',gold='97531B';
-export function reportRows(r){
+const kind=l=>l.custom!==undefined?'手动编辑':l.kind;
+function commentText(l){
+ const proposed=l.proposal===l.s?'':l.proposal?'建议改为 “'+l.proposal+'”':'建议删除这一句。';
+ return [position(l),l.title,l.why,proposed,l.custom!==undefined?'个人修改 '+(current(l)||'已删去'):''].filter(Boolean).join('  ');
+}
+export function reportRows(r,clean=false){
  const a=[],put=(s,sz=11,c=ink,b=false,gap=4,more={})=>a.push({s,sz,c,b,gap,...more}),heading=s=>put(s,14,green,true,6,{head:true});
- put('小文书批改单',21,ink,true,5);
- put(r.school+'    /    '+r.name,10,dim,false,10);
- put(r.score+' / 100      '+r.length,16,green,true,8,{bg:'E4F3ED'});
+ if(clean){for(const t of draftParas(r))put(t,12,ink,false,10);return a;}
+ put('小文书全文精批',21,ink,true,5);
+ put(r.school+'    /    '+r.name+'    /    '+(r.source||'本地逐句评阅'),10,dim,false,10);
+ put(r.score+' / 100      原稿 '+r.length,16,green,true,7,{bg:'E4F3ED'});
+ put('共 '+r.paras.length+' 段 · '+r.lines.length+' 句    提供 '+r.lines.filter(l=>l.s!==l.proposal).length+' 处改法    当前修订 '+changes(r).length+' 处',10,dim);
  put(r.summary,11,ink,true);
  for(let s of r.warnings)put(s,10,gold);
  heading('分项得分');
  for(let i=0;i<r.metrics.length;i+=3)put(r.metrics.slice(i,i+3).map(t=>t.name+'  '+t.points+'/'+t.weight).join('       '),10,ink,false,2,{bg:'F0F6F3'});
- heading('值得保留的原句');
- put('第 '+r.keep.p+' 段    “'+r.keep.quote+'”',10);
- put(r.keep.why,10,dim);
- heading('按这个顺序修改');
- r.tasks.forEach((t,i)=>{put((i+1)+'.  第 '+t.p+' 段    '+t.title,11,green,true,2,{head:true});put(t.action,10,ink,false,2);put('想一想    '+t.ask,10,dim,false,6);});
- put(caveat,9,dim);
- put('原题与原文批注',17,ink,true,8,{page:true});
- put(r.prompt,11);put('本题重点    '+r.focus,10,green);
- if(r.parts.length)put('请逐项确认    '+r.parts.join('   /   '),10,gold);
+ heading('题目与写作重点');
+ put(r.prompt,11);put(r.focus,10,green);
+ if(r.parts.length)put('逐项核对    '+r.parts.join('   /   '),10,gold);
  if(r.example)put('案例启发    '+r.example,10,dim);
- heading('原文定位');
+ heading('优先处理');
+ const top=r.lines.filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank||a.id-b.id).slice(0,3);
+ for(const l of top.length?top:[r.lines[0]]){
+  put(position(l)+'   '+l.title,11,green,true,2,{head:true});
+  if(l.proposal!==l.s)put(l.proposal||'建议整句删去。',10,ink,false,5);
+  else put(l.why,10,ink,false,5);
+ }
+ put(caveat,9,dim);
+ put('完整修订稿',17,ink,true,8,{page:true});
+ put(lengthNote(r).label+'    /    '+changes(r).length+' 处变动',11,green,true,6);
+ for(const t of draftParas(r))put(t,11,ink,false,9);
+ heading('原文与 Word 批注');
  r.paras.forEach((s,i)=>{
-  let notes=r.tasks.map((t,j)=>({...t,id:j+1})).filter(t=>t.p===i+1);
-  put((i+1)+'    '+s,11,ink,false,6,{notes});
-  notes.forEach(t=>put('批注 '+t.id+'    '+t.title+'  ·  “'+Array.from(t.quote).slice(0,44).join('')+(Array.from(t.quote).length>44?'…':'')+'”\n'+t.ask,10,gold,false,6,{bg:'FFF5DE'}));
+  const notes=r.lines.filter(t=>t.p===i+1);
+  put('第 '+(i+1)+' 段',10,dim,true,3,{head:true});
+  put(s,11,ink,false,8,{notes});
  });
- heading('评分依据');
- for(let t of r.metrics)put(t.name+'  '+t.points+'/'+t.weight+'    '+t.reason,10,ink,false,4);
+ put('逐句修改意见',17,ink,true,8,{page:true});
+ for(const l of r.lines){
+  put(position(l)+'   '+kind(l)+' · '+l.title,11,green,true,3,{head:true,group:true});
+  put('原句    '+l.s,10,dim,false,3,{bg:'F2F5F4'});
+  if(l.proposal!==l.s)put(('建议    ')+(l.proposal||'删去这一句'),11,green,false,4,{bg:'E7F6EF'});
+  put(l.why,10,ink,false,4);
+  if(l.custom!==undefined)put('手动修改    '+(current(l)||'已删去'),10,green,false,3);
+  else if(l.proposal!==l.s)put(l.accept?'修订稿已使用这条改法':'修订稿保留原句',9,l.accept?green:gold,false,5);
+ }
+ heading('原稿评分依据');
+ for(let t of r.metrics)put(t.name+'  '+t.points+'/'+t.weight+'    '+t.reason,10,ink,false,5);
  put(caveat,9,dim);
  return a;
 }
-export function makeWord(r){
+export function makeWord(r,clean=false){
  const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  let comments=[];
  function paragraph(a){
   const {s,sz,c,b,gap,notes=[],head,page,bg}=a;
   const run=(text,hi)=>'<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(b?'<w:b/>':'')+'<w:color w:val="'+c+'"/><w:sz w:val="'+Math.round(sz*2)+'"/>'+(hi?'<w:shd w:fill="FCE8B8"/>':'')+'</w:rPr><w:t xml:space="preserve">'+safe(text)+'</w:t></w:r>';
-  const marks=notes.map(t=>({...t,i:s.indexOf(t.quote)})).filter(t=>t.i>=0).map(t=>({...t,end:t.i+t.quote.length}));
-  for(let t of marks)comments.push('<w:comment w:id="'+t.id+'" w:author="Review"><w:p>'+run(t.title+' · '+t.action+' '+t.ask,false)+'</w:p></w:comment>');
+  const marks=notes.map(t=>({...t,i:t.start}));
+  for(let t of marks)comments.push('<w:comment w:id="'+t.id+'" w:author="Review"><w:p>'+run(commentText(t),false)+'</w:p></w:comment>');
   const cut=[...new Set([0,s.length,...marks.flatMap(t=>[t.i,t.end])])].sort((a,b)=>a-b);let text='';
   for(let j=0;j<cut.length-1;j++){let i=cut[j],end=cut[j+1];
    for(let t of marks)if(t.i===i)text+='<w:commentRangeStart w:id="'+t.id+'"/>';
-   text+=run(s.slice(i,end),marks.some(t=>t.i<=i&&end<=t.end));
+   text+=run(s.slice(i,end),marks.some(t=>t.i<=i&&end<=t.end&&(t.proposal!==t.s||t.kind==='补事实')));
    for(let t of marks.slice().reverse())if(t.end===end)text+='<w:commentRangeEnd w:id="'+t.id+'"/><w:r><w:commentReference w:id="'+t.id+'"/></w:r>';
   }
   return '<w:p><w:pPr>'+(head?'<w:keepNext/>':'')+(page?'<w:pageBreakBefore/>':'')+(bg?'<w:shd w:fill="'+bg+'"/>':'')+'<w:spacing w:line="287" w:lineRule="auto" w:after="'+(gap*20)+'" w:before="'+(head?60:0)+'"/></w:pPr>'+text+'</w:p>';
  }
- const xml=reportRows(r).map(paragraph).join(''),rel=(k,to)=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/'+k+'" Target="'+to+'"/></Relationships>';
+ const xml=reportRows(r,clean).map(paragraph).join(''),rel=(k,to)=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/'+k+'" Target="'+to+'"/></Relationships>';
  return zip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>',
   '_rels/.rels':rel('officeDocument','word/document.xml'),'word/_rels/document.xml.rels':rel('comments','comments.xml'),
   'word/document.xml':'<w:document xmlns:w="'+ns+'"><w:body>'+xml+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="790" w:bottom="790" w:right="920" w:left="920"/></w:sectPr></w:body></w:document>',
@@ -141,7 +163,7 @@ export async function makePDF(r){
  start();
  for(const a of reportRows(r)){
   const {sz,b,c:color}=a,ht=sz*1.52;
-  if(a.page||(a.head&&y+ht+38>797)){await finish();start();}
+  if(a.page||(a.head&&y+ht+(a.group?118:42)>797)){await finish();start();}
   if(a.head)y+=4;
   font(sz,b);
   const wrap=[];
@@ -151,6 +173,7 @@ export async function makePDF(r){
     else line+=tok;
    }if(line.trim())wrap.push(line.trimEnd());
   }
+  if(!a.head&&wrap.length*ht<210&&y+wrap.length*ht>797){await finish();start();}
   for(let line of wrap){
    if(y+ht>797){await finish();start();}
    if(a.bg){c.fillStyle='#'+a.bg;c.fillRect(40,y-1,515,ht+1);}
@@ -160,4 +183,3 @@ export async function makePDF(r){
  }
  await finish();canvas.width=1;return pdfBytes(pages);
 }
-

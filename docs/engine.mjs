@@ -1,3 +1,4 @@
+import {splitDraft,isLocation,isNW,placeRE,visitRE,genericRE,editAll,overview,phrase,position} from './editor.mjs?v=3';
 import db from './data.mjs';
 export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
 export const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'‐‑-][\p{L}\p{N}]+)*/gu)||[]).filter(w=>!han(w)).length;
@@ -17,6 +18,7 @@ export function limits(q){
 }
 export function detect(q){
  const match=r=>r.test(q);
+ if(isLocation(q))return 'school';
  if(match(/^why (?:major|this field)\b/i)&&!match(/\bat \w|school|university|college|学校/i))return 'major';
  if(match(/why (?:school|college|us)\b|^为什么.{0,4}(?:选校|这所学校)/i)&&!match(/major|study|专业|学科/i))return 'school';
  if(match(/roommate|室友/i))return 'roommate';
@@ -73,17 +75,31 @@ const titles={act:'自己的行动',self:'第一人称视角',concrete:'情境�
 const core={major:'field reason',combined:'field reason resource future',idea:'inquiry reason',school:'resource self',dialogue:'others exchange turn',mutual:'others give turn',community:'others self',thanks:'you feeling',roommate:'you concrete',contribution:'self give',activity:'act self',creative:'act method',joy:'feeling concrete',challenge:'trouble act',identity:'self concrete',lead:'act others',issue:'value reason',goals:'future field',inquiry:'inquiry method future',project:'future method',wharton:'value resource',principle:'value self',experience:'act field',learning:'self future',extended:'turn reason',short:'topic',other:'self topic'};
 const token=s=>[...new Set((s.toLowerCase().match(/[a-z]{4,}|[\u3400-\u9fff]{2}/gu)||[]).filter(x=>!(/^(?:this|that|then|with|from|have|about|which|into|your|what|will|just|they|them|there|their|when|essay|would|like|some|were|more|because|very|only|could|also|even|been|make|after|please|words|describe|tell|college|为什么|我们|自己|这个|文书)$/i).test(x)))];
 const round=n=>Math.round(n*100)/100;
-const unique=a=>[...new Set(a)];
+export function geoQuestion(q,school,preset){
+ return (school==='northwestern'&&preset==='location')||isLocation(q);
+}
+export function geoLimit(q,school,preset){
+ return geoQuestion(q,school,preset)&&(school==='northwestern'||(!school&&isNW(q)))?db.schools.northwestern.prompts.location.max:0;
+}
+const geoProfile={name:'Why Location · 地理位置',guide:'选一个确实吸引你的地点，解释距离、环境或周边资源怎样影响你的选择。题目没有要求未来贡献。',weights:{answer:22,place:20,personal:24,access:16,voice:10,economy:8}};
+const geoCriteria={place:{name:'地点细节'},personal:{name:'个人吸引力'},access:{name:'位置与选择'}};
+const geoSignal={place:'place',personal:'reason self',access:'place visit'};
+const geoTitle={place:'具体地点',visit:'实际活动'};
+function citeLine(l){return position(l)+'「'+phrase(l.s)+'」';}
+
 export function review(input){
  const q=input.prompt.trim(),essay=input.essay.trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
  if(!q||!essay)throw Error('请同时填写文书题目和正文。');
- const type=preset?.type||input.type||detect(q),profile=db.profiles[type],lim=limits(q);
+ const location=geoQuestion(q,input.school,input.preset),knownCap=geoLimit(q,input.school,input.preset);
+ const type=location?'school':preset?.type||input.type||detect(q),profile=location?geoProfile:db.profiles[type],lim=limits(q);
  const unit=input.unit||lim.unit||'words',chars=Array.from(essay).length,zh=han(essay)>chars*.22,w=words(essay),n=unit==='characters'?chars:zh?null:w;
- const max=+input.max||0,min=+input.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
+ const max=+input.max||lim.max||knownCap||0,min=+input.min||lim.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
  if(!/[\p{L}\p{N}]/u.test(essay)||(!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可手动选择「Short take」。');
  if(essay===q)throw Error('题目和正文相同，请检查上传的文件。');
  if(max&&min&&max<min)throw Error('上限小于题目规定的下限，请核对。');
  const warnings=[];
+ if(location&&((preset&&input.preset!=='location')||(input.type&&input.type!=='school')))warnings.push('题面问的是地理位置，本次按地点与个人选择评阅。请核对所选校本题。');
+ if(knownCap&&unit==='words'&&max>knownCap)warnings.push('西北大学地理位置题通常要求少于 200 词，当前上限为 '+max+' 词。'+(n>knownCap?'按 199 词计算，原稿多出 '+(n-knownCap)+' 词。':'')+'请核对申请页面。');
  const label=unit==='characters'?'字符':'词';
  if(!mini&&w+han(essay)/2<35)warnings.push('现有篇幅很短，内容判断仅供参考。');
  if(n===null)warnings.push('中文初稿暂不按英文词数扣分，译成英文后请复核。');
@@ -92,7 +108,7 @@ export function review(input){
  if(lim.max&&max&&lim.max!==max)warnings.push('填写的上限与原题中识别到的上限不同，请以网申为准。');
  if(/\[(?:school|name|insert.*?|major)\]|待补充|待填写/i.test(essay))warnings.push('正文疑似有未替换的占位符。');
  if(!max&&!min&&!input.target)warnings.push('未识别到篇幅限制，请按网申核对。');
- const paras=essay.split(/\n+/).map(x=>x.trim()).filter(Boolean),parts=paras.flatMap((line,i)=>(line.match(/[^。！？.!?]+(?:[。！？.!?]+[”"’']*|$)/gu)||[line]).map(s=>({s:s.trim(),p:i+1}))).filter(x=>x.s.length);
+ const paras=essay.split(/\n+/).map(x=>x.trim()).filter(Boolean),parts=splitDraft(paras);
  if(!parts.length||parts.length>260||paras.length>160)throw Error('请每次只提交一篇小文书，避免粘贴大量断行。');
  const keys=token(q),times=new Map();
  for(const l of parts){l.words=token(l.s);for(const t of l.words)times.set(t,(times.get(t)||0)+1);}
@@ -100,12 +116,18 @@ export function review(input){
  const names=campus?[...campus.name.split(' · '),...campus.alias.split(','),input.school].filter(v=>v.length>=3):[];
  for(const l of parts){
   let f=l.f={};for(const [k,re] of Object.entries(patterns))f[k]=re.test(l.s);
+  f.vague=f.vague||genericRE.test(l.s);
+  f.place=placeRE.test(l.s);f.visit=visitRE.test(l.s);
+  if(location){
+   f.reason=f.reason||f.feeling||/\b(?:appeals?|drawn|fascinat\w*|could|opportunity|would|matters?|want|let me|can|like to|interests?|hope|luck|back|again)\b|希望|能|方便|喜欢|吸引|想/i.test(l.s);
+   f.concrete=f.concrete||f.place;
+  }
   f.school=names.some(x=>l.s.toLowerCase().includes(x.toLowerCase()))||(!campus&&/\bat [A-Z]|your (?:college|university)|贵校/.test(l.s));
   f.link=l.words.some(x=>times.get(x)>1);f.topic=l.words.some(x=>keys.includes(x));l.val=+f.concrete*3+2*f.act+2*f.turn+f.inquiry+f.method+f.self+f.link-4*f.vague;
  }
  const weak=parts.find(x=>x.f.vague),longest=parts.reduce((a,b)=>a.s.length>=b.s.length?a:b),long=zh?longest.s.length>70:words(longest.s)>36;
  const repeats=parts.filter((x,i)=>i&&parts.slice(0,i).some(a=>a.s===x.s));
- const required=(core[type]||core.other).split(' ');
+ const required=(location?'place reason self':core[type]||core.other).split(' ');
  const best=(ks,omit=new Set())=>parts.slice().sort((a,b)=>(Number(omit.has(a))-Number(omit.has(b)))*200+(ks.filter(x=>b.f[x]).length-ks.filter(x=>a.f[x]).length)*30+b.val-a.val)[0];
  const count=k=>parts.filter(l=>l.f[k]).length;
  let weights={...profile.weights};
@@ -113,40 +135,38 @@ export function review(input){
   const top=Object.entries(weights).filter(([k])=>!['answer','voice','economy'].includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3);
   weights={answer:28,voice:12,economy:15};let sum=top.reduce((n,k)=>n+k[1],0),left=45;top.forEach(([k,v],i)=>{let a=i===2?left:Math.round(v*45/sum);weights[k]=a;left-=a;});
  }
- const clip=l=>({p:l.p,quote:l.s.slice(0,135).replace(/[\uD800-\uDBFF]$/,'')});
+ const clip=l=>({p:l.p,quote:l.s,line:l.id});
  const metrics=Object.entries(weights).map(([key,weight])=>{
-  const d=db.criteria[key],ks=key==='answer'?required:key==='focus'?['link','turn']:key==='economy'?[]:signals[key].split(' ');
+  const d=geoCriteria[key]||db.criteria[key],ks=key==='answer'?required:key==='focus'?['link','turn']:key==='economy'?[]:(geoSignal[key]||signals[key]).split(' ');
   const hits=ks.filter(k=>count(k)),missing=ks.filter(k=>!count(k)),e=best(ks);
   const close=ks.every(k=>e.f[k]),some=hits.length>0;
   let rate=!some?40:missing.length?(hits.length/ks.length<.5?50:65):close?((e.val>=4||mini)?90:80):78;
-  let reason=(some?'可见'+hits.map(k=>titles[k]).join('、')+'。':'')+(missing.length?'请检查'+missing.map(k=>titles[k]).join('、')+'。':close?'线索出现在同一句中。':'线索分布在不同句子，核对衔接。');
+  const label=k=>titles[k]||geoTitle[k];
+  let reason='';
+  if(missing.length)reason=(some?citeLine(e)+' 找到了'+hits.filter(k=>e.f[k]).map(label).join('、')+'。':'')+'全文还没明确写出'+missing.map(label).join('、')+'。';
+  else if(!close){
+   const x=parts.find(t=>ks.some(k=>!e.f[k]&&t.f[k]));
+   reason=citeLine(e)+' 与 '+citeLine(x)+' 分别提供了'+hits.map(label).join('、')+'。两处的联系需要读者推断。';
+  }else reason=citeLine(e)+' 写到了'+hits.map(label).join('、')+'。';
   let anchor=e;
   if(key==='answer'&&type==='short'){rate=80;reason='短答需人工核对问题、数量和指定形式。'}
   if(key==='economy'){rate=Math.max(40,95-15*!!weak-15*!!repeats.length-10*long-15*!!(max&&n>max));anchor=weak||repeats[0]||longest;reason=[weak?'有泛化表达。':'',repeats.length?'有重复句。':'',long?'有较长句。':''].join('')||'未标出明显重复或过长的句子。';}
   if(key==='focus'&&parts.length===1){rate=75;reason='单句只检查是否集中回应题目。';}
-  if(weak&&['choice','fit','motive','voice'].includes(key)){rate=Math.min(rate,70);reason+='有常见概括语，核对能否换成个人理由。';anchor=weak;}
+  if(weak&&['choice','fit','motive','voice','personal'].includes(key)){rate=Math.min(rate,70);reason+=position(weak)+' 的 “'+(weak.s.match(genericRE)?.[0]||phrase(weak.s))+'” 容易套用到别处。';}
   if(!mini&&parts.length<3&&rate>70&&key!=='economy')rate-=12;
   if(repeats.length&&['focus','voice','thinking'].includes(key)){rate=Math.min(rate,60);reason+='有重复句，请检查是否推进了同一个问题。';}
   if(key==='resource'&&!count('school')&&!campus){rate=count('resource')?74:40;reason='未指定学校，请核对资源名称和适用资格。';}
+  if(!some&&key!=='economy'&&key!=='answer'&&key!=='focus')rate=Math.min(rate,30);
+  if(location&&key==='access'&&count('place')&&!count('visit'))reason+='如果你写的是环境本身对你的感受，也可以保留这种写法。';
   return {key,name:d.name,weight,rate,points:round(weight*rate/100),reason,...clip(anchor)};
  });
- const score=Math.round(round(metrics.reduce((n,m)=>n+m.points,0))),strong=best([]),used=new Set(),tasks=[];
- const task=(key,title,action,ask,source)=>{
-   if(tasks.length>=(mini?2:3)||tasks.some(t=>t.key===key)||!source)return;
-   used.add(source);tasks.push({key,title,action,ask,...clip(source)});
- };
- const academic=['major','idea','experience','combined','inquiry'].includes(type);
- if(['combined','school','wharton'].includes(type)&&!count('resource'))task('resource','核对选校理由','在这里补出你确实需要的一种学习条件，再确认目标学校是否提供它。换校后仍成立的赞美可以删去。',db.criteria.fit.ask,parts.at(-1));
- if(academic&&weak)task('choice','把概括性的兴趣落实到问题','试着删去这句宽泛的理由，用文中具体的疑问解释为什么想继续学。检查能否把专业随意换成另一门。',db.criteria.choice.ask,weak);
- if(academic&&!count('inquiry'))task('puzzle','说明想弄懂什么','在这处经历后补出一个还没有答案的具体问题，避免只写专业名称。',db.criteria.puzzle.ask,best(['field','act'],used));
- if(academic&&count('method')&&!parts.some(l=>l.f.field&&l.f.method))task('method','把经历接回学科','选出一次具体尝试，说明它让你发现了哪种知识缺口，再接到想学习的方法。',db.criteria.method.ask,best(['method','turn'],used));
- if(!mini&&repeats.length)task('economy','删去重复内容','这句话出现了不止一次。保留推进意思最清楚的一处，腾出篇幅给关键原因。',db.criteria.economy.ask,repeats[0]);
- if((max&&n>max)||long)task('economy',max&&n>max?'先处理超限':'检查最长的一句','先圈出这句话的主干，只保留和原题直接相关的补充信息。',db.criteria.economy.ask,longest);
- for(const m of [...metrics].filter(x=>x.key!=='economy'&&x.key!=='answer').sort((a,b)=>(100-b.rate)*b.weight-(100-a.rate)*a.weight)){
-  const d=db.criteria[m.key];let e=best((signals[m.key]||'link').split(' '),used);
-  task(m.key,'复核'+d.name,'从这句入手，检查能否做到「'+d.high+'」。'+(m.rate<75?'先用一件真实的小事说明。':'已经交代清楚的部分不用再扩写。'),d.ask,e);
- }
- const ref=db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
- const explain=strong.val>=3?'这里能看到'+['act','concrete','turn','method','inquiry','self'].filter(k=>strong.f[k]).slice(0,3).map(k=>titles[k]).join('、')+'，改稿时可以优先保留。':'这是可以展开的一句。核对它是否提供了只有你能讲出的信息。';
- return {type,score,metrics,tasks,warnings,essay,prompt:q,paras,keep:{...clip(strong),why:explain},school:campus?.name||'通用评阅',name:profile.name,focus:preset?.guide||profile.guide,parts:preset?.parts||[],example:ref?.lesson||'',summary:'建议先看第 '+tasks[0].p+' 段。'+tasks[0].ask,length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
+ const score=Math.round(round(metrics.reduce((n,m)=>n+m.points,0)));
+ const lines=editAll(parts,{type,location,mini,essay,prompt:q});
+ const ref=!location&&db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
+ const r={type,location,score,metrics,lines,warnings,essay,prompt:q,paras,zh,max,min,unit,
+  school:campus?.name||(knownCap?db.schools.northwestern.name:'通用评阅'),name:profile.name,
+  focus:location?profile.guide:preset?.guide||profile.guide,parts:location?['哪一处地点或环境吸引你','为什么这对你重要']:preset?.parts||[],
+  example:ref?.lesson||'',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
+ r.summary=overview(r);
+ return r;
 }
