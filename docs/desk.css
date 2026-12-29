@@ -238,3 +238,67 @@ dialog::backdrop{background:#142b2270}
 }
 @media(max-width:365px){.brand img{display:none}.brand strong{font-size:.94rem}.welcome img{width:35%}nav button{padding-inline:4px}.tally{font-size:.78rem}#modes{padding-inline:7px}#modes button{font-size:.85rem}.lineHead b{min-width:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Read the essay first, then move between the original wording and its margin. */
+#grade,#deep{min-width:116px;min-height:46px;border-radius:10px;font-size:1rem;gap:8px}
+#deep{padding-inline:24px}
+#grade{padding-inline:16px}
+.submitRow{flex-wrap:wrap}
+.reportTitle .sourceBadge{color:var(--green);font-weight:600}
+.impression{margin-top:12px;padding:19px 22px;border-radius:12px;background:#f0f7f2;line-height:1.85;overflow-wrap:anywhere}
+.impression h2{font-size:1.15rem;line-height:1.55;color:var(--deep);margin:0 0 6px}
+.impression h3,.steps h3{font-size:1rem;margin:11px 0 4px;line-height:1.6;color:#174737}
+.impression p{white-space:pre-line}
+.steps{margin-top:17px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:11px;align-items:start;padding:10px 6px;width:100%;text-align:left;line-height:1.65;color:var(--ink);font-size:.97rem;font-weight:450}
+.step+.step{border-top:1px solid #e8efe9}
+.stepIndex{display:inline-grid;place-items:center;background:#e9f4eb;width:26px;height:26px;border-radius:50%;color:#226a52;font-weight:650}
+.stepText{overflow-wrap:anywhere}
+.stepTarget{white-space:nowrap;color:#20634f;font-size:.86rem}
+.upgrade{margin:0 32px 15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;background:#f6f8f5;font-size:.9rem;color:var(--sub);border-radius:10px}
+.marginView{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(305px,1fr);gap:25px;align-items:start}
+.tapTip{font-size:.9rem;color:var(--sub);margin:12px 0}
+.paperText{font-size:1.125rem;line-height:2.02;font-family:Georgia,"Songti SC",serif;color:#21362e}
+.paperText p{margin-bottom:1em}
+.excerpt{display:inline;padding:2px 0;margin:0;background:transparent;border:0;color:inherit;font:inherit;text-align:left;white-space:normal;border-radius:2px;overflow-wrap:anywhere;box-decoration-break:clone;-webkit-box-decoration-break:clone;scroll-margin:88px 0}
+.excerpt.marked{background:#fff4d9}
+.excerpt:is(:hover,:focus-visible){background:#e5efe9}
+.excerpt[aria-pressed=true]{background:#cceadf;box-shadow:inset 0 -2px 0 #429478}
+.commentPane{position:sticky;top:70px;scroll-margin-top:68px;background:#f7faf7;border-radius:12px;border:1px solid #deebe0;padding:13px 16px 6px;max-height:calc(100vh - 85px);overflow:auto}
+.noteNav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;border-bottom:1px solid #dbe8de;padding-bottom:7px;color:var(--sub);font-size:.84rem}
+.noteNav button{padding:4px 6px;font-size:.89rem}
+.commentPane .lineCard{grid-template-columns:1fr;padding-bottom:9px;gap:10px}
+.commentPane .lineHead{display:flex;flex-wrap:wrap;gap:6px}
+.commentPane .lineHead b{font-size:1rem}
+.commentPane .lineHead small{margin-left:0;flex:1 0 100%;font-size:.84rem}
+.commentPane .lineActions{margin-left:-5px}
+.commentPane .lineActions button{padding:3px 6px}
+.commentPane .original{display:none}
+.commentPane .lineWhy{font-size:.97rem;line-height:1.8;color:#2c4437}
+.commentPane .lineWhy small{display:none}
+.commentPane .amended{background:#e7f3eb;font-size:1.065rem}
+.reviewTransfer a{font-size:.9rem;color:var(--green);margin-left:10px}
+.reviewTransfer{margin-block:12px}
+.reviewTransfer textarea{margin-bottom:10px}
+#inside [role=status]:not(:empty){color:#8a4316;margin-top:10px}
+@media(max-width:800px){
+ .marginView{grid-template-columns:minmax(0,1fr);gap:8px}
+ .commentPane{position:static;max-height:none}
+ .commentPane .original{display:block}
+ .impression{padding:14px 16px;font-size:.97rem}
+ .step{grid-template-columns:26px minmax(0,1fr);gap:5px 10px}
+ .stepTarget{grid-column:2}
+ .upgrade{margin-inline:17px}
+ .paperText{font-size:1.065rem}
+ #modes{justify-content:space-between;gap:0;padding-inline:8px}
+ #modes button{font-size:.9rem;padding-inline:2px;white-space:nowrap}
+}
+@media(max-width:560px){
+ .submitRow{grid-template-columns:1fr 1fr;gap:6px 10px}
+ #grade{grid-area:1/1/2/2}
+ #deep{grid-area:1/2/2/3}
+ #grade,#deep{padding:8px;font-size:.98rem;min-width:0}
+ #privacy{grid-area:2/1/3/2}
+ #resetAll{grid-area:2/2/3/3}
+ #modes button{font-size:clamp(.78rem,3.6vw,.9rem)}
+ .sheetFoot{font-size:.78rem}
+}

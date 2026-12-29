@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
 <link rel="icon" href="./mark.svg?v=5">
-<link rel="stylesheet" href="./desk.css?v=5">
-<script type="module" src="./desk.mjs?v=5"></script>
+<link rel="stylesheet" href="./desk.css?v=6">
+<script type="module" src="./desk.mjs?v=6"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -28,7 +28,7 @@
 <header><div class="bar">
  <div class="brand"><img src="./mark.svg?v=5" width="37" height="37" alt=""><strong>小文书批改台</strong><span>Common App</span></div>
  <nav aria-label="辅助选项">
-  <button id="try"><svg><use href="#book"/></svg>试用示例文书</button>
+  <button id="try"><svg><use href="#book"/></svg>看精批示例</button>
   <button id="guide"><svg><use href="#info"/></svg>评分说明</button>
  </nav>
 </div></header>
@@ -36,7 +36,7 @@
  <section id="entry" aria-labelledby="entryTitle">
   <div class="welcome">
    <div><h1 id="entryTitle" tabindex="-1">提交小文书</h1>
-    <p>填入题目和正文，即可查看逐句建议、修订全文和评分。</p>
+    <p>先看招生官读完会记住什么，再对照原文逐处修改。</p>
    </div>
    <img src="./campus.svg" alt="" width="365" height="107">
   </div>
@@ -73,13 +73,14 @@
    <div id="detected" hidden><span id="detectedText"></span><button id="schoolMatch" type="button" hidden></button></div>
    <div class="message" id="alert" role="alert" hidden></div>
    <div class="submitRow">
-    <button type="button" id="privacy"><svg><use href="#lock"/></svg>文书仅在本机处理</button>
+    <button type="button" id="privacy"><svg><use href="#lock"/></svg>隐私与用量</button>
     <button type="button" id="resetAll" hidden>清空</button>
-    <button type="submit" id="grade" class="solid"><span>开始批改</span><svg><use href="#arrow"/></svg></button>
+    <button type="submit" id="grade" class="outline"><span>本机快评</span></button>
+    <button type="button" id="deep" class="solid"><span>GPT 精批</span><svg><use href="#arrow"/></svg></button>
    </div>
    <input id="file" type="file" accept=".docx,.txt,.md" hidden>
   </form>
-  <div class="sheetFoot"><span>免费使用 · 无需登录</span><span id="shortcut">Ctrl + Enter 快速批改</span></div>
+  <div class="sheetFoot"><span>本机快评免登录　·　GPT 精批可导入 ChatGPT 结果</span><span id="shortcut">Ctrl + Enter 本机快评</span></div>
  </section>
  <section id="output" aria-label="评分与反馈" hidden>
   <div class="reportNav">
@@ -93,8 +94,9 @@
     <div id="summary"></div>
     <details id="question"><summary>查看原题</summary><p></p></details>
    </div>
+   <div class="upgrade" id="upgrade" hidden><span>当前是本机快评。可导入 GPT 的全文总评和改句。</span><button type="button" class="solid" id="upgradeBtn">GPT 精批</button></div>
    <div id="modes" aria-label="查看报告">
-    <button data-mode="lines">逐句对照</button><button data-mode="draft">修订全文</button><button data-mode="metrics">分项评分</button>
+    <button data-mode="notes">原文批注</button><button data-mode="lines">逐句对照</button><button data-mode="draft">修订全文</button><button data-mode="metrics">分项评分</button>
    </div>
    <div id="details"></div>
    <div id="extra"></div>

@@ -59,30 +59,28 @@ function commentText(l){
 export function reportRows(r,clean=false){
  const a=[],put=(s,sz=11,c=ink,b=false,gap=4,more={})=>a.push({s,sz,c,b,gap,...more}),heading=s=>put(s,14,green,true,6,{head:true});
  if(clean){for(const t of draftParas(r))put(t,12,ink,false,10);return a;}
- put('小文书全文精批',21,ink,true,5);
- put(r.school+'    /    '+r.name+'    /    '+(r.source||'本地逐句评阅'),10,dim,false,10);
+ put('小文书全文精批',20,ink,true,4);
+ put(r.school+'    /    '+r.name+'    /    '+(r.source||'本地逐句评阅'),10,dim,false,6);
  put(r.score+' / 100      原稿 '+r.length,16,green,true,7,{bg:'E4F3ED'});
  put('共 '+r.paras.length+' 段 · '+r.lines.length+' 句    提供 '+r.lines.filter(l=>l.s!==l.proposal).length+' 处改法    当前修订 '+changes(r).length+' 处',10,dim);
- put(r.summary,11,ink,true);
- for(let s of r.warnings)put(s,10,gold);
+ heading(r.reader?'招生官视角总评':'全文快评');
+ put(r.summary,11,ink,false,6);
+ if(r.doubt){heading(r.reader?'还没说服我的地方':'接下来怎么改');put(r.doubt,11,ink,false,6);}
+ for(const s of r.warnings)put(s,10,gold);
+ if(r.priorities?.length){
+  heading('优先修改');
+  r.priorities.forEach(({id,step},i)=>put((i+1)+'. '+position(r.lines[id-1])+'    '+step,10,ink,false,6));
+ }
  heading('分项得分');
  for(let i=0;i<r.metrics.length;i+=3)put(r.metrics.slice(i,i+3).map(t=>t.name+'  '+t.points+'/'+t.weight).join('       '),10,ink,false,2,{bg:'F0F6F3'});
- heading('题目与写作重点');
- put(r.prompt,11);put(r.focus,10,green);
+ heading(r.reader?'原题':'题目与写作重点');
+ put(r.prompt,11);if(!r.reader)put(r.focus,10,green);
  if(r.parts.length)put('逐项核对    '+r.parts.join('   /   '),10,gold);
- if(r.example)put('案例启发    '+r.example,10,dim);
- heading('优先处理');
- const top=r.lines.filter(x=>x.rank>0).sort((a,b)=>b.rank-a.rank||a.id-b.id).slice(0,3);
- for(const l of top.length?top:[r.lines[0]]){
-  put(position(l)+'   '+l.title,11,green,true,2,{head:true});
-  if(l.proposal!==l.s)put(l.proposal||'建议整句删去。',10,ink,false,5);
-  else put(l.why,10,ink,false,5);
- }
- put(caveat,9,dim);
+ if(!r.reader&&r.example)put('案例启发    '+r.example,10,dim);
  put('完整修订稿',17,ink,true,8,{page:true});
  put(lengthNote(r).label+'    /    '+changes(r).length+' 处变动',11,green,true,6);
  for(const t of draftParas(r))put(t,11,ink,false,9);
- heading('原文定位');
+ heading('原文与批注');
  r.paras.forEach((s,i)=>{
   const notes=r.lines.filter(t=>t.p===i+1);
   put('第 '+(i+1)+' 段',10,dim,true,3,{head:true});
@@ -91,8 +89,8 @@ export function reportRows(r,clean=false){
  put('逐句修改意见',17,ink,true,8,{page:true});
  for(const l of r.lines){
   put(position(l)+'   '+kind(l)+' · '+l.title,11,green,true,3,{head:true,group:true});
-  put('原句    '+l.s,10,dim,false,3,{bg:'F2F5F4'});
-  if(l.proposal!==l.s)put(('建议    ')+(l.proposal||'删去这一句'),11,green,false,4,{bg:'E7F6EF'});
+  put('原句    '+l.s,10,dim,false,3,{bg:'F2F5F4',keep:true});
+  if(l.proposal!==l.s)put(('建议    ')+(l.proposal||'删去这一句'),11,green,false,4,{bg:'E7F6EF',keep:true});
   put(l.why,10,ink,false,4);
   if(l.custom!==undefined)put('手动修改    '+(current(l)||'已删去'),10,green,false,3);
   else if(l.proposal!==l.s&&!l.accept)put('修订稿保留原句',9,gold,false,5);
@@ -116,7 +114,7 @@ export function makeWord(r,clean=false){
    text+=run(s.slice(i,end),marks.some(t=>t.i<=i&&end<=t.end&&(t.proposal!==t.s||t.kind==='补事实')));
    for(let t of marks.slice().reverse())if(t.end===end)text+='<w:commentRangeEnd w:id="'+t.id+'"/><w:r><w:commentReference w:id="'+t.id+'"/></w:r>';
   }
-  return '<w:p><w:pPr>'+(head?'<w:keepNext/>':'')+(page?'<w:pageBreakBefore/>':'')+(bg?'<w:shd w:fill="'+bg+'"/>':'')+'<w:spacing w:line="287" w:lineRule="auto" w:after="'+(gap*20)+'" w:before="'+(head?60:0)+'"/></w:pPr>'+text+'</w:p>';
+  return '<w:p><w:pPr>'+(head||a.keep?'<w:keepNext/>':'')+(page?'<w:pageBreakBefore/>':'')+(bg?'<w:shd w:fill="'+bg+'"/>':'')+'<w:spacing w:line="276" w:lineRule="auto" w:after="'+(gap*20)+'" w:before="'+(head?60:0)+'"/></w:pPr>'+text+'</w:p>';
  }
  const xml=reportRows(r,clean).map(paragraph).join(''),rel=(k,to)=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/'+k+'" Target="'+to+'"/></Relationships>';
  return zip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>',

@@ -1,8 +1,11 @@
+import {example,exampleReview} from './example.mjs?v=6';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=6';
+import {drawSummary,drawNotes} from './pane.mjs?v=6';
 import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=4';
-import {availability,deviceReview,applyEdits,requestText,validateEdits} from './deep.mjs?v=4';
+import {availability,deviceReview,applyEdits,validateEdits} from './deep.mjs?v=4';
 import db from './data.mjs';
 import {review} from './engine.mjs?v=5';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=4';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=6';
 import {interpret,counter} from './flow.mjs?v=5';
 
 const $=id=>document.getElementById(id);
@@ -10,7 +13,7 @@ const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s
 const keys=['school','preset','type','prompt','essay','unit','limit'];
 const fields=()=>Object.fromEntries(keys.map(k=>[k,$(k).value]));
 const namedButton=(id,text)=>$(id).querySelector('span').textContent=text;
-let mode='lines',pending=null,aiState='unavailable',prior=null,runId=0,filter=false;
+let selected=1,showNote,mode='notes',pending=null,aiState='unavailable',prior=null,runId=0,filter=false;
 let result=null,pick='',active=false,manual=false,settings={},resultKey='',sample=null,undo=null,timer;
 const signature=()=>JSON.stringify([fields(),manual]);
 const hasReport=()=>!!result&&signature()===resultKey;
@@ -61,25 +64,25 @@ function update(){
  $('detected').hidden=!q;
  $('detectedText').textContent=(data.type||chosen?'当前题型 · ':settings.key==='other'?'':'自动识别 · ')+name;
  $('resetAll').hidden=!(q||e||sch||data.type||manual);
- namedButton('grade',hasReport()?'查看批改报告':result?'重新批改':'开始批改');
+ namedButton('grade',hasReport()?'查看报告':'本机快评');
  resizePrompt();
 }
 function stopAI(){
  pending?.abort();pending=null;runId++;
 }
 function forget(){
- stopAI();prior=null;result=null;resultKey='';aiState='unavailable';mode='lines';filter=false;
+ stopAI();prior=null;result=null;resultKey='';aiState='unavailable';mode='notes';selected=1;filter=false;
  for(const id of ['details','summary','topscore','extra'])$(id).replaceChildren();
  $('question').querySelector('p').textContent='';
 }
 function snapshot(){
- return {data:fields(),manual,source:$('source').textContent,open:!$('settings').hidden,result,resultKey,mode,prior,aiState,filter};
+ return {data:fields(),manual,source:$('source').textContent,open:!$('settings').hidden,result,resultKey,mode,selected,prior,aiState,filter};
 }
 function loadForm(x={}){
  const data=x.data||{};forget();
  $('school').value=data.school||'';schools();
  for(const k of keys)if(k!=='school')$(k).value=data[k]||(k==='unit'?'words':'');
- manual=!!x.manual;result=x.result||null;resultKey=x.resultKey||'';mode=x.mode||'lines';prior=x.prior||null;aiState=x.aiState||'unavailable';filter=!!x.filter;
+ manual=!!x.manual;result=x.result||null;resultKey=x.resultKey||'';mode=x.mode||'notes';selected=x.selected||1;prior=x.prior||null;aiState=x.aiState||'unavailable';filter=!!x.filter;
  $('source').textContent=x.source||'支持中英文';expand(!!x.open);resetError('essay');resetError('prompt');update();
 }
 function clearUndo(){undo=null;$('undoBar').hidden=true;}
@@ -150,7 +153,7 @@ async function copyText(s,b,msg){
  const old=b.textContent;
  try{await navigator.clipboard.writeText(s);b.textContent=msg;setTimeout(()=>b.textContent=old,2100);}
  catch{
-  popup('选中并复制',[]);const x=el('textarea','');x.value=s;x.readOnly=true;x.rows=9;$('inside').append(x);x.select();
+  if(!$('popup').open)popup('选中并复制',[]);const x=el('textarea','');x.value=s;x.readOnly=true;x.rows=7;$('inside').append(x);x.select();
  }
 }
 function sentenceCard(l){
@@ -161,7 +164,7 @@ function sentenceCard(l){
  before.append(el('small','原句'),el('div',l.s));box.append(before);
  const after=el('div','','pairText amended'),txt=el('div',''),prefix=el('small','改句');
  after.append(prefix,txt);box.append(after);
- const why=el('div','','lineWhy');why.append(el('small','理由'),el('div',l.why));box.append(why);
+ const why=el('div','','lineWhy');why.append(el('small','批注'),el('div',l.why));box.append(why);
  const bar=el('div','','lineActions'),editing=el('textarea','','inlineEdit');
  editing.hidden=true;editing.setAttribute('aria-label','编辑'+position(l));editing.maxLength=Math.max(3200,l.s.length);
  function refresh(){
@@ -175,8 +178,8 @@ function sentenceCard(l){
   toggle.hidden=l.proposal===l.s&&l.custom===undefined;
   toggle.textContent=changed?'还原原句':'使用改句';
   if(l.custom!==undefined&&!changed&&l.proposal===l.s)toggle.hidden=true;
-  why.hidden=l.proposal!==l.s&&!l.accept&&l.custom===undefined;
-  if(box.isConnected)stamp();
+  why.hidden=false;
+  if(box.isConnected){stamp();const t=$('details').querySelector('.excerpt[aria-pressed=true]');if(t)t.classList.toggle('marked',changed||l.kind==='补事实');}
  }
  const toggle=btn('还原原句',()=>{const same=current(l)===l.s;delete l.custom;l.accept=same&&l.proposal!==l.s;editing.hidden=true;edit.textContent='手动编辑';refresh();});
  const edit=btn('手动编辑',()=>{
@@ -206,28 +209,45 @@ function toolsPanel(r){
  const hint=el('div','','reason');hint.id='nativeHint';
  const status=el('div','','reason');status.setAttribute('role','status');
  panel.append(native,hint,status);
- const b=btn('复制精批任务',()=>copyText(requestText(r),b,'已复制题目和全文'),'outlined');
+ const b=btn('复制精批任务',()=>copyText(taskText(r),b,'已复制题目和全文'),'outlined');
  const output=el('textarea','','returnAI');output.placeholder='在此粘贴 ChatGPT 返回的完整 JSON';output.setAttribute('aria-label','粘贴精批结果');output.rows=3;output.maxLength=360000;
  const apply=btn('导入逐句意见',()=>{
-  try{useDeep(r,validateEdits(output.value,r),'外部导入评语');}catch(e){status.textContent=e.message;}
+  try{importResult(r,output.value);}catch(e){status.textContent=e.message;}
  });
  panel.append(el('div','也可复制题目和全文，自己粘贴到 ChatGPT 做深入批改。网站不会代发。','reason'),b,output,apply);
  return panel;
 }
+function adopt(r,replacement){
+ if(result!==r)return;
+ prior={...r};result=replacement;
+ mode='notes';selected=result.priorities?.[0]?.id||1;filter=false;render(result);window.scrollTo({top:0,behavior:'instant'});
+}
+function importResult(r,value){
+ let data;
+ try{data=JSON.parse(value.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));}catch{throw Error('请粘贴完整的 JSON 结果。');}
+ if(data?.impression||data?.marks||data?.priorities)adopt(r,readerReport(r,data,'导入的精批报告'));
+ else useDeep(r,validateEdits(data,r),'导入的逐句评语');
+}
 function useDeep(r,lines,source){
  if(result!==r)return;
- const last={lines:r.lines,source:r.source,summary:r.summary};
- applyEdits(r,lines,source);prior=last;mode='lines';filter=false;render(r);window.scrollTo({top:0,behavior:'instant'});
+ const candidate={...r};applyEdits(candidate,lines,source);
+ const fresh=review(fieldsFor(r));
+ adopt(r,localOverview({...candidate,score:fresh.score,metrics:fresh.metrics}));
 }
 function draw(r){
  const d=$('details');d.replaceChildren();
  for(const b of $('modes').children){const sel=b.dataset.mode===mode;b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',sel);}
  const tools=el('div','','reportTools'),t=el('span','','tally');t.id='tally';tools.append(t);
- if(mode==='lines'){
+ if(prior)tools.append(btn('返回上一版',()=>{result=prior;prior=null;selected=1;filter=false;render(result);}));
+ if(mode==='notes'){
+  d.append(tools);
+  showNote=drawNotes(r,d,selected,n=>{selected=n;},sentenceCard);
+  d.append(btn('查看修订全文',()=>navigate('draft'),'solid bottomNext'));
+ }else if(mode==='lines'){
   const interesting=l=>l.kind!=='保留'||current(l)!==l.s;
   const total=r.lines.filter(interesting).length;
   if(!total)filter=false;
-  if(prior)tools.append(btn('返回上一版',()=>{Object.assign(r,prior);prior=null;filter=false;render(r);}));
+
   if(total&&total!==r.lines.length){
    const label=el('label','','filter'),switcher=el('input');
    switcher.type='checkbox';switcher.checked=filter;switcher.onchange=()=>{filter=switcher.checked;draw(r);};
@@ -253,8 +273,8 @@ function draw(r){
    const row=el('div','','metric'),bar=el('span'),i=el('i');i.style.width=a.rate+'%';if(a.rate<75)i.style.background='#c68b37';bar.append(i);
    row.append(el('b',a.name),bar,el('strong',a.points+' / '+a.weight));d.append(row,el('p',a.reason,'reason'));
   }
-  if(r.example)d.append(el('h3','相关案例的写法'),el('p',r.example));
-  d.append(el('p','按原稿中的词句估分，仅供改稿参考。','reason'));
+  if(!r.reader&&r.example)d.append(el('h3','相关案例的写法'),el('p',r.example));
+  d.append(el('p',r.reader?'每项根据原稿证据打分，按题型权重合计。仅供修改参考。':'按原稿中的词句估分，仅供改稿参考。','reason'));
  }
  stamp();
 }
@@ -268,14 +288,19 @@ for(const b of $('modes').children)b.onclick=()=>navigate(b.dataset.mode);
 function render(r){
  $('state').textContent=r.source||'本地规则评阅';
  const grade=el('div',r.score,'grade');grade.append(el('small','/ 100'));
- const label=el('div','','reportTitle');label.append(el('h1',r.name),el('span',[r.school,'原稿 '+r.length,r.paras.length+' 段 '+r.lines.length+' 句'].join(' · ')));
+ const label=el('div','','reportTitle');label.append(el('h1',r.name),el('span',r.source,'sourceBadge'),el('span',[r.school,'原稿 '+r.length,r.paras.length+' 段 '+r.lines.length+' 句'].join(' · ')));
  $('topscore').replaceChildren(grade,label);
- $('summary').replaceChildren(el('p',r.summary,'summary'));
+ drawSummary(r,$('summary'),id=>{
+  selected=id;navigate('notes');$('modes').scrollIntoView({block:'start'});showNote(id);
+ });
+ $('upgrade').hidden=!!r.reader;
+ $('upgradeBtn').onclick=()=>openGPT(r);
  for(const s of r.warnings)$('summary').append(el('p',s,'risk'));
  $('question').open=false;$('question').querySelector('p').textContent=r.prompt;
- $('extra').replaceChildren(toolsPanel(r));showNative();draw(r);
+ $('extra').replaceChildren(...(sample?[]:[toolsPanel(r)]));$('extra').hidden=!!sample;showNative();draw(r);
 }
-function grade(){
+const fieldsFor=r=>({...fields(),min:r.min,max:r.max,manual,unit:r.unit});
+function grade(deep=false){
  if(active||!$('output').hidden)return;
  if(document.activeElement===$('limit'))$('limit').blur();
  const data=fields();
@@ -287,27 +312,31 @@ function grade(){
  try{
   if(!hasReport()){
    const r=review({...data,min:manual?0:settings.min,target:manual?0:settings.target,max:+data.limit,manual});
-   forget();result=r;resultKey=signature();
+   forget();
+   result=sample?readerReport(r,exampleReview,'教学示例 · 预写评语'):localOverview(r);
+   selected=result.priorities[0]?.id||1;
+   resultKey=signature();
    const gen=runId;
    availability(result).then(v=>{if(gen===runId&&result){aiState=v;if($('nativeBtn'))showNative();}});
   }
-  openReport();
+  if(deep)openGPT(result);else openReport();
  }catch(e){
   if(e.message.includes('上限')){expand(true);$('limit').focus();tip(e.message);}
   else tip(e.message||'请检查正文后再试。','essay');
  }
 }
+$('deep').onclick=()=>grade(true);
 $('submission').onsubmit=e=>{e.preventDefault();grade();};
 $('submission').onkeydown=e=>{
  if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade();}
 };
-if(/Mac|iPhone|iPad/.test(navigator.platform||''))$('shortcut').textContent='⌘ + Enter 快速批改';
+if(/Mac|iPhone|iPad/.test(navigator.platform||''))$('shortcut').textContent='⌘ + Enter 本机快评';
 $('try').onclick=()=>{
  if(active)return;
- sample=snapshot();loadForm({data:db.example,source:'示例文书'});grade();
+ sample=snapshot();loadForm({data:example,source:'教学示例'});grade();
 };
 async function upload(f,k){
- if(!f||active)return;active=true;$('grade').disabled=true;
+ if(!f||active)return;active=true;$('grade').disabled=$('deep').disabled=true;
  const before=$(k).value;
  try{
   const t=await readFile(f);
@@ -319,7 +348,7 @@ async function upload(f,k){
   else {manual=false;if($('preset').value){$('preset').value='';$('type').value='';}}
   resetError(k);update();
  }catch(e){tip('导入失败。'+(e.message.includes('请')?e.message:'请另存为普通 DOCX 或 UTF-8 TXT，也可以直接粘贴。'),k);}
- finally{active=false;$('grade').disabled=false;$('file').value='';}
+ finally{active=false;$('grade').disabled=$('deep').disabled=false;$('file').value='';}
 }
 for(const k of ['prompt','essay']){
  $(k).oninput=()=>{clearUndo();resetError(k);if(k==='essay')$('source').textContent='支持中英文';update();};
@@ -347,6 +376,52 @@ async function save(pdf,clean=false){
 }
 $('word').onclick=()=>save(false);$('pdf').onclick=()=>save(true);
 function popup(title,lines){$('title').textContent=title;$('inside').replaceChildren(...lines.map(x=>el('p',x)));$('popup').showModal();}
-$('guide').onclick=()=>popup('评分说明',['只需要题目和正文。未选择学校时，按题目识别文书类型，无法识别时使用通用标准。选填学校和题型能结合公开题目及写作要求，不代表校方内部偏好。','分数针对原稿。常规 Why Major 使用 12 项指标。各项按是否出现相关线索、是否在同一句出现、是否有具体行动或转折等估分，再按权重合计并四舍五入。极短答的指标会精简。','词句规则可能漏掉隐含动机，也可能高估关键词密集的文章。它无法验证真实经历、学校资源和录取机会。不要用它筛选学生。','修订稿会自动合并改句。你可以逐句还原或手改，下载报告会同步更新。重新批改会替换上一次报告，刷新前请先下载。']);
-$('privacy').onclick=()=>popup('本地处理与费用',['文件由浏览器读取，评阅和下载都在当前设备完成。不会将题目、文书或报告发送到 GitHub、模型接口或其他服务器。网址是公开的，其他人看不到你在本页输入的内容。','无需账号，不调用付费 API。可选的本机模型只在支持的浏览器中运行。点复制精批任务会把全文复制到剪贴板，只有你自己粘贴发送才会交给其他服务。页面不会主动保存你的文书，刷新后需重新填写。下载的报告包含原文，请妥善保管。','请只使用有权处理的材料，提交申请前核对学校的工具使用规定。']);
-$('close').onclick=()=>$('popup').close();schools();update();
+$('guide').onclick=()=>popup('评分说明',['题目和正文必填。学校、题型和字数上限可跳过，能匹配时会参考校方公开要求。','精批从模拟招生官角度审读整篇，给出读后印象、主要疑问和修改顺序。逐句批注会指出原句哪里有效、哪里没说服读者，并在不添加个人经历的前提下给改句。','本机快评按文字线索估算。精批按文书表现和各项证据打分。分项根据题型加权，总分取整。分数只评价当前文书，不代表校方结论或录取概率。','点原文中的句子可查看批注、更改修订稿。手动修改不影响原稿评分。切换到修订全文可导出干净文稿。']);
+$('privacy').onclick=()=>popup('隐私与用量',['本机快评、教学示例和下载在浏览器内完成。不会发送原稿，刷新后清空。','公开页面不收集密钥，也不使用站长的 API 余额。复制精批任务只写入剪贴板，粘贴到 ChatGPT 后会按你所用账号的规则处理。','在线试批仅在已配置的私有后台开放。每次最多一篇，只有明确提交才发送题目、正文和选填要求给 OpenAI。请移除姓名和联系方式，仅使用获授权的稿件。']);
+$('close').onclick=()=>$('popup').close();
+schools();update();
+let onlineAbort;
+const remote=document.querySelector('meta[name="essay-backend"]')?.content==='private';
+function openGPT(r){
+ if(result!==r)return;
+ popup('GPT 招生官视角精批',[]);
+ const panel=$('inside'),id=signature();
+ const showReport=()=>{if($('output').hidden)openReport();};
+ const status=el('p','','reason');status.setAttribute('role','status');
+ const paste=el('textarea','','returnAI');paste.placeholder='粘贴 ChatGPT 返回的完整结果';paste.setAttribute('aria-label','导入 GPT 精批结果');paste.rows=3;paste.maxLength=300000;
+ const copy=btn('复制题目和精批要求',()=>copyText(taskText(r),copy,'已复制'),'outline');
+ const chat=el('a','打开 ChatGPT');chat.href='https://chatgpt.com/';chat.target='_blank';chat.rel='noopener noreferrer';
+ const accept=btn('导入并查看精批',()=>{
+  try{
+   const next=readerReport(r,paste.value,'导入的 GPT 精批');
+   if(signature()!==id||result!==r)throw Error('原文已经改变，请重新打开精批。');
+   $('popup').close();showReport();adopt(r,next);
+  }catch(e){status.textContent=e.message;}
+ },'solid');
+ if(remote){
+  const send=btn('发送给 GPT 并精批',async()=>{
+   if(onlineAbort||result!==r||id!==signature())return;
+   const owner=onlineAbort=new AbortController();
+   const timer=setTimeout(()=>owner.abort(),100000);
+   send.disabled=true;status.textContent='GPT 正在通读全文并写批注…';
+   try{
+    const res=await fetch('./api/review',{method:'POST',headers:{'content-type':'application/json','x-review-intent':'single'},body:JSON.stringify({...fieldsFor(r),consent:true}),cache:'no-store',redirect:'error',signal:owner.signal});
+    const obj=await res.json();
+    if(!res.ok)throw Error(obj.message||'未能完成精批。');
+    if(result!==r||id!==signature()||owner.signal.aborted)return;
+    const next=readerReport(r,obj.review,'GPT-5.4 mini · 模拟招生官精批');
+    $('popup').close();showReport();adopt(r,next);
+   }catch(e){status.textContent=(owner.signal.aborted?'请求已中止。':e.message)+' 不会自动重试。';}
+   finally{clearTimeout(timer);if(onlineAbort===owner)onlineAbort=null;}
+  },'solid');
+  const check=el('p','正在核对试用状态…','reason');send.disabled=true;
+  panel.append(el('p','私有试批仅供站长测试。仅在点击发送后，题目、正文和选填要求会提交给 OpenAI。请先去掉个人信息。'),check,send);
+  fetch('./api/status',{cache:'no-store',redirect:'error'}).then(res=>res.json()).then(s=>{check.textContent=s.message;send.disabled=!s.ready;}).catch(()=>{check.textContent='未能核对免费试用状态，已停止在线调用。';});
+ }else panel.append(el('p','公开版不使用站长的 API 额度。可以用自己的 ChatGPT 获取总评、逐句批注和改写，再回这里下载 Word 和 PDF。'));
+ const more=el(remote?'details':'div','','reviewTransfer');
+ if(remote)more.append(el('summary','用自己的 ChatGPT 批改'));
+ more.append(el('p','复制任务，粘贴到 ChatGPT 发送，再把返回的整段结果粘贴到下方。请先去掉个人信息。','reason'),copy,chat,paste,accept);
+ panel.append(more,status);
+ if($('output').hidden)panel.append(btn('先看本机快评',()=>{$('popup').close();showReport();}));
+}
+$('popup').onclose=()=>{onlineAbort?.abort();onlineAbort=null;$('inside').replaceChildren();};
