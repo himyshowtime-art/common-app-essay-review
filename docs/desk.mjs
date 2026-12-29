@@ -1,11 +1,11 @@
 import {families,familyFor} from './families.mjs?v=13';
-import {draft,feedback} from './teacher.mjs?v=19';
-import {example,exampleReview} from './example.mjs?v=19';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=19';
-import {drawReport} from './pane.mjs?v=19';
+import {draft,feedback} from './teacher.mjs?v=21';
+import {example,exampleReview} from './example.mjs?v=21';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=21';
+import {drawReport} from './pane.mjs?v=21';
 import db from './data.mjs?v=13';
 import {review} from './engine.mjs?v=19';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=19';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=21';
 import {interpret,counter} from './flow.mjs?v=19';
 
 const $=id=>document.getElementById(id);
@@ -167,7 +167,7 @@ function render(r){
  drawReport(r,$('summary'),$('details'),$('modes'));
  $('upgrade').hidden=!!r.reader;
  $('upgradeBtn').onclick=()=>openGPT(r);
- for(const s of r.warnings)$('summary').append(el('p',s,'risk'));
+ for(const s of r.warnings)$('summary').append(el('p',s,/超出|超过|低于/.test(s)?'risk':'caption'));
  $('question').hidden=!r.prompt;$('question').open=false;$('question').querySelector('p').textContent=r.prompt;
 }
 function adopt(r,next){
@@ -247,7 +247,7 @@ async function save(pdf){
   let data=pdf?await makePDF(r,options):makeWord(r,options);
   const type=pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const a=el('a',''),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;
-  a.download='小文书修改建议_'+r.school.split(' · ')[0]+'_'+r.type+'_'+r.score+(pdf?'.pdf':'.docx');
+  a.download='Essay_Review_'+r.type+'_'+r.score+(pdf?'.pdf':'.docx');
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);
   toast((pdf?'PDF':'Word')+' 已生成，请查看浏览器下载。');
  }catch(e){toast('生成失败，请使用新版浏览器并重试。');}finally{b.disabled=false;}

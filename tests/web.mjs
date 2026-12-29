@@ -48,8 +48,8 @@ import {current,changes,draftText,splitDraft,lengthNote} from '../docs/editor.mj
 import {requestText,validateEdits,applyEdits} from '../docs/deep.mjs';
 assert.equal(sample.lines.length,7);
 assert.ok(draftText(sample).includes('leaves the line'));
-assert.equal((doc.match(/w:commentRangeStart /g)||[]).length,0);
-assert.ok(doc.includes('维度评分')&&reportRows(graded).some(x=>x.advice)&&!doc.includes('分项评分与证据'));
+assert.equal((doc.match(/w:commentRangeStart /g)||[]).length,reportRows(graded).filter(a=>a.annot).length);
+assert.ok(['评分维度','为什么这样评','下一稿怎么改','原文旁批','<w:tblHeader/>'].every(s=>doc.includes(s))&&reportRows(graded).some(x=>x.advice)&&!doc.includes('分项评分与证据'));
 assert.ok(!reportRows(graded).some(a=>/需本人确认|待确认|想一想|先圈出/.test(a.s)));
 assert.equal(detect("What aspects of our location appeal to you?"),'school');
 const geo=check({prompt:'Why is our location near Evanston attractive to you?',school:'northwestern',type:'contribution',essay:'I want to study water quality at Lake Michigan. My goal is to test my models in the real world. I hope to make a difference in the world.'});
@@ -126,3 +126,35 @@ const collaboration=localOverview(review({prompt:'Describe a time you collaborat
 assert.equal(collaboration.type,'teamwork');assert.equal(collaboration.findings.length,0);
 assert(collaboration.metrics.some(x=>x.checks.some(c=>c.label==='共同决定')));
 console.log('Eight families and distinct work, setback, disagreement, curiosity, trait and teamwork cases passed.');
+
+// A submitted essay must work without a school or prompt, across the full menu.
+const {reportView}=await import('../docs/report.mjs');
+const {paths}=await import('../docs/paths.mjs');
+const reportFor=o=>localOverview(review(o,{dimensions:true}));
+const directions=new Set();
+for(const type of Object.keys(db.profiles)){
+ assert.ok(paths[type]?.[2]&&paths[type]?.[3],type);
+ directions.add(paths[type][2]);
+ const r=reportFor({type,essay}),v=reportView(r);
+ assert.equal(v.metrics.reduce((sum,m)=>sum+m.points,0),v.score);
+ assert.equal(v.metrics.reduce((sum,m)=>sum+m.weight,0),100);
+ assert.ok(v.intro.length===2&&v.intro.every(s=>s.trim()));
+ assert.ok(v.notes.length>=1&&v.notes.length<=3,type);
+ assert.ok(v.metrics.every(m=>m.reason&&m.action&&m.label&&m.reason!==m.action));
+ for(const n of v.notes)assert.equal(r.paras[n.p-1].slice(n.start,n.start+n.quote.length),n.quote);
+ const xml=await xmlFromZip(makeWord(r));
+ assert.equal((xml.match(/w:commentRangeStart /g)||[]).length,v.notes.length);
+ for(const heading of ['评分维度','得分','为什么这样评','下一稿怎么改','原文旁批'])assert.ok(xml.includes(heading));
+ assert(!/undefined|NaN|模拟招生官|需本人确认/u.test(xml));
+}
+assert.equal(directions.size,Object.keys(db.profiles).length);
+const exchange=reportView(reportFor({type:'community',essay:'I used to translate every word. A neighbor asked me to let her try. I learned the value of community.'}));
+assert(exchange.intro[1].includes('translate every word')&&exchange.intro[1].includes('第 2 句'));
+const curiosity=reportView(reportFor({type:'major',essay:'I read three books on pricing and compared two bike shops. Both charged more on Sundays, but only one lost sales.'}));
+assert(curiosity.intro[0].includes('only one lost sales')&&curiosity.intro[1].includes('第 1 句'));
+const tinyReview=reportView(reportFor({type:'short',essay:'Cold pizza under the kitchen light.'}));
+assert.equal(tinyReview.notes.length,1);assert.equal(tinyReview.closing,'');
+const escaped=reportFor({type:'activity',essay:'I cut <paper> & folded it. I organized a class for beginners.'});
+const documentXML=await xmlFromZip(makeWord(escaped,{includeDraft:true}));
+assert(documentXML.includes('&lt;paper&gt; &amp;')&&!documentXML.includes('<paper>'));
+console.log('All profiles share scores, reasons, next steps, exact quote offsets and anchored Word comments.');

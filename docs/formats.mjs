@@ -1,5 +1,4 @@
-import {revisionPlan} from './guidance.mjs?v=19';
-import {annotatedDraft,scoringView} from './clarity.mjs?v=19';
+import {reportView} from './report.mjs?v=21';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -50,73 +49,103 @@ export async function readFile(f){
  const doc=new DOMParser().parseFromString(xml,'application/xml');
  return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n').trim();
 }
-const ink='1B2434',title='142443',accent='244CBA',dim='4B596E',gold='864410',rule='D4DAE5';
-const widths=[174,81,174,81];
-const cellInk=(a,i)=>i%2?accent:ink;
+const ink='1D2E42',title='132B4A',accent='224B9A',dim='52657C',gold='864410',rule='D3DDEA';
+const columns=[75,53,181,201];
+function visual(a,i,k=0){
+ if(a.annot)return i===0?(k?{c:accent,b:true,mark:true}:{c:dim,b:true}):{b:false,c:k?accent:ink};
+ return {c:a.header||!i?title:i===1?accent:ink,b:!!a.header||i<2};
+}
+function splitLead(s){
+ const ix=s.search(/[。！？]/u)+1;
+ return ix&&ix<=42&&ix<s.length?[s.slice(0,ix),s.slice(ix)]:['',s];
+}
 export function reportRows(r,{includeDraft=false}={}){
- const all=[];
- const put=(s,sz=11.5,c=ink,b=false,gap=6,opt={})=>all.push({s,sz,c,b,gap,...opt});
- const subtitle=(s,page=false)=>put(s,16,title,true,8,{head:true,page});
- const {metrics}=scoringView(r),{brief,items}=revisionPlan(r);
- const total=r.score+' / 100';
- const meta=[r.school!=='通用评阅'?r.school:'',r.length,r.source].filter(Boolean).join('   ·   ');
- put(r.name+'\t'+total,17,title,true,3,{score:total,keep:true});
- put(meta,10.5,dim,false,8,{keep:true});
- if(brief)put(brief,12,title,false,12,{keep:true});
- for(const s of r.warnings)put(s,10,gold,false,5,{keep:true});
- for(const item of items){
-  put(item.title,13,accent,true,4,{head:true});
-  put(item.step,12,ink,false,11,{advice:true});
+ const v=reportView(r),all=[];
+ const put=(s,sz=11,c=ink,b=false,gap=5,opt={})=>all.push({s,sz,c,b,gap,...opt});
+ const grid=(cells,opt={})=>put(cells.join('   '),10.5,ink,false,0,{cells,widths:columns,...opt});
+ const total=v.score+' / 100';
+ put(v.title+'\t总分 '+total,18,title,true,3,{score:total,keep:true});
+ put(v.meta,10,dim,false,7,{keep:true});
+ for(const s of v.intro)put(s,11.5,ink,false,6,{advice:true});
+ for(const s of v.warnings)put(s,9.5,/超过|超出|低于/.test(s)?gold:dim,false,4);
+ grid(['评分维度','得分','为什么这样评','下一稿怎么改'],{first:true,header:true});
+ for(const m of v.metrics)grid([m.label,m.points+' / '+m.weight,m.reason,m.action],{dimension:m.key});
+ if(v.notes.length)put('原文旁批',13,title,true,3,{head:true});
+ for(const [i,n] of v.notes.entries()){
+  const body=n.comment+n.move;
+  grid([n.locator+'\n'+n.quote,body+(n.example?'\n'+n.example:'')],{widths:[144,366],annot:n,commentId:i,cols:[[n.locator,n.quote],[body,n.example].filter(Boolean)]});
  }
- put('维度评分',12.5,title,true,5,{head:true});
- const pair=m=>m?[m.name,m.points+' / '+m.weight]:['',''];
- for(let i=0;i<metrics.length;i+=2){
-  const cells=[...pair(metrics[i]),...pair(metrics[i+1])];
-  put(cells.join('   '),10.5,ink,false,0,{cells,widths,first:i===0});
- }
+ if(v.closing)put(v.closing,11,ink,false,3,{closing:true,advice:true});
  if(!includeDraft)return all;
- const draft=annotatedDraft(r);
- subtitle(draft.some(x=>x.note)?'原文批注':'文书原稿',true);
- if(r.prompt||r.presetName)put(r.prompt||r.presetName,11,dim,false,14,{keep:true});
- for(const {text,note,spans} of draft){
-  put(text,13,title,false,note?9:18,{spans,keep:!!note&&text.length+note.length<900});
-  if(note)put(note,12,ink,false,20,{note:true});
+ put('文书原稿',16,title,true,7,{head:true,page:true});
+ if(r.prompt||r.presetName)put(r.prompt||r.presetName,11,dim,false,10,{keep:true});
+ for(const [p,s] of r.paras.entries()){
+  const spans=[];
+  for(const n of v.notes.filter(x=>x.p===p+1)){
+   const i=n.start??s.indexOf(n.quote);if(i>=0)spans.push([i,i+n.quote.length]);
+  }
+  spans.sort((a,b)=>a[0]-b[0]);
+  put(s,12,ink,false,11,{spans:spans.filter((x,i)=>!i||x[0]>=spans[i-1][1])});
  }
  return all;
 }
 export function makeWord(r,options){
- const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
- function para({s,sz,c,b,gap,head,page,keep,score,spans,note}){
-  const pr=(head||keep?'<w:keepNext/>':'')+(s.length<1000?'<w:keepLines/>':'')+(page?'<w:pageBreakBefore/>':'')+
-   (note?'<w:pBdr><w:left w:val="single" w:sz="12" w:space="7" w:color="879FCC"/></w:pBdr>':'')+
-   (score?'<w:tabs><w:tab w:val="right" w:pos="10200"/></w:tabs>':'');
-  const run=(bold,color,mark=false)=>'<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(bold?'<w:b/><w:bCs/>':'')+'<w:color w:val="'+color+'"/><w:sz w:val="'+Math.round(sz*2)+'"/>'+(mark?'<w:u w:val="single" w:color="879FCC"/>':'')+'</w:rPr>';
-  const tail=score?'<w:r>'+run(true,accent)+'<w:tab/><w:t>'+safe(score)+'</w:t></w:r>':'';
+ const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships',rels='http://schemas.openxmlformats.org/package/2006/relationships';
+ const comments=[];
+ const run=(s,sz,c,b=false,mark=false)=>s?'<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(b?'<w:b/><w:bCs/>':'')+'<w:color w:val="'+c+'"/><w:sz w:val="'+Math.round(sz*2)+'"/>'+(mark?'<w:u w:val="single" w:color="7892C7"/>':'')+'</w:rPr><w:t xml:space="preserve">'+safe(s).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r>':'';
+ function para({s,sz,c,b,gap,head,page,keep,score,spans,advice,closing}){
+  const pr=(head||keep?'<w:keepNext/>':'')+(s.length<680?'<w:keepLines/>':'')+(page?'<w:pageBreakBefore/>':'')+
+   (score?'<w:tabs><w:tab w:val="right" w:pos="10180"/></w:tabs>':'');
   const content=score?s.split('\t')[0]:s;
-  const part=(t,mark=false)=>t?'<w:r>'+run(b,c,mark)+'<w:t xml:space="preserve">'+safe(t).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r>':'';
   let body='',offset=0;
   for(const [start,end] of spans||[]){
-   body+=part(content.slice(offset,start))+part(content.slice(start,end),true);
-   offset=end;
+   body+=run(content.slice(offset,start),sz,c,b)+run(content.slice(start,end),sz,accent,false,true);offset=end;
   }
-  body+=part(content.slice(offset));
-  const indent=note?'<w:ind w:left="240" w:right="100"/>':'';
-  return '<w:p><w:pPr>'+pr+'<w:spacing w:line="'+Math.round(sz*(note||spans?31:29))+'" w:lineRule="atLeast" w:after="'+(gap*20)+'" w:before="'+(head?70:0)+'"/>'+indent+'</w:pPr>'+body+tail+'</w:p>';
+  if(advice){
+   const [first,rest]=splitLead(content);
+   body=run(first,sz,title,true)+run(rest,sz,c);
+  }else body+=run(content.slice(offset),sz,c,b);
+  if(score)body+='<w:r><w:tab/></w:r>'+run('总分  ',11,dim)+run(score,18,accent,true);
+  return '<w:p><w:pPr>'+pr+'<w:spacing w:line="'+Math.round(sz*29)+'" w:lineRule="exact" w:after="'+gap*20+'" w:before="'+(head||closing?140:0)+'"/></w:pPr>'+body+'</w:p>';
  }
- const table=rows=>{
+ function cell(a,i){
+  const texts=a.cols?.[i]||[a.cells[i]];
+  return texts.map((s,k)=>{
+   const {c,b,mark}=visual(a,i,k);
+   let body=run(s,a.sz,c,b,mark);
+   if(mark){
+    const n=a.annot,id=a.commentId;
+    comments.push('<w:comment w:id="'+id+'" w:author="文书批注" w:initials="批"><w:p>'+run(n.comment+n.move,10.5,ink)+'</w:p>'+(n.example?'<w:p>'+run(n.example,10.5,accent)+'</w:p>':'')+'</w:comment>');
+    body='<w:commentRangeStart w:id="'+id+'"/>'+body+'<w:commentRangeEnd w:id="'+id+'"/><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:commentReference w:id="'+id+'"/></w:r>';
+   }
+   return '<w:p><w:pPr>'+(a.header?'<w:keepNext/>':'')+'<w:spacing w:line="287" w:lineRule="exact" w:before="'+(k?25:0)+'" w:after="0"/>'+(!a.annot&&i===1?'<w:jc w:val="center"/>':'')+'</w:pPr>'+body+'</w:p>';
+  }).join('');
+ }
+ function table(rows){
   const w=rows[0].widths.map(x=>x*20);
-  return '<w:tbl><w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="9" w:color="'+accent+'"/><w:bottom w:val="single" w:sz="6" w:color="'+rule+'"/><w:insideH w:val="single" w:sz="5" w:color="'+rule+'"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>'+['top','left','bottom','right'].map(k=>'<w:'+k+' w:w="90" w:type="dxa"/>').join('')+'</w:tblCellMar></w:tblPr><w:tblGrid>'+w.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+
-   rows.map(a=>'<w:tr><w:trPr><w:cantSplit/>'+(a.header?'<w:tblHeader/>':'')+'</w:trPr>'+a.cells.map((s,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+w[j]+'" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>'+para({...a,s,b:j%2===1,c:cellInk(a,j)})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
- };
- const a=reportRows(r,options);let xml='';
- for(let i=0;i<a.length;){
-  if(!a[i].cells){xml+=para(a[i++]);continue;}
-  const start=i;while(a[i]?.cells)i++;
-  xml+=table(a.slice(start,i));
+  const pad=k=>'<w:'+k+' w:w="'+(['top','bottom'].includes(k)?61:90)+'" w:type="dxa"/>';
+  const grid=w.map(n=>'<w:gridCol w:w="'+n+'"/>').join('');
+  const body=rows.map(a=>'<w:tr><w:trPr>'+(a.s.length<700?'<w:cantSplit/>':'')+(a.header?'<w:tblHeader/>':'')+'</w:trPr>'+a.cells.map((s,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+w[j]+'" w:type="dxa"/>'+(a.header?'<w:shd w:val="clear" w:fill="EBF0F8"/>':'')+'<w:vAlign w:val="top"/></w:tcPr>'+cell(a,j)+'</w:tc>').join('')+'</w:tr>').join('');
+  return '<w:tbl><w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:bottom w:val="single" w:sz="6" w:color="'+rule+'"/><w:insideH w:val="single" w:sz="5" w:color="'+rule+'"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>'+['top','left','bottom','right'].map(pad).join('')+'</w:tblCellMar></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+body+'</w:tbl>';
  }
- return zip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
- '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/officeDocument" Target="word/document.xml"/></Relationships>',
- 'word/document.xml':'<w:document xmlns:w="'+ns+'"><w:body>'+xml+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="780" w:bottom="760" w:right="850" w:left="850"/></w:sectPr></w:body></w:document>'});
+ const rows=reportRows(r,options);let xml='';
+ for(let i=0;i<rows.length;){
+  if(!rows[i].cells){xml+=para(rows[i++]);continue;}
+  const start=i;while(rows[i]?.cells)i++;
+  xml+=table(rows.slice(start,i));
+ }
+ const types='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+ const relationship=(type,target)=>'<Relationships xmlns="'+rels+'"><Relationship Id="rId1" Type="'+rn+'/'+type+'" Target="'+target+'"/></Relationships>';
+ const files={
+  '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="'+types+'document.main+xml"/>'+(comments.length?'<Override PartName="/word/comments.xml" ContentType="'+types+'comments+xml"/>':'')+'</Types>',
+  '_rels/.rels':relationship('officeDocument','word/document.xml'),
+  'word/document.xml':'<w:document xmlns:w="'+ns+'"><w:body>'+xml+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="760" w:bottom="750" w:right="850" w:left="850"/></w:sectPr></w:body></w:document>'
+ };
+ if(comments.length){
+  files['word/comments.xml']='<w:comments xmlns:w="'+ns+'">'+comments.join('')+'</w:comments>';
+  files['word/_rels/document.xml.rels']=relationship('comments','comments.xml');
+ }
+ return zip(files);
 }
 // A4 raster layer for portable CJK display plus an invisible, selectable Unicode text layer.
 const hex=s=>s.split('').map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
@@ -147,9 +176,9 @@ export async function makePDF(r,options){
  c.scale(k,k);const pages=[];let lines=[],y=0;
  function font(s,b){c.font=(b?'bold ':'')+s+'px Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';}
  function paint(s,x,y,sz,color,b=false){font(sz,b);c.fillStyle='#'+color;c.fillText(s,x,y);lines.push({s,x,y,size:sz,w:c.measureText(s).width});}
- function start(){lines=[];y=51;c.fillStyle='white';c.fillRect(0,0,596,843);c.fillStyle='#'+accent;c.fillRect(40,30,36,2.5);}
+ function start(){lines=[];y=top;c.fillStyle='white';c.fillRect(0,0,596,843);}
  async function finish(){
-  paint('COMMON APP    /    小文书批改台',40,818,9,dim);paint(String(pages.length+1),535,818,10,dim);
+  if(pages.length)paint(String(pages.length+1),538,822,9,dim);
   const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.96));if(!blob)throw Error('浏览器无法生成 PDF。');
   pages.push({lines,raw:new Uint8Array(await blob.arrayBuffer()),w:canvas.width,h:canvas.height});
  }
@@ -174,66 +203,84 @@ export async function makePDF(r,options){
   }
   return lines;
  }
- const lineStep=15.5,cellPad=7;
+ const lineStep=14.9,cellPad=7,top=38,bottom=805;
  function tableRow(a){
-  const columns=a.cells.map((t,i)=>wrap(t,a.widths[i]-10,a.sz,i%2===1));
-  return {...a,columns,h:Math.max(...columns.map(x=>x.length))*lineStep+cellPad};
+  const columns=a.cells.map((t,i)=>(a.cols?.[i]||[t]).flatMap((s,k)=>{
+   const style=visual(a,i,k);
+   return wrap(s,a.widths[i]-10,a.sz,style.b).map(s=>({s,...style}));
+  }));
+  const n=Math.max(1,...columns.map(x=>x.length));
+  return {...a,columns,n,h:n*lineStep+cellPad};
  }
- const printTable=(a,from=0,to=9999)=>{
-  const rows=Math.min(to,Math.max(...a.columns.map(x=>x.length)))-from;
-  const h=rows*lineStep+cellPad;
-  if(a.first){c.fillStyle='#'+accent;c.fillRect(40,y,510,1.2);}
-  c.fillStyle='#'+rule;c.fillRect(40,y+h-.75,510,.75);
-  let x=45;
+ function printTable(a,from=0,to=a.n){
+  const h=(to-from)*lineStep+cellPad;
+  if(a.header){c.fillStyle='#EBF0F8';c.fillRect(40,y,510,h);}
+  c.fillStyle='#'+rule;c.fillRect(40,y+h-.7,510,.7);
+  let x=40;
   a.columns.forEach((col,i)=>{
-   col.slice(from,to).forEach((s,j)=>paint(s,x,y+15+j*lineStep,a.sz,cellInk(a,i),i%2===1));
+   col.slice(from,to).forEach(({s,b,c:color,mark},j)=>{
+    const baseline=y+15+j*lineStep;
+    font(a.sz,b);
+    const w=c.measureText(s).width,x0=i===1&&!a.annot?x+(a.widths[i]-w)/2:x+5;
+    paint(s,x0,baseline,a.sz,color,b);
+    if(mark){c.fillStyle='#7892C7';c.fillRect(x0,baseline+2,w,.6);}
+   });
    x+=a.widths[i];
   });
   y+=h;
- };
- const content=reportRows(r,options).map(a=>{
-  if(a.cells)return tableRow(a);
-  const text=wrap(a.score?a.s.split('\t')[0]:a.s,a.score?397:a.note?484:500,a.sz,a.b),ht=a.sz*1.5;
-  return {...a,text,ht,h:text.length*ht+a.gap+(a.head?4:0)};
- });
+ }
+ // Wrap using the actual bold lead so a line cannot run into the score or margins.
+ function prose(a){
+  const s=a.score?a.s.split('\t')[0]:a.s;
+  const [lead]=a.advice?splitLead(s):[''];
+  const lines=wrap(s,a.score?361:507,a.sz,a.b||!!lead);
+  const ht=a.sz*1.48,before=a.head||a.closing?6:0;
+  return {...a,text:lines,lead,ht,before,h:lines.length*ht+a.gap+before};
+ }
+ const content=reportRows(r,options).map(a=>a.cells?tableRow(a):prose(a));
+ const gridHead=content.find(a=>a.header);
+ const next=async()=>{await finish();start();};
  start();
  for(const [idx,a] of content.entries()){
+  let need=a.h,ix=idx;
+  while((content[ix]?.head||content[ix]?.keep||content[ix]?.header)&&content[ix+1])need+=content[++ix].h;
+  if(a.annot&&content[idx+1]?.closing)need+=content[idx+1].h;
+  if(a.page||(y+Math.min(need,bottom-top)>bottom&&y>top)){
+   await next();
+   if(a.dimension&&gridHead)printTable(gridHead);
+  }
   if(a.cells){
-   if(y+a.h>797&&y>90){await finish();start();}
-   const n=Math.max(...a.columns.map(x=>x.length));let from=0;
-   while(from<n){
-    const stop=Math.min(n,from+Math.floor((797-y-cellPad)/lineStep));
-    if(stop>from)printTable(a,from,stop);
-    from=stop;
-    if(from<n){await finish();start();}
+   // Ordinary rows move intact. A single very long imported note can continue.
+   for(let from=0;from<a.n;){
+    const to=Math.min(a.n,from+Math.max(0,Math.floor((bottom-y-cellPad)/lineStep)));
+    if(to>from)printTable(a,from,to);
+    from=to;
+    if(from<a.n){await next();if(a.dimension&&gridHead)printTable(gridHead);}
    }
    continue;
   }
   const {sz,b,c:color,ht}=a;
-  let need=a.h,ix=idx;
-  while((content[ix]?.head||content[ix]?.keep||content[ix]?.header)&&content[ix+1])need+=content[++ix].h;
-  if(a.page||(y+Math.min(need,735)>797&&y>51)){await finish();start();}
-  if(a.head)y+=4;
+  y+=a.before;
   if(a.score){
    font(sz,true);
-   paint(a.score,550-c.measureText(a.score).width,y+sz,sz,accent,true);
+   const x=550-c.measureText(a.score).width;
+   paint(a.score,x,y+sz,sz,accent,true);paint('总分',x-32,y+sz,11,dim);
   }
   let offset=0;
   for(const s of a.text){
-   if(y+ht>797){await finish();start();}
-   if(a.note){c.fillStyle='#879FCC';c.fillRect(40,y,1.6,ht+.1);}
-   paint(s,a.note?52:40,y+sz,sz,color,b);
-   if(a.spans?.length){
-    const start=a.s.indexOf(s,offset);
-    if(start>=0){
-     for(const [lo,hi] of a.spans){
-      const first=Math.max(0,lo-start),last=Math.min(s.length,hi-start);
-      if(first>=last)continue;
-      const x=c.measureText(s.slice(0,first)).width;
-      c.fillStyle='#879FCC';c.fillRect(40+x,y+sz+2,c.measureText(s.slice(0,last)).width-x,.75);
-     }
-     offset=start+s.length;
+   if(y+ht>bottom)await next();
+   const pos=a.s.indexOf(s,offset),prefix=pos>=0?s.slice(0,Math.max(0,a.lead.length-pos)):'';
+   let x=40;
+   if(prefix){paint(prefix,x,y+sz,sz,title,true);x+=c.measureText(prefix).width;}
+   if(prefix.length<s.length)paint(s.slice(prefix.length),x,y+sz,sz,color,b);
+   if(pos>=0){
+    for(const [lo,hi] of a.spans||[]){
+     const first=Math.max(0,lo-pos),last=Math.min(s.length,hi-pos);
+     if(first>=last)continue;
+     const startX=c.measureText(s.slice(0,first)).width;
+     c.fillStyle='#879FCC';c.fillRect(40+startX,y+sz+2,c.measureText(s.slice(first,last)).width,.75);
     }
+    offset=pos+s.length;
    }
    y+=ht;
   }

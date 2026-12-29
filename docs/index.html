@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
 <link rel="icon" href="./mark.svg?v=14">
-<link rel="stylesheet" href="./desk.css?v=19">
-<script type="module" src="./desk.mjs?v=19"></script>
+<link rel="stylesheet" href="./desk.css?v=21">
+<script type="module" src="./desk.mjs?v=21"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -36,7 +36,7 @@
  <section id="entry" aria-labelledby="entryTitle">
   <div class="welcome">
    <div><h1 id="entryTitle" tabindex="-1">提交小文书</h1>
-    <p>只填正文就能批改。附上题目，还能检查有没有漏答。</p>
+    <p>只填正文即可查看总分、改稿方向和原文旁批。附上题目，还能检查有没有漏答。</p>
     <button type="button" id="mentor">查看 77 分的批注示例 <span aria-hidden="true">→</span></button>
    </div>
    <img src="./campus.svg?v=14" alt="" width="365" height="107">
@@ -91,22 +91,20 @@
   </div>
   <div id="result">
    <div class="overview">
-    <div id="topscore" aria-live="polite" tabindex="-1"></div>
+    <div id="modes" role="group" aria-label="报告目录"></div>
     <div class="exports"><div class="downloads"><button id="word" class="solid"><svg><use href="#download"/></svg>下载 Word</button><button id="pdf" class="outline"><svg><use href="#download"/></svg>下载 PDF</button></div><label class="withDraft"><input type="checkbox" id="includeDraft">下载时附上原文</label></div>
    </div>
-   <div class="reportLayout">
-    <div class="readingPanel paper">
-     <div id="modes" role="group" aria-label="报告目录"></div>
-     <div id="lead"><div id="summary"></div>
-      <details id="question"><summary>查看原题</summary><p></p></details>
-     </div>
-     <div id="details"></div>
+   <div class="readingPanel paper">
+    <div class="paperTitle">
+     <div id="topscore" aria-live="polite" tabindex="-1"></div>
+     <div id="scoreCard" aria-label="总分"></div>
     </div>
-    <aside id="rail" aria-label="得分概览">
-     <div id="scoreCard" class="paper"></div>
-     <div class="upgrade" id="upgrade" hidden><span>想看 GPT 对每项得分的解释？</span><button type="button" class="outline" id="upgradeBtn">GPT 维度精评</button></div>
-    </aside>
+    <div id="lead"><div id="summary"></div>
+     <details id="question"><summary>查看原题</summary><p></p></details>
+    </div>
+    <div id="details"></div>
    </div>
+   <div class="upgrade" id="upgrade" hidden><span>可以用自己的 ChatGPT 再读一遍这份稿子。</span><button type="button" class="outline" id="upgradeBtn">GPT 维度精评</button></div>
   </div>
   <div class="sheetFoot"><span id="state"></span><span>分数仅供改稿参考</span></div>
  </section>

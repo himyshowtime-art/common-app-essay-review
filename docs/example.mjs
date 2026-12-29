@@ -21,9 +21,9 @@ const evidence={
 export const exampleReview={
  diagnosis:{verdict:'保留主线',why:'这就解释了你为什么想上那门交通规划课。可我刚想看你会怎么比较两条路线，你就写到了实验室和自行车合作社。读到这里，我还在惦记弟弟那趟车。',keep:'最后一句先别删。你自己也怀疑，周二试坐的结果能不能用在周四。这是全文最值得往下写的地方。',missing:'你特意写了从放学铃响就按下秒表。这个细节很好，可惜你刚写到这里就收笔了。'},
  comments:[
-  {quote:'the average was useless.',comment:'我喜欢你刚算出平均等九分钟，就说这个数没用。',move:'弟弟问的是几点出门才赶得上课。万一今天要等十五分钟呢？有了四点那堂钢琴课，“useless” 这个词就很有分量。'},
-  {quote:e,comment:'试着把最后一句盖住，连着读一遍。上一句说想比较两条公交线路，下一段就说每周二下午都能去试坐。',move:'这样读很顺。实验室和自行车合作社在后面都没派上用场，这句可以删掉。'},
-  {quote:h,comment:'最后这个疑问值得留。试着先答一半。比如，周二可以掐表量一量从教室走到车站要多久。',move:'多走两分钟，会不会刚好错过周四那班车？这时你得翻出课上的到站记录。写到这里，我就明白那门课和周二下午为什么缺一不可了。'}
+  {quote:'the average was useless',comment:'我会留住这个小小的反差。前一句你还在认真算平均数，这里就把它推翻了。',move:'下一句只要补上周四不能随便试车的原因，就能解释你为什么看中了学校的周二。'},
+  {quote:'the buses I ride',comment:'这里我停了一下。课程正好能拿到你家附近两条线路的记录吗？',move:'若课堂给的是分析方法，就把它和你自己能查到的数据分开说。'},
+  {quote:'starting at the school bell',comment:'从铃响开始计时，这个起点比秒表本身更有意思。',move:'如果你想量的是步行时间，这里可以直接写出两份记录各自能回答什么。',example:'The bus logs could tell me when the bus arrived. My stopwatch could tell me whether we’d be there to catch it.'}
  ],
  findings:[
   {key:'course',items:[{resource:'Alderwick’s Transit Planning seminar',identified:true,detail:'students work with arrival records from the buses I ride.',personal:b,bridge:'compare how often two routes with the same average wait would get my brother to piano on time.',action:'I’d use those records to compare how often two routes with the same average wait would get my brother to piano on time.',revision:'保留课堂数据和弟弟四点的约束。读者已经知道你需要这门课的原因，不必再加课号或教授。',analysis:'弟弟赶不赶得上钢琴课，解释了为什么你需要到站记录。你把“等多久”换成了“迟到几次”，课程选择就有了自己的理由。'}]},
@@ -42,11 +42,10 @@ export const exampleReview={
   ['distinct',7,f,'周四不能拿弟弟的课冒险，这一点我懂。但为什么每周都值得回去走一次？','选一个只去一次就看不出的变化，解释为什么你想连续几个周二都回去。'],
   ['economy',8,h,'我读到第三段才知道你一直不敢在周四试另一条线。这个顾虑出现得有点晚。','把周四不敢试慢车那句挪到第一段末尾，再引出周二的安排。']
  ].map(([key,,,reason,direction])=>({key,reason,direction,checks:evidence[key].map(([points,quote,reason],i)=>({id:i?"b":"a",points,quote,reason}))})),
- impression:'我会围着弟弟那堂四点的钢琴课来改。它解释了你为什么要学交通规划，接下来就写清楚，学校留出的周二下午能帮你解决周四的什么难题。',
+ impression:'我会留下弟弟周四四点的钢琴课，先删掉实验室和自行车合作社。你查了不少东西，最让我信服的却是你连另一条路都不敢试。只要弟弟迟到一次，平均等九分钟就没什么用了。',
  doubt:'从铃响到上车，哪一段时间是光看公交到站记录算不出来的？',
  priorities:[
-  {key:'fit',title:'把周四不敢试车的顾虑提前',step:'第一段算出了平均等九分钟，读者可能会想，你每天都坐车，为什么不自己试试另一条线？把第三段那句不敢让弟弟迟到的话挪到这里。你没有拿他的钢琴课冒险，才会格外在意学校每周留出的那个下午。这个顺序更能让人看懂你为什么选这里。'},
-  {key:'resource',title:'删去两个名字，交代课上的记录从哪儿来',step:'我会删掉实验室和自行车合作社那句，把字数留给 “the buses I ride”。这门大学课程用的恰好是你家那两条线路的数据吗？如果确实如此，交代学校和你家共用哪套公交系统。如果课程只教分析方法，就写你打算怎样把学到的办法带回家试。'},
-  {key:'distinct',title:'最后那个疑问，可以先答一半',step:'周二的车准时，不能保证周四也准时。但从教室走到车站要几分钟，或许可以在几个周二反复量。假如走慢两分钟就会错过一班车，你还得回去查周四的到站记录。选一个你真正想量的环节，写清秒表能回答什么，课上那份记录又能补什么。'}
+  {key:'fit',title:'用一次不敢冒的险解释选校',step:'先写你怕弟弟迟到，再引出学校空出来的周二下午。周二试坐不能证明周四也准时，但你可以反复量从教室走到车站要多久。把这段时间和课上学会分析的到站记录放在一起，两项校内安排就各有了用处。'},
+  {key:'resource',title:'如果你更想写那张表',step:'如果真正吸引你的是数据，就舍去试坐的计划。用两条平均候车时间相同的线路开头，写你想怎样比较迟到的次数。让那门课独自回答选校理由，不用再列一串名字。'}
  ]
 };

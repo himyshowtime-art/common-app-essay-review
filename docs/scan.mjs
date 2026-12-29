@@ -209,6 +209,11 @@ function assess(r,table,findings){
      text=exchange.talk.s;ratio=Math.min(ratio,.35);why='这里写了讨论，还没看出哪项决定受到了对方的影响。';
     }
    }
+   // A stock closing by itself is weak evidence of reflection or a decision.
+   if(['thinking','agency','exchange','receive','effect','belong'].includes(key)&&text&&
+     /(?:I learned (?:about )?(?:the )?(?:importance|value|power) of|taught me the (?:importance|value) of|让我明白了.{0,8}重要性|让我受益匪浅)/iu.test(text)&&text.length<115){
+     ratio=Math.min(ratio,.35);why='这处只有心得，得回到当时的动作看发生了什么。';
+   }
    return {id:item.id,points:text?Math.max(0,Math.round(ratio*item.weight)):0,quote:text?phrase(text):'',reason:text?why:'暂未找到能说明“'+item.label+'”的直接证据。'};
   });
   return {key,checks,points:checks.reduce((t,z)=>t+z.points,0),quote:phrase(quote),reason,direction};
