@@ -1,0 +1,149 @@
+import db from './data.mjs';
+export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
+export const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'‐‑-][\p{L}\p{N}]+)*/gu)||[]).filter(w=>!han(w)).length;
+export function limits(q){
+ const c=/characters?|字符/i.test(q),u=c?'characters':'words',x=q.replace(/(\d),(\d{3})/g,'$1$2');
+ const pat=c?'(?:characters?|字符)':'(?:words?|词|字)';
+ const m=r=>x.match(new RegExp(r,'i'));
+ let b=m('(\\d+)\\s*(?:to|[-–—~至])\\s*(\\d+)\\s*'+pat);
+ if(b)return {unit:u,min:+b[1],max:+b[2]};
+ let n=m('(?:fewer than|less than|少于|低于)\\s*(\\d+)\\s*'+pat);
+ if(n&&!/no (?:fewer|less) than/i.test(x))return {unit:u,max:+n[1]-1};
+ let t=m('(?:approximately|around|about|约)\\s*(\\d+)\\s*'+pat);
+ if(t&&!/maximum|最多|上限|limit|or fewer/i.test(x))return {unit:u,target:+t[1]};
+ let min=m('(?:minimum(?: of)?|at least|至少|最少|min)\\s*:?\\s*(\\d+)');
+ let cap=m('(?:maximum(?: of)?|no more than|up to|最多|上限|max|limit)\\s*:?\\s*(\\d+)')||m('(\\d+)\\s*[- ]?'+pat);
+ return {unit:u,min:+min?.[1]||0,max:min&&min[1]===cap?.[1]?0:+cap?.[1]||0};
+}
+export function detect(q){
+ const match=r=>r.test(q);
+ if(match(/roommate|室友/i))return 'roommate';
+ if(match(/thank.{0,3}you|note of gratitude|感谢/i))return 'thanks';
+ if(match(/opposing|disagree|across differences|difference of opinion|different viewpoint|分歧|不同观点/i))return 'dialogue';
+ if(match(/non.negotiable|不可妥协/i))return 'principle';
+ if(match(/joy|happiness|快乐|开心/i))return 'joy';
+ if(match(/what.*teach a class|dream up|开设一门/i))return 'project';
+ if(match(/open curriculum|successful college experience|开放课程/i))return 'learning';
+ if(match(/challenge you|difficult|adversity|obstacle|setback|困难|挑战|挫折/i))return 'challenge';
+ if(match(/community|communities|社群|社区/i)){
+  if(match(/(?:shape|influence) your perspective|how .*shape .* shape|learn from and contribute|双向/i))return 'mutual';
+  if(match(/bring|contribut|enrich|engag|贡献|带来/i))return 'contribution';
+  return 'community';
+ }
+ if(match(/contribut|贡献/i))return 'contribution';
+ if(match(/leadership|led a|领导力/i))return 'lead';
+ if(match(/extracurricular|activity|responsibilit|课外|活动/i))return 'activity';
+ if(match(/intellectual|topic or idea|excited about learning|学术想法|好奇/i)&&!match(/at [A-Z]|our curriculum/))return 'idea';
+ if(match(/future goals|career goals|hope to use|职业目标/i))return 'goals';
+ if(match(/major|study|academic area|field of|discipline|academi[c]|engineering|专业|学科/i)){
+  if(match(/at [A-Z]|our (?:college|university|program)|programs offered|and why (?:this|[A-Z])|at our|在.{1,10}(?:探索|学习)|这所学校/))return 'combined';
+  return 'major';
+ }
+ if(match(/background|identity|raised|growing up|成长|身份/i))return 'identity';
+ if(match(/why (?:us|this|our)|good fit|attend|university|college|why [A-Z][a-z]+[?？]|选校|这所学校/i))return 'school';
+ if(match(/short take|characters|列出|list (?:five|the|a)/i))return 'short';
+ return 'other';
+}
+const patterns={
+ self:/\b(i|i'm|my|mine|me|we|our|i’d|i’ve)\b|我/i,
+ act:/\b(?:I|we|my team and I)\s+(?:\w+ )?(?:made|built|took|chose|began|started|read|wrote|tried|kept|taught|ran|cut|told|gave|left|drew|found|sent|set|met|changed|put|asked|led|saw|did|spent|created|[a-z]{4,}ed)\b|我.{0,12}(?:做|把|写|帮|选|试|改|发现|开始|决定|问|记录|组织|读|跟随|弹|学)/i,
+ concrete:/\d|["“”]|(?:\b(?:on|in|at|during|after|before) (?:my|our|the|a|[A-Z])|\b(?:week|minute|night|desk|morning|afternoon|room|day|kitchen|class|bus|school|library|brother|sister|mother|grandma|coach|friend|first|last|student|table|lab)\b)|小时|那天|那次|分钟|一次|家里|同学|妈妈|爸爸|老师|朋友|课堂|实验室|比赛|放学|图书馆|钢琴/i,
+ reason:/\bbecause\b|\bsince\b|reason|drew me|draws me|led me|that.s why|why i|made me|so (?:i|we)|what i love|want to|motivated|interested|curious|fascinat|compell|因为|原因|之所以|吸引|好奇|于是|让我|所以|想要|希望/i,
+ turn:/\b(?:but|yet|however|until|instead|despite|rather|although|while|still|unlike|actually|why|whether)\b|realiz|learned|wonder|surpris|mistak|assum|differen|changed|question|expected|couldn.t|no longer|反而|却|不过|直到|但|发现|意识|原以为|原来|不再|思考|理解|明白|不同|为什么|改变|反思/i,
+ inquiry:/[?？]|\b(?:how|what if|why|whether|question|problem|wonder|curious|difference|unknown|uncertainty|puzzle|explain)\b|investigat|为什么|如何|怎样|问题|好奇|研究|不确定|究竟|能否|是否/i,
+ method:/analy[zs]|compar|hypothes|algorithm|measur|design|estimat|bias|calculat|column|sample|observ|experiment|simulat|theor|evidence|interview|archiv|test(?:ed|ing)?\b|model|prototype|draft|translat|trial|code|programming|narrat|interpret|experiment|document|survey|proof|record|practic|revision|rhythm|数据|模型|观察|统计|测量|方案|方法|比较|对比|实验|推理|分析|记录|采访|档案|设计|测试|算法|研究|节奏|叙述|推导/i,
+ field:/\b(?:major|study|studying|academic|field|college|languag\w*|humanities|history|literature|engineering|math\w*|art|design|physics|music|computer|science|policy|finance|business|health|law|medicine|philosophy|\w+(?:ology|nomics|istics|istry|atics))\b|专业|想学|科学|工程|数学|物理|文学|经济|生物|化学|音乐|历史|艺术|商科|计算机|统计/i,
+ future:/\b(?:will|plan|intend|hope|aspire|aim|wish|want|would|next|future|pursue|goal|imagine|dream|i.ll|i.d)\b|想要|未来|打算|将|希望|计划|想学|继续|下一|想在|期待/i,
+ resource:/\b(?:seminar|studio|courses?|campus|curriculum|curricula|lab|laboratory|research group|program|clubs?|centers?|professor|practicum|workshop|residential|internship|library|institute|society|community|department|project|classes|college)\b|课程|社团|社群|实验室|教授|学院|校园|项目|研究所|社区|中心|图书馆/i,
+ others:/\b(?:friends?|her|she|he|him|they|their|them|us|we|team|family|mother|brother|sister|dad|parents?|teacher|coach|club|classmates?|people|community|everyone|together|students?|others|members?|someone|roommates?)\b|同伴|同学|团队|家人|大家|老师|父亲|母亲|他|她|我们|对方|社群|社区|孩子/i,
+ exchange:/ask|said|discuss|listen|explain|collaborat|reply|replied|answer|argu|disagree|shared|debate|negotiat|talk|invited|respond|suggest|spoke|told|showed|conversation|问|说|听|讨论|分歧|回应|商量|沟通|解释|合作|一起|交流|分享|建议/i,
+ give:/\b(?:help|support|offer|contribute|bring|organize|create|share|teach|invite|build|join|start|host|work with|mentor)\w*\b|贡献|带来|创建|帮助|合作|加入|组织|邀请|支持|分享|参与/i,
+ trouble:/\b(?:failed|hard|difficult|challenge|risk|cost|fear|problem|struggle\w*|lack|limited|without|couldn.t|unable|wrong|stuck|mistake|lost|no|never|too|unable|conflict|disagree\w*)\b|困难|挑战|没有|失败|不够|担心|无法|代价|缺少|限制|冲突|难以|分歧/i,
+ effect:/\b(?:after|since|finally|now|became|result|changed|more|fewer|less|improved|from .{1,24} to|by then|began|different)\b|结果|后来|终于|这次|变化|改变|变得|从此|现在|第一次|减少|增加/i,
+ feeling:/\b(?:joy|love|like|excite\w*|laugh\w*|favorite|enjoy\w*|happ\w*|smil\w*|delight\w*|fun|miss|care|remember|proud|grateful|thank\w*|comfort)\b|喜欢|热爱|欣喜|兴奋|快乐|开心|享受|感谢|难忘|笑|放松|在意/i,
+ you:/\b(?:you|your|yours|dear|hi|hey|roommate|thanks)\b|你|您|亲爱的|谢谢|室友/i,
+ value:/\b(?:believe|value|matter\w*|important|essential|should|prefer|priority|care|justice|rights|fair|need|non.negotiable|choice)\b|认为|重要|意义|希望|不可|应该|关心|在乎|坚持|选择/i,
+ vague:/world.class|prestigious|cutting.edge|ever since i was|from a young age|renowned|top.ranked|endless possibilities|make (?:a difference|the world a better place)|passion for|love working with numbers|always (?:wanted|dreamed|loved)|better decisions for|改变世界|顶尖|久负盛名|世界一流|从小就|受益匪浅|开阔眼界|充满热情/i
+};
+const signals={detail:'concrete',agency:'act',thinking:'turn',voice:'self concrete',motive:'reason self',puzzle:'inquiry field',explore:'act method',method:'method field',choice:'field reason',scope:'turn trouble',next:'future inquiry',goal:'future value',bridge:'future method',resource:'resource school',use:'resource future',fit:'self resource reason',belong:'others self',give:'give future',receive:'others turn',effect:'effect concrete',perspective:'others reason',exchange:'others exchange',stakes:'trouble concrete',adapt:'act turn',craft:'act method',context:'others concrete',joy:'feeling concrete',recipient:'you',thanks:'feeling you',room:'you concrete',spark:'concrete self',judgment:'value reason'};
+const titles={act:'自己的行动',self:'第一人称视角',concrete:'情境细节',reason:'动机解释',turn:'前后思考',inquiry:'追问',method:'方法或尝试',field:'学科方向',future:'未来计划',resource:'学校资源',school:'目标学校',others:'相关人物',exchange:'对话互动',give:'参与方式',trouble:'具体困难',effect:'变化结果',feeling:'感受',you:'直接称呼',value:'判断或价值',link:'主题延续',topic:'题面关联'};
+const core={major:'field reason',combined:'field reason resource future',idea:'inquiry reason',school:'resource self',dialogue:'others exchange turn',mutual:'others give turn',community:'others self',thanks:'you feeling',roommate:'you concrete',contribution:'self give',activity:'act self',creative:'act method',joy:'feeling concrete',challenge:'trouble act',identity:'self concrete',lead:'act others',issue:'value reason',goals:'future field',inquiry:'inquiry method future',project:'future method',wharton:'value resource',principle:'value self',experience:'act field',learning:'self future',extended:'turn reason',short:'topic',other:'self topic'};
+const token=s=>[...new Set((s.toLowerCase().match(/[a-z]{4,}|[\u3400-\u9fff]{2}/gu)||[]).filter(x=>!(/^(?:this|that|then|with|from|have|about|which|into|your|what|will|just|they|them|there|their|when|essay|would|like|some|were|more|because|very|only|could|also|even|been|make|after|please|words|describe|tell|college|为什么|我们|自己|这个|文书)$/i).test(x)))];
+const round=n=>Math.round(n*100)/100;
+const unique=a=>[...new Set(a)];
+export function review(input){
+ const q=input.prompt.trim(),essay=input.essay.trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
+ if(!q||!essay)throw Error('请同时填写文书题目和正文。');
+ const type=preset?.type||input.type||detect(q),profile=db.profiles[type],lim=limits(q);
+ const unit=input.unit||lim.unit||'words',chars=Array.from(essay).length,zh=han(essay)>chars*.22,w=words(essay),n=unit==='characters'?chars:zh?null:w;
+ const max=+input.max||0,min=+input.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
+ if(!/[\p{L}\p{N}]/u.test(essay)||(!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可手动选择「Short take」。');
+ if(essay===q)throw Error('题目和正文相同，请检查上传的文件。');
+ if(max&&min&&max<min)throw Error('上限小于题目规定的下限，请核对。');
+ const warnings=[];
+ const label=unit==='characters'?'字符':'词';
+ if(!mini&&w+han(essay)/2<35)warnings.push('现有篇幅很短，内容判断仅供参考。');
+ if(n===null)warnings.push('中文初稿暂不按英文词数扣分，译成英文后请复核。');
+ else if(max&&n>max)warnings.push('超出上限 '+(n-max)+' '+label+'。先删重复信息，保留能说明判断的片段。');
+ else if(min&&n<min)warnings.push('距离下限还差 '+(min-n)+' '+label+'。');
+ if(lim.max&&max&&lim.max!==max)warnings.push('填写的上限与原题中识别到的上限不同，请以网申为准。');
+ if(/\[(?:school|name|insert.*?|major)\]|待补充|待填写/i.test(essay))warnings.push('正文疑似有未替换的占位符。');
+ if(!max&&!min&&!input.target)warnings.push('未识别到篇幅限制，请按网申核对。');
+ const paras=essay.split(/\n+/).map(x=>x.trim()).filter(Boolean),parts=paras.flatMap((line,i)=>(line.match(/[^。！？.!?]+(?:[。！？.!?]+[”"’']*|$)/gu)||[line]).map(s=>({s:s.trim(),p:i+1}))).filter(x=>x.s.length);
+ if(!parts.length||parts.length>260||paras.length>160)throw Error('请每次只提交一篇小文书，避免粘贴大量断行。');
+ const keys=token(q),times=new Map();
+ for(const l of parts){l.words=token(l.s);for(const t of l.words)times.set(t,(times.get(t)||0)+1);}
+ if(!mini&&!zh&&w>22&&times.size<4)throw Error('缺少可分析的有效正文，请检查重复或无关字符。');
+ const names=campus?[...campus.name.split(' · '),...campus.alias.split(','),input.school].filter(v=>v.length>=3):[];
+ for(const l of parts){
+  let f=l.f={};for(const [k,re] of Object.entries(patterns))f[k]=re.test(l.s);
+  f.school=names.some(x=>l.s.toLowerCase().includes(x.toLowerCase()))||(!campus&&/\bat [A-Z]|your (?:college|university)|贵校/.test(l.s));
+  f.link=l.words.some(x=>times.get(x)>1);f.topic=l.words.some(x=>keys.includes(x));l.val=+f.concrete*3+2*f.act+2*f.turn+f.inquiry+f.method+f.self+f.link-4*f.vague;
+ }
+ const weak=parts.find(x=>x.f.vague),longest=parts.reduce((a,b)=>a.s.length>=b.s.length?a:b),long=zh?longest.s.length>70:words(longest.s)>36;
+ const repeats=parts.filter((x,i)=>i&&parts.slice(0,i).some(a=>a.s===x.s));
+ const required=(core[type]||core.other).split(' ');
+ const best=(ks,omit=new Set())=>parts.slice().sort((a,b)=>(Number(omit.has(a))-Number(omit.has(b)))*200+(ks.filter(x=>b.f[x]).length-ks.filter(x=>a.f[x]).length)*30+b.val-a.val)[0];
+ const count=k=>parts.filter(l=>l.f[k]).length;
+ let weights={...profile.weights};
+ if(mini&&type!=='short'){
+  const top=Object.entries(weights).filter(([k])=>!['answer','voice','economy'].includes(k)).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  weights={answer:28,voice:12,economy:15};let sum=top.reduce((n,k)=>n+k[1],0),left=45;top.forEach(([k,v],i)=>{let a=i===2?left:Math.round(v*45/sum);weights[k]=a;left-=a;});
+ }
+ const clip=l=>({p:l.p,quote:l.s.slice(0,135).replace(/[\uD800-\uDBFF]$/,'')});
+ const metrics=Object.entries(weights).map(([key,weight])=>{
+  const d=db.criteria[key],ks=key==='answer'?required:key==='focus'?['link','turn']:key==='economy'?[]:signals[key].split(' ');
+  const hits=ks.filter(k=>count(k)),missing=ks.filter(k=>!count(k)),e=best(ks);
+  const close=ks.every(k=>e.f[k]),some=hits.length>0;
+  let rate=!some?40:missing.length?(hits.length/ks.length<.5?50:65):close?((e.val>=4||mini)?90:80):78;
+  let reason=(some?'可见'+hits.map(k=>titles[k]).join('、')+'。':'')+(missing.length?'请检查'+missing.map(k=>titles[k]).join('、')+'。':close?'线索出现在同一句中。':'线索分布在不同句子，核对衔接。');
+  let anchor=e;
+  if(key==='answer'&&type==='short'){rate=80;reason='短答需人工核对问题、数量和指定形式。'}
+  if(key==='economy'){rate=Math.max(40,95-15*!!weak-15*!!repeats.length-10*long-15*!!(max&&n>max));anchor=weak||repeats[0]||longest;reason=[weak?'有泛化表达。':'',repeats.length?'有重复句。':'',long?'有较长句。':''].join('')||'未标出明显重复或过长的句子。';}
+  if(key==='focus'&&parts.length===1){rate=75;reason='单句只检查是否集中回应题目。';}
+  if(weak&&['choice','fit','motive','voice'].includes(key)){rate=Math.min(rate,70);reason+='有常见概括语，核对能否换成个人理由。';anchor=weak;}
+  if(!mini&&parts.length<3&&rate>70&&key!=='economy')rate-=12;
+  if(key==='resource'&&!count('school')&&!campus){rate=count('resource')?74:40;reason='未指定学校，请核对资源名称和适用资格。';}
+  return {key,name:d.name,weight,rate,points:round(weight*rate/100),reason,...clip(anchor)};
+ });
+ const score=Math.round(metrics.reduce((n,m)=>n+m.points,0)),strong=best([]),used=new Set(),tasks=[];
+ const task=(key,title,action,ask,source)=>{
+   if(tasks.length>=(mini?2:3)||tasks.some(t=>t.key===key)||!source)return;
+   used.add(source);tasks.push({key,title,action,ask,...clip(source)});
+ };
+ const academic=['major','idea','experience','combined','inquiry'].includes(type);
+ if(['combined','school','wharton'].includes(type)&&!count('resource'))task('resource','核对选校理由','在这里补出你确实需要的一种学习条件，再确认目标学校是否提供它。换校后仍成立的赞美可以删去。',db.criteria.fit.ask,parts.at(-1));
+ if(academic&&weak)task('choice','把概括性的兴趣落实到问题','试着删去这句宽泛的理由，用文中具体的疑问解释为什么想继续学。检查能否把专业随意换成另一门。',db.criteria.choice.ask,weak);
+ if(academic&&!count('inquiry'))task('puzzle','说明想弄懂什么','在这处经历后补出一个还没有答案的具体问题，避免只写专业名称。',db.criteria.puzzle.ask,best(['field','act'],used));
+ if(academic&&count('method')&&!parts.some(l=>l.f.field&&l.f.method))task('method','把经历接回学科','选出一次具体尝试，说明它让你发现了哪种知识缺口，再接到想学习的方法。',db.criteria.method.ask,best(['method','turn'],used));
+ if(!mini&&repeats.length)task('economy','删去重复内容','这句话出现了不止一次。保留推进意思最清楚的一处，腾出篇幅给关键原因。',db.criteria.economy.ask,repeats[0]);
+ if((max&&n>max)||long)task('economy',max&&n>max?'先处理超限':'检查最长的一句','先圈出这句话的主干，只保留和原题直接相关的补充信息。',db.criteria.economy.ask,longest);
+ for(const m of [...metrics].filter(x=>x.key!=='economy'&&x.key!=='answer').sort((a,b)=>(100-b.rate)*b.weight-(100-a.rate)*a.weight)){
+  const d=db.criteria[m.key];let e=best((signals[m.key]||'link').split(' '),used);
+  task(m.key,'复核'+d.name,'从这句入手，检查能否做到「'+d.high+'」。'+(m.rate<75?'先用一件真实的小事说明。':'已经交代清楚的部分不用再扩写。'),d.ask,e);
+ }
+ const ref=db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
+ const weakPoint=metrics.slice().sort((a,b)=>(100-b.rate)*b.weight-(100-a.rate)*a.weight)[0];
+ const explain=strong.val>=3?'这里能看到'+['act','concrete','turn','method','inquiry','self'].filter(k=>strong.f[k]).slice(0,3).map(k=>titles[k]).join('和')+'，改稿时可以优先保留。':'这是可以展开的一句。核对它是否提供了只有你能讲出的信息。';
+ return {type,score,metrics,tasks,warnings,essay,prompt:q,paras,keep:{...clip(strong),why:explain},school:campus?.name||'通用评阅',name:profile.name,focus:preset?.guide||profile.guide,parts:preset?.parts||[],example:ref?.lesson||'',summary:'先看第 '+tasks[0].p+' 段的「'+tasks[0].title+'」。'+weakPoint.name+'这一项还可以再核对。',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
+}
