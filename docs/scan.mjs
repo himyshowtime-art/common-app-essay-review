@@ -1,5 +1,5 @@
 import {inspect,guideFor,nextComparison} from './links.mjs?v=13';
-import {planRevision} from './coach.mjs?v=13';
+import {planRevision} from './coach.mjs?v=16';
 // Offline hints only. A lexical match is not a verified school offering.
 import {criteria,noTask} from './checks.mjs?v=13';
 import {routes,hasSchool} from './rubrics.mjs?v=13';
@@ -117,9 +117,9 @@ function academic(r,key,guide){
  const fs=flags[key];
  if(!fs)return null;
  const hits=r.lines.map(l=>({l,n:l.f.vague&&!l.f.act?0:fs.filter(k=>l.f[k]).length,bonus:l.f.self&&!l.f.vague})).filter(x=>x.n&&(key!=='explore'||x.l.f.act)&&(key!=='next'||x.l.f.future)).sort((a,b)=>b.n-a.n||Number(b.bonus)-Number(a.bonus)||b.l.val-a.l.val);
- if(!hits.length)return [0,'','暂未识别到能说明'+explain[key]+'的材料。',guide];
+ if(!hits.length)return [0,'','我还没读到'+explain[key]+'。',guide];
  const {l,n,bonus}=hits[0];
- return [n===fs.length?(bonus?.85:.72):.55,l.s,'第 '+move(l)+'提供了关于“'+explain[key]+'”的线索。'+(n<fs.length?'前因与结果还需要连起来。':''),guide];
+ return [n===fs.length?(bonus?.85:.72):.55,l.s,'读到第 '+move(l)+'，我能看出'+explain[key]+'。'+(n<fs.length?'前因与结果还需要连起来。':''),guide];
 }
 const links={
  detail:['concrete','act turn'],agency:['self act','act reason'],thinking:['turn','turn method'],voice:['self concrete','self feeling'],
@@ -192,11 +192,11 @@ function assess(r,table,findings){
     const line=r.lines.filter(l=>keys.some(k=>l.f[k])&&!l.f.vague).sort((a,b)=>keys.filter(k=>b.f[k]).length-keys.filter(k=>a.f[k]).length||b.val-a.val)[0];
     if(line){
      text=line.s;ratio=Math.min(.92,rate+(keys.every(k=>line.f[k])?.05:-.08));
-     why='第 '+line.p+' 段有与“'+item.label+'”相关的文字线索。';
+     why='看第 '+line.p+' 段。'+(keys.every(k=>line.f[k])?'这句话里能读出“'+item.label+'”。':'要看懂“'+item.label+'”，还得联系前后文。');
     }else if(key!=='economy'){ratio=Math.min(.35,rate);why='有相关叙述，但“'+item.label+'”还需读者推断。';}
    }else if(quote&&i===1){
     ratio=Math.max(0,rate-.08);
-    why='对照原文判断，'+item.question+'？';
+    why='再看这句话，'+item.question.replace(/[？?。]$/u,'')+'？';
    }
    return {id:item.id,points:text?Math.max(0,Math.round(ratio*item.weight)):0,quote:text?phrase(text):'',reason:text?why:'暂未找到能说明“'+item.label+'”的直接证据。'};
   });
@@ -205,13 +205,15 @@ function assess(r,table,findings){
  const priorities=marks.map((m,i)=>({...m,max:table[i][2]})).sort((a,b)=>(b.max-b.points)-(a.max-a.points)).slice(0,2).map(m=>({key:m.key,step:m.direction}));
  let impression,doubt;
  if(hasSchool(r)){
-  impression=best?'目前最值得读的是“'+kind+'”。'+(best.personal?'个人材料和这项学校条件有共同线索。':'读者可以看到你对这所学校做了了解。')+(u?'还能找到你打算做的具体事情。':''):'目前稿件里还没有识别到明确的校方条件。可以先从影响你选择的一种学习或生活方式谈起。';
+  impression=best?'目前最值得读的是“'+kind+'”。'+(best.personal?'个人材料和这项学校条件有共同线索。':'读者可以看到你对这所学校做了了解。')+(u?'还能找到你打算做的具体事情。':''):'读完这篇，我还猜不出你为什么偏偏想去这所学校。';
   doubt=!best?'把校名遮住，还能凭哪项具体条件辨认出你想去的学校？':loose?'“'+title(loose)+'”这部分和你的哪个具体需要有关？如果说不清，它是否值得占用篇幅？':full?'换一所学校，原计划里哪一步会变得困难？':'你在意的哪件事让你选中了这个机会？';
   if(loose)priorities[0].step='先回看“'+title(loose)+'”。'+routes.find(x=>x.key===loose.key).how+'如果与主线无关，可以省去。';
  }else{
   const ordered=marks.filter(m=>m.quote&&m.key!=='economy').sort((a,b)=>b.points-a.points);
   const strong=ordered[0]||marks.at(-1);
-  impression='读这篇稿子时，最先值得保留的是“'+tiny(strong.quote)+'”。它为“'+table.find(x=>x[0]===strong.key)[1]+'”提供了线索。';
+  const anchor=strong.quote&&r.lines.find(l=>l.s.includes(strong.quote));
+  const detail=anchor&&!anchor.f.vague?strong.quote.replace(/[。.!！?？]$/u,''):'';
+  impression=detail?(detail.length<=130?'读到第 '+anchor.p+' 段的“'+detail+'”，我想多听你说两句。':'我会先回到第 '+anchor.p+' 段。这一段里最值得多写两句的，是你当时在想什么。'):'我读完后，想听你把自己最在意的那件事讲得再细一点。';
   doubt=table.find(x=>x[0]===priorities[0].key)[3].replace(/[。！？]$/,'')+'。现有材料是否足以让读者得出这个判断？';
  }
  return planRevision(r,{marks,findings,priorities,impression,doubt});

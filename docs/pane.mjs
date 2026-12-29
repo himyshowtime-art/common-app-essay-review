@@ -1,5 +1,5 @@
 import {evidenceRows,guideFor} from './links.mjs?v=13';
-import {readingGuide} from './clarity.mjs?v=15';
+import {readingGuide,reviewNote} from './clarity.mjs?v=16';
 
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{
@@ -92,32 +92,28 @@ function scoreCard(r,open){
  box.replaceChildren(total,list);
 }
 export function drawReport(r,summary,body,nav){
- const top=el('div','','impression'),d=r.diagnosis;
- if(d){
-  top.append(el('h2',d.verdict),el('p',d.why,'verdict'),
-   leaf('关键问题',d.missing),leaf('值得保留',d.keep));
- }else top.append(el('h2',r.reader?'模拟招生官总评':'本机快评'),el('p',r.summary),leaf('读者追问',r.doubt));
+ const top=el('div','','impression'),note=reviewNote(r);
+ for(const paragraph of note.intro)top.append(el('p',paragraph));
+ if(note.keep)top.append(leaf('值得保留',note.keep));
+ if(note.missing)top.append(leaf('先改这里',note.missing));
+ if(note.question)top.append(el('p',note.question,'followUp'));
  summary.replaceChildren(top);
  const plan=section('priorities','下一稿先改什么');
  r.priorities.forEach((p,i)=>{
   const a=el('article','','priority'),copy=el('div');
-  copy.append(el('h3',p.title),el('p',p.step));
+  if(p.title!==p.name)copy.append(el('h3',p.title));
+  copy.append(el('p',p.step));
   a.append(el('span',String(i+1).padStart(2,'0'),'stepIndex'),copy);
   plan.append(a);
  });
- if(d){
-  const reader=el('details','','readerView');
-  reader.append(el('summary',r.reader?'模拟招生官总评与追问':'读者印象与追问'),el('p',r.summary),leaf('读者追问',r.doubt));
-  reader.open=!!r.reader;plan.append(reader);
- }
  if(!r.reader)plan.append(el('p','本机根据文字线索估分，可能漏读上下文。','caption'));
  const grade=dimensions(r);
  const sections=[['总评与建议',plan],['维度评分',grade]];
  if(r.comments?.length){
-  const notes=section('notes',r.reader?'老师批注':'原文与修改建议');
+  const notes=section('notes','原文批注');
   for(const c of r.comments){
    const n=el('article','','teacherNote');
-   n.append(evidence('原文',c.quote),leaf('读者感受',c.comment),leaf('怎么改',c.move,'direction'));
+   n.append(evidence('原文',c.quote),el('p',c.comment),leaf('怎么改',c.move,'direction'));
    notes.append(n);
   }
   sections.push(['原文批注',notes]);

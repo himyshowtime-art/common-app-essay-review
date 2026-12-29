@@ -42,3 +42,17 @@ export function readingGuide(r,m){
  const item=r.type==='school'&&!r.location?school[m.key]:undefined;
  return {question:item?.[0]||(r.location&&place[m.key])||prompts[m.key]||m.high,example:item?.[1]||''};
 }
+
+// Present a single editorial note. Internal classification labels never become headings.
+export function reviewNote(r){
+ const d=r.diagnosis,seen=new Set(r.priorities.map(p=>p.step.trim()));
+ const once=s=>{
+  const t=s?.trim();
+  if(!t||seen.has(t))return '';
+  seen.add(t);return t;
+ };
+ const intro=[once(r.summary),once(d?.why)].filter(Boolean);
+ const keep=once(d?.keep),missing=once(d?.missing);
+ const question=r.reader||(/[?？]$/.test(r.doubt)&&!/[?？]/.test([missing,...intro].join('')))?once(r.doubt):'';
+ return {intro,keep,missing,question};
+}

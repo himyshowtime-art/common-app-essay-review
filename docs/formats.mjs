@@ -1,4 +1,4 @@
-import {readingGuide} from './clarity.mjs?v=15';
+import {readingGuide,reviewNote} from './clarity.mjs?v=16';
 import {evidenceRows,guideFor} from './links.mjs?v=13';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -65,21 +65,20 @@ export function reportRows(r){
  const meta=[r.school!=='通用评阅'?r.school:'',r.length,r.source].filter(Boolean).join('   ·   ');
  put(r.name,18,title,true,2);
  put(meta,10.5,dim,false,10);
- const d=r.diagnosis;
- put(r.score+' / 100'+(d?'     '+d.verdict:''),18,accent,true,5,{head:true});
- if(d)put(d.why);
- heading(r.reader?'模拟招生官总评':'本机快评');
- put(r.summary);
- if(d){
-  heading('关键问题');put(d.missing);
-  heading('值得保留');put(d.keep);
- }
- heading('读完还想知道');put(r.doubt);
+ const note=reviewNote(r);
+ put(r.score+' / 100',19,accent,true,7,{head:true});
+ for(const paragraph of note.intro)put(paragraph,12,ink,false,8);
+ if(note.keep){heading('值得保留');put(note.keep);}
+ if(note.missing){heading('先改这里');put(note.missing);}
+ if(note.question)put(note.question,11.5,title,false,8);
  for(const s of r.warnings)put(s,10.5,gold);
  subtitle('下一稿先改什么');
  r.priorities.forEach((p,i)=>{
-  heading(String(i+1).padStart(2,'0')+'    '+p.title,12);
-  put(p.step,11.5,ink,false,8);
+  const n=String(i+1).padStart(2,'0');
+  if(p.title!==p.name){
+   heading(n+'    '+p.title,12);
+   put(p.step,11.5,ink,false,8);
+  }else put(n+'    '+p.step,11.5,ink,false,9,{prefix:n});
  });
  put(r.reader?'分数仅供改稿参考。':'本机根据文字线索估分，可能漏读上下文。分数仅供改稿参考。',10,dim);
  subtitle('维度评分',true);
@@ -89,7 +88,7 @@ export function reportRows(r){
  put('合计    '+r.score+' / 100',12,title,true,4,{head:true});
  put('各维度得分相加即为总分。不同维度的满分不同。',10.5,dim);
  if(r.comments?.length){
-  subtitle(r.reader?'老师批注':'原文与修改建议',true);
+  subtitle('原文批注',true);
   for(const [i,n] of r.comments.entries()){
    heading('批注 '+(i+1)+'    /    第 '+n.quote.p+' 段',12);
    put(n.quote.text,11.5,title,true,4,{keep:true});

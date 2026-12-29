@@ -73,8 +73,8 @@ export function planRevision(r,raw){
   const trace=pick(l=>/(?:monitor|measur|compar|sample|track|record|test|observ|测量|观察|对照|记录|追踪|比较|采样)/iu.test(l.s)&&/(?:sediment|turbidity|clarity|nitrate|cloudiness|changes? in|temperature|oxygen|concentration|pH\b|浑浊|水温|含氧|浓度|泥沙|透明度)/iu.test(l.s)&&/(?:would|could|I.d|plan|will|hope|want|我会|就能|我想|打算|可以)/iu.test(l.s));
   if(site&&water&&back){
    const spot=excerpt(back);
-   decide(trace?'保留主线':'调整重心',trace?'你已说明为什么要反复到现场，也提出了要观察的具体变化。地理位置确实影响了你的做法。':'地点和返回现场的安排已经有了。最需要解释的是，为什么一次观察还不够。',time?excerpt(time)+'提供了值得追问的时间差。把它和回到现场的安排接在一起。':spot+'让读者看得见距离对你的实际影响。',trace?'如果前后比较的条件已经说清楚，就让观察本身收尾，不用再扩大到整个学科的意义。':'还看不出回到同一处的两次记录能帮你分清什么。选一个会随时间变化的观察对象即可。');
-   raw.impression='我会记住你想多次回到“'+site+'”的做法。'+(time?'前面对记录时间的留意，让这个安排有了个人来由。':'这比地段好或交通方便更能说明你会怎样使用这个位置。');
+   decide(trace?'保留主线':'调整重心',trace?'你已经写了想观察什么。读到这里，我能明白住得近为什么对你有用。':'但我还想知道，你觉得只去一次会漏掉什么？',time?excerpt(time)+'里，最值得留下的是时间。换个时间再观察一次，对你来说到底有多重要，就从这里写起。':spot+'让读者看得见距离对你的实际影响。',trace?'如果前后比较的条件已经说清楚，就让观察本身收尾，不用再扩大到整个学科的意义。':'在写到能走回去的那句话后面，补一个你真想比较的变化。');
+   raw.impression='写到能反复回到“'+site+'”时，'+(time?'我想起了你前面记下的时间。你把这两处放在一起，选校理由就清楚多了。':'我才想象得出你下课后会去哪里、做些什么。');
    raw.doubt=trace?'如果只能到湖边一次，哪一项判断会最不可靠？':'下次回到同一个位置时，你会先看哪一项和上一次不同的记录？';
    add('access',trace?'保留已有的观察设计':'把返回现场的原因说透',(time?'从'+excerpt(time)+'接到':'把')+spot+'。'+(trace?'保留'+excerpt(trace)+'这项具体观察。只检查相同地点、不同时间能说明什么，不用再塞入新的研究项目。':'可以设想，雨后间隔不同会不会使两次观测很难直接比较。挑一个你真想观察的变化，例如水的浑浊程度，说明重访能多知道什么。'));
    add('economy','用现场细节收尾',cut+'留下步行回到现场的动作。写到下一次准备先记录什么就可以停下，不必逐个介绍附近的城市。');
@@ -100,11 +100,11 @@ export function planRevision(r,raw){
    const previous=personal?excerpt(personal):'一件在选校前就困扰你的事';
    const part=s=>lines.find(l=>s&&l.s.includes(s));
    const usable=main.rank>=4;
-   const why=usable?'最有说服力的地方在于，你解释了自己为什么需要'+focus+'。'+(spare?'后面再报其他名字，反而把这条理由冲淡了。':'这条理由值得作为全文的中心。'):main.rank===3?'你已经分别写了自己的经历和'+focus+'提供的内容。两处材料都有，但还要读者替你解释它们为什么有关。':main.rank===2?'读者能从'+focus+'看出学校提供什么。现在更像在介绍机会，没看出哪段个人经历让你尤其需要它。':main.rank===1?'我记住了'+focus+'的名字，却说不出你看中它的哪项具体安排。'+(items.length>1?'继续增加名字也回答不了这个问题。':''):'文中有对学校的好感，却还看不出是哪一种机会或做法吸引了你。';
-   const keep=main.personal?excerpt(part(main.personal))+'是你自己的选择依据，值得放在学校介绍之前。':main.detail?'保留'+excerpt(part(main.detail))+'。它给出了判断这项机会适不适合你的具体条件。':personal?'先从'+previous+'找出你对学习环境的要求。':'把'+focus+'当作备选。查清它具体提供什么，再决定要不要占用篇幅。';
-   const missing=main.rank===5?spare?'读者还不知道'+detail(spare.resource)+'能补上主线中哪一步。它如果只是第二个名字，可以删掉。':'目前能对照出一条完整关系。只要这项任务确实可供本科生参与，原有材料就够用。':main.rank===4?'匹配理由已经说得通。如果题目还问如何参与，才需要展开“'+g.labels[4]+'”。':main.analysis;
+   const why=usable?'这部分已经够具体了。'+(spare?'后来又提到'+detail(spare.resource)+'，我倒有点分心，想知道你为什么突然写到它。':'我会顺着这一个理由往下写。'):main.rank===3?'你已经分别写了自己的经历和'+focus+'提供的内容。两处材料都有，但还要读者替你解释它们为什么有关。':main.rank===2?'读者能从'+focus+'看出学校提供什么。现在更像在介绍机会，没看出哪段个人经历让你尤其需要它。':main.rank===1?'我记住了'+focus+'的名字，却说不出你看中它的哪项具体安排。'+(items.length>1?'继续增加名字也回答不了这个问题。':''):'文中有对学校的好感，却还看不出是哪一种机会或做法吸引了你。';
+   const keep=main.personal?'把你自己的经历放在介绍'+focus+'之前。先让人知道你遇到了什么，再写学校能帮你做什么。':main.detail?'保留'+excerpt(part(main.detail))+'。它给出了判断这项机会适不适合你的具体条件。':personal?'先从'+previous+'找出你对学习环境的要求。':'把'+focus+'当作备选。查清它具体提供什么，再决定要不要占用篇幅。';
+   const missing=main.rank===5?spare?'先删掉提到'+detail(spare.resource)+'的那一句，再连起来读一遍。如果没少掉一个非写不可的理由，就不用加回去。':'这一点不用再展开了。最后看一下学校官网，核对本科生能不能参加你写的这项活动。':main.rank===4?'匹配理由已经说得通。如果题目还问如何参与，才需要展开“'+g.labels[4]+'”。':main.analysis;
    decide(usable?'保留主线':main.rank===0&&!personal?'材料不足':'调整重心',why,keep,missing);
-   raw.impression=main.personal?'能看出你关心'+detail(main.personal)+'。'+(main.bridge?'你把这个关切带到了选校决定里。':'读者要到学校资源部分，才有机会弄清这个关切和选校的关系。'):'读完记得的是'+focus+'。换一位也想来读书的同学，眼下很难看出你们选择它的理由会有什么不同。';
+   raw.impression=main.personal?'把'+detail(main.personal.replace(/[.。]$/u,''))+'和'+focus+'放在一起读，'+(main.bridge?'我就知道你为什么会留意到它了。':'我会想问，你最初是怎么想到把这两件事联系起来的？'):'你写了'+focus+'。我很好奇，同样看过学校介绍的人里，是什么让你格外在意它？';
    raw.doubt=usable?'如果少了'+focus+'，你原来的计划具体要改哪一步？':main.rank<2?focus+'里哪项安排值得你专门写进有限的篇幅？':'从'+previous+'到选择'+focus+'，你是怎样作出这个决定的？';
    if(!main.detail){
     add('resource','先查清一项真正会用到的内容','把'+focus+'单独留下。'+g.next[0]+'若查到的内容和你想做的事无关，就换掉这项材料。');
@@ -129,7 +129,7 @@ export function planRevision(r,raw){
    }
    if((r.type==='combined'||r.type==='wharton')&&stepsOut.length<3)add(r.type==='combined'?'method':'judgment','核对专业或议题的理由',discipline(content)||'从'+excerpt(start)+'解释你为什么想用这个领域的方法继续追问，再接回学院能提供的条件。');
   }else{
-   decide('材料不足','文中暂未识别出能定位的校方安排。读者还无法依此判断你为何选择这里。','先看'+excerpt(start)+'能不能说明你挑选一所学校时真正介意的条件。','只需要一条说得通的关系。先确定个人需要，再查一项与它有关的具体安排。');
+   decide('材料不足','可以从你挑学校时最不愿意放弃的一个条件讲起，再说这所学校怎样满足了它。','先看'+excerpt(start)+'能不能说明你挑选一所学校时真正介意的条件。','只需要一条说得通的关系。先确定个人需要，再查一项与它有关的具体安排。');
    add('motive','先确立自己的选择标准','从'+excerpt(start)+'出发，写清这件事让你选大学时最在乎什么。把这个条件放在校方介绍之前。');
    add('resource','只补一个能改变选择的学校条件',cut+'去学校官网查一项能回应这个需要的安排。若是课程，就查课堂任务。若是社群，就看成员平时一起做什么。只保留真的会影响你选择的那一项。');
   }
@@ -141,13 +141,13 @@ export function planRevision(r,raw){
   const left=academic?(question||start):start;
   const right=pick(l=>l.f.method&&!l.f.vague,left)||pool.find(l=>l!==left)||last;
   const focusNames={teamwork:['写出一次互相调整','分清各自的贡献'],lead:['让读者看到谁需要帮助','用队友后来的行动说明影响'],personal:['从动作读出个性','把落点留给你自己'],challenge:['解释原来的办法为何失效','让反馈推动下一次尝试'],activity:['找一个必须由你判断的时刻','解释这份责任的意义'],community:['让读者看见群体的日常','找出这段关系留下的习惯'],joy:['留下真正快乐的瞬间','停在你最想重来的那一刻'],short:['把位置留给最有辨识度的回答','按要求核对形式和数量'],idea:['聚焦让你停下来的想法','解释它为什么让你着迷']};
-  const firstFocus=focusNames[r.type]?.[0]||(r.type==='dialogue'?'把焦点移到分歧中的人':r.type==='roommate'?'让室友看见日常相处':academic?'从真正想弄明白的问题切入':'确定最值得展开的材料');
-  const secondFocus=focusNames[r.type]?.[1]||(academic?'补出思考是怎样推进的':'说明这一处为什么重要');
+  const firstFocus=focusNames[r.type]?.[0]||(r.type==='dialogue'?'把焦点移到分歧中的人':r.type==='roommate'?'让室友看见日常相处':academic?'从那个让你好奇的问题讲起':'把这一处写细一点');
+  const secondFocus=focusNames[r.type]?.[1]||(academic?'补出思考是怎样推进的':'写写这件事后来怎样影响了你');
   const key1=academic&&marks.some(m=>m.key==='puzzle')?'puzzle':targets[0]?.key;
   const key2=academic&&marks.some(m=>m.key==='method')?'method':targets.find(m=>m?.key!==key1)?.key;
   add(key1,firstFocus,'从'+excerpt(left)+'入手。'+pair[0]);
   add(key2,secondFocus,(cut||'')+(right===left?'接着沿同一件事往下写。':'再看'+excerpt(right)+'。')+(academic&&discipline(content)||pair[1]));
-  raw.doubt=r.type==='idea'?'如果只能把这个想法讲给朋友听一分钟，你最迫不及待想解释的是哪一点？':academic?'从这次经历到想继续学习这门学科，中间哪一步推理最需要你亲自解释？':(targets[0]?.direction||raw.doubt);
+  raw.doubt=r.type==='idea'?'如果只能把这个想法讲给朋友听一分钟，你最迫不及待想解释的是哪一点？':academic?'做完这件事以后，你最想接着弄懂什么？':(targets[0]?.direction||raw.doubt);
  }
  if(!raw.diagnosis){
   const deed=pick(l=>l.f.self&&l.f.act&&!l.f.vague&&!l.f.future);
@@ -156,8 +156,8 @@ export function planRevision(r,raw){
   const specific=pick(l=>l.f.concrete&&!l.f.vague);
   if(r.type==='major'){
    const core=puzzle||deed||specific;
-   const reason=!core?'目前最清楚的是你对专业的态度，读者还看不到哪一件事使你愿意继续学下去。':!puzzle?'读者看到了你接触这个领域的经历，最能体现专业兴趣的那个疑问还不够鲜明。':!deed?'你提出了值得追问的问题，接下来我更想看到你自己已经做过哪一步。':changed?'稿子里能找到疑问、行动和想法发生变化的地方。值得沿着这次探索往下写。':'有问题也有行动，但做完这件事让你改变或保留什么判断，读者还很难说清。';
-   decide(!core?'材料不足':puzzle&&deed?'保留主线':'调整重心',reason,core?'先留住'+excerpt(core)+'。这是可以继续追问的具体材料。':'先保留你选定的专业方向，再从真实经历中挑一个让你停下来琢磨的时刻。',!puzzle?'哪一个现象和你原本的解释对不上？用它代替对兴趣程度的形容。':!deed?'从读过的内容、试过的办法或一次讨论里选一项，说明你为什么先做这件事。':!changed?'把你做之前的预期和后来的发现放在一起，指出原来的解释哪里不再够用。':'检查专业方法是否确实帮助解释了前面的疑问。若已经成立，结尾可以停在仍想弄清的那一点。');
+   const reason=!core?'我知道你喜欢这个专业了。可你第一次想把它学下去，是碰上了哪件事？':!puzzle?'你讲了自己是怎么接触到这个领域的。我读完还想知道，哪一个问题让你后来又花时间去查、去试？':!deed?'你提出了值得追问的问题，接下来我更想看到你自己已经做过哪一步。':changed?'你写了自己怎么试，也写了试完之后想法怎么变了。这段经过就能解释你为什么想继续学。':'有问题也有行动，但做完这件事让你改变或保留什么判断，读者还很难说清。';
+   decide(!core?'材料不足':puzzle&&deed?'保留主线':'调整重心',reason,core?'留住'+excerpt(core)+'。把当时遇到的难题放在这里，后面写你为什么选这个专业就顺了。':'先保留你选定的专业方向，再从真实经历中挑一个让你停下来琢磨的时刻。',!puzzle?'哪一个现象和你原本的解释对不上？用它代替对兴趣程度的形容。':!deed?'从读过的内容、试过的办法或一次讨论里选一项，说明你为什么先做这件事。':!changed?'把你做之前的预期和后来的发现放在一起，指出原来的解释哪里不再够用。':'检查专业方法是否确实帮助解释了前面的疑问。若已经成立，结尾可以停在仍想弄清的那一点。');
    if(puzzle&&deed){
     stepsOut.length=0;
     add('explore','把这次尝试放回问题旁边','先保留'+excerpt(puzzle)+'。'+(puzzle===deed?'把这次尝试的动机和结果分清楚。':'接上'+excerpt(deed)+'，让读者看出选择这一步的理由。')+'删去不影响判断的活动名称。');
@@ -183,11 +183,11 @@ export function planRevision(r,raw){
    const checks=tests[r.type],found=checks.filter(c=>c[0]),gap=checks.find(c=>!c[0]);
    const anchor=found[0]?.[0]||specific||first;
    const focus=found.map(c=>c[1]).join('、');
-   const keep=found.length?'先留住'+excerpt(anchor)+'。这里能读到'+found[0][1]+'。':'回到'+excerpt(anchor)+'，先找一处你可以准确回忆的具体情形。';
-   decide(!found.length?'材料不足':gap?'调整重心':'保留主线',found.length?'现有材料已经写到'+focus+'。'+(gap?'下一稿最值得补的是'+gap[1]+'。':'这几处已经能支撑主线，优先保留它们之间的联系。'):'只看现有文字，暂时很难定位'+checks[0][1]+'。',keep,gap?gap[2]:'目前没有明显的必补环节。若需要压缩，先删掉重复概括，保留能证明'+found.at(-1)[1]+'的原文。');
+   const keep=found.length?'留住'+excerpt(anchor)+'。这里能读到'+found[0][1]+'。':'回到'+excerpt(anchor)+'，先找一处你可以准确回忆的具体情形。';
+   decide(!found.length?'材料不足':gap?'调整重心':'保留主线',found.length?'这篇里我已经读到了'+focus+'。'+(gap?'接下来我更想知道'+gap[1]+'。':'这几处连起来，已经能讲清事情的经过。'):'读到这里，我还不清楚'+checks[0][1]+'。',keep,gap?gap[2]:'目前没有明显的必补环节。若需要压缩，先删掉重复概括，保留能证明'+found.at(-1)[1]+'的原文。');
    if(gap){
     raw.doubt=gap[2];
-    if(stepsOut.length){stepsOut[0].step='从'+excerpt(anchor)+'入手。'+gap[2];stepsOut[0].title='补清'+gap[1];}
+    if(stepsOut.length){stepsOut[0].step='从'+excerpt(anchor)+'入手。'+gap[2];stepsOut[0].title='写清'+gap[1];}
    }else{
     stepsOut.splice(1);
     stepsOut[0].title='保留最有用的材料';
@@ -201,8 +201,13 @@ export function planRevision(r,raw){
    decide(onSite?'保留主线':'调整重心',onSite?'这篇已经写到一个具体环境，读者想知道它会让你怎样安排日常生活。':'地点的特点要能说明你自己的偏好，单靠介绍周围有什么，选校的理由就会很薄。','把'+excerpt(onSite||start)+'里对你最有影响的条件留下，不必把周边地点写全。',raw.doubt);
   }else{
    const core=deed||specific;
-   decide(!core?'材料不足':changed?'保留主线':'调整重心',!core?'这版更多是在概括经历和感受，我还没看到一个可以据此认识你的细节。':changed?'能读到具体经历和前后变化。把笔墨集中在两者之间的原因上。':'有一处值得展开的材料。读者还需要知道你当时为何这样选择。',core?'值得留的是'+excerpt(core)+'。这里比概括自己的性格更能让人认识你。':'从'+excerpt(start)+'选一个你能具体回忆的瞬间。',raw.priorities[0]?.step||raw.doubt);
+   decide(!core?'材料不足':changed?'保留主线':'调整重心',!core?'这版更多是在概括经历和感受，我还没看到一个可以据此认识你的细节。':changed?'能读到具体经历和前后变化。把笔墨集中在两者之间的原因上。':'我能跟上事情的经过，但还不明白你当时为什么这么选。',core?''+excerpt(core)+'可以留下。写到你自己的做法，我才更容易想象出当时的情形。':'从'+excerpt(start)+'选一个你能具体回忆的瞬间。',raw.priorities[0]?.step||raw.doubt);
   }
+ }
+ // When the opening already quotes this line, avoid quoting it a second time.
+ const keepLine=[...lines].find(l=>excerpt(l).includes('“')&&raw.diagnosis.keep.includes(excerpt(l)));
+ if(keepLine&&raw.impression.startsWith('读到'+excerpt(keepLine))){
+  raw.diagnosis.keep=raw.diagnosis.keep.replace(excerpt(keepLine),'开头提到的这句话');
  }
  const vague=lines.find(l=>/world.class|renowned|countless opportunities|unique blend|perfect balance|prestigious|leading researchers|名师云集|一流|丰富的机会/iu.test(l.s));
  if(vague&&!findings.length)note(vague,'这段把注意力转到名气或机会的多少。读者看不到这个条件会让你做出什么不同的选择。',r.location?'先删掉这层赞美。如果保留地点，就写出只有在这里生活才方便进行的那件小事。':'试着拿掉评价词，看看还剩哪一项与你亲身经历有关的事实。没有就把这段篇幅还给'+excerpt(start)+'。');

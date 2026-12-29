@@ -1,11 +1,11 @@
 import {families,familyFor} from './families.mjs?v=13';
-import {draft,feedback} from './teacher.mjs?v=13';
-import {example,exampleReview} from './example.mjs?v=13';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=13';
-import {drawReport} from './pane.mjs?v=15';
+import {draft,feedback} from './teacher.mjs?v=16';
+import {example,exampleReview} from './example.mjs?v=16';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=16';
+import {drawReport} from './pane.mjs?v=16';
 import db from './data.mjs?v=13';
 import {review} from './engine.mjs?v=13';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=15';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=16';
 import {interpret,counter} from './flow.mjs?v=13';
 
 const $=id=>document.getElementById(id);
@@ -189,7 +189,7 @@ function grade(deep=false){
   if(!hasReport()){
    const r=review({...data,min:manual?0:settings.min,target:manual?0:settings.target,max:+data.limit,manual},{dimensions:true});
    forget();
-   result=sample?.lesson==='mentor'?readerReport(r,feedback,'GPT 试批 · 评语经复核 · 虚构文稿'):sample?readerReport(r,exampleReview,'教学示例 · 虚构学校与文稿 · 预写评语'):localOverview(r);
+   result=sample?.lesson==='mentor'?readerReport(r,feedback,'教学示例 · 虚构文稿 · GPT 评语经编辑'):sample?readerReport(r,exampleReview,'教学示例 · 虚构学校与文稿'):localOverview(r);
    resultKey=signature();
   }
   if(deep)openGPT(result);else openReport();
@@ -286,7 +286,7 @@ function openGPT(r){
     const obj=await res.json();
     if(!res.ok)throw Error(obj.message||'未能完成精批。');
     if(result!==r||id!==signature()||owner.signal.aborted)return;
-    const next=readerReport(r,obj.review,'GPT-5.4 mini · 模拟招生官精批');
+    const next=readerReport(r,obj.review,'GPT-5.4 mini · 文书批改');
     $('popup').close();adopt(r,next);
    }catch(e){status.textContent=(owner.signal.aborted?'请求已中止。':e.message)+' 不会自动重试。';}
    finally{clearTimeout(timer);if(onlineAbort===owner)onlineAbort=null;}
