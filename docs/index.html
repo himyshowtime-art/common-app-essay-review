@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f5f7f3">
+<meta name="theme-color" content="#f5f7fa">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
-<link rel="icon" href="./mark.svg?v=5">
-<link rel="stylesheet" href="./desk.css?v=13">
-<script type="module" src="./desk.mjs?v=13"></script>
+<link rel="icon" href="./mark.svg?v=14">
+<link rel="stylesheet" href="./desk.css?v=14">
+<script type="module" src="./desk.mjs?v=14"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -26,7 +26,7 @@
  <symbol id="pencil" viewBox="0 0 24 24"><path d="m5 14 11-11 5 5-11 11-7 2zM14 5l5 5M4 14l6 6"/></symbol>
 </svg>
 <header><div class="bar">
- <div class="brand"><img src="./mark.svg?v=5" width="37" height="37" alt=""><strong>小文书批改台</strong><span>Common App</span></div>
+ <div class="brand"><img src="./mark.svg?v=14" width="37" height="37" alt=""><strong>小文书批改台</strong><span>Common App</span></div>
  <nav aria-label="辅助选项">
   <button id="try"><svg><use href="#book"/></svg>看选校示例</button>
   <button id="guide"><svg><use href="#info"/></svg>评分说明</button>
@@ -36,10 +36,10 @@
  <section id="entry" aria-labelledby="entryTitle">
   <div class="welcome">
    <div><h1 id="entryTitle" tabindex="-1">提交小文书</h1>
-    <p>粘贴正文即可。附上原题，还能检查是否答全。</p>
-    <button type="button" id="mentor">看一篇 77 分的老师批注示例 <span aria-hidden="true">→</span></button>
+    <p>只填正文就能批改。附上题目，还能检查有没有漏答。</p>
+    <button type="button" id="mentor">查看 77 分的老师批注示例 <span aria-hidden="true">→</span></button>
    </div>
-   <img src="./campus.svg" alt="" width="365" height="107">
+   <img src="./campus.svg?v=14" alt="" width="365" height="107">
   </div>
   <div id="undoBar" role="status" hidden><span id="undoMsg"></span><button id="undoClear">撤销</button></div>
   <form id="submission" novalidate class="paper">
@@ -86,19 +86,27 @@
  <section id="output" aria-label="评分与反馈" hidden>
   <div class="reportNav">
    <button id="back"><svg class="left"><use href="#arrow"/></svg><span>返回编辑</span></button>
+   <button id="fontSize" aria-pressed="false"><span aria-hidden="true">Aa</span>大字阅读</button>
    <button id="another"><svg><use href="#plus"/></svg>批改下一篇</button>
   </div>
-  <div id="result" class="paper">
+  <div id="result">
    <div class="overview">
     <div id="topscore" aria-live="polite" tabindex="-1"></div>
     <div class="downloads"><button id="word" class="solid"><svg><use href="#download"/></svg>下载 Word</button><button id="pdf" class="outline"><svg><use href="#download"/></svg>下载 PDF</button></div>
-    <div id="summary"></div>
-    <details id="question"><summary>查看原题</summary><p></p></details>
    </div>
-   <div class="upgrade" id="upgrade" hidden><span>本机按文字线索估分。可导入 GPT 的分项判断和原文证据。</span><button type="button" class="solid" id="upgradeBtn">GPT 维度精评</button></div>
-   <div id="modes" aria-label="报告目录"></div>
-   <div id="details"></div>
-
+   <div class="reportLayout">
+    <div class="readingPanel paper">
+     <div id="modes" role="group" aria-label="报告目录"></div>
+     <div id="lead"><div id="summary"></div>
+      <details id="question"><summary>查看原题</summary><p></p></details>
+     </div>
+     <div id="details"></div>
+    </div>
+    <aside id="rail" aria-label="得分概览">
+     <div id="scoreCard" class="paper"></div>
+     <div class="upgrade" id="upgrade" hidden><span>想看 GPT 对每项得分的解释？</span><button type="button" class="outline" id="upgradeBtn">GPT 维度精评</button></div>
+    </aside>
+   </div>
   </div>
   <div class="sheetFoot"><span id="state"></span><span>分数仅供改稿参考</span></div>
  </section>

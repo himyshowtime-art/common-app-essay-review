@@ -2,10 +2,10 @@ import {families,familyFor} from './families.mjs?v=13';
 import {draft,feedback} from './teacher.mjs?v=13';
 import {example,exampleReview} from './example.mjs?v=13';
 import {readerReport,taskText,localOverview} from './reader.mjs?v=13';
-import {drawReport} from './pane.mjs?v=13';
+import {drawReport} from './pane.mjs?v=14';
 import db from './data.mjs?v=13';
 import {review} from './engine.mjs?v=13';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=13';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=14';
 import {interpret,counter} from './flow.mjs?v=13';
 
 const $=id=>document.getElementById(id);
@@ -76,7 +76,7 @@ function update(){
 }
 function forget(){
  result=null;resultKey='';
- for(const id of ['details','summary','topscore','modes'])$(id).replaceChildren();
+ for(const id of ['details','summary','topscore','modes','scoreCard'])$(id).replaceChildren();
  $('question').querySelector('p').textContent='';
 }
 function snapshot(){
@@ -154,12 +154,16 @@ async function copyText(s,b,msg){
   if(!$('popup').open)popup('选中并复制',[]);const x=el('textarea','');x.value=s;x.readOnly=true;x.rows=7;$('inside').append(x);x.select();
  }
 }
+$('fontSize').onclick=()=>{
+ const big=$('output').classList.toggle('largeText');
+ $('fontSize').setAttribute('aria-pressed',String(big));
+};
 function render(r){
  $('state').textContent=r.source;
- const grade=el('div',r.score,'grade');grade.append(el('small','/ 100'));
  const label=el('div','','reportTitle');
- label.append(el('h1',r.name),el('span',r.source,'sourceBadge'),el('span',[r.school,'原稿 '+r.length,r.metrics.length+' 个维度'].join(' · ')));
- $('topscore').replaceChildren(grade,label);
+ const metadata=[r.school==='通用评阅'?'':r.school,'原稿 '+r.length,r.source].filter(Boolean);
+ label.append(el('h1',r.name),el('p',metadata.join('   ·   ')));
+ $('topscore').replaceChildren(label);
  drawReport(r,$('summary'),$('details'),$('modes'));
  $('upgrade').hidden=!!r.reader;
  $('upgradeBtn').onclick=()=>openGPT(r);
