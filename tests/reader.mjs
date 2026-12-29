@@ -16,7 +16,7 @@ assert.equal(r.findings[4].items[0].level,'complete');
 assert.equal(r.score,r.metrics.reduce((sum,m)=>sum+m.points,0));
 const rows=reportRows(r).map(x=>x.s).join('\n');
 assert(rows.indexOf('模拟招生官总评')<rows.indexOf('维度评分'));
-assert(rows.indexOf('维度评分')<rows.indexOf('下一稿先改什么'));
+assert(rows.indexOf('维度评分')>rows.indexOf('下一稿先改什么'));
 assert(!/需本人确认|逐句|修订全文|原句|改句/.test(rows));
 for(const record of [r.summary,r.doubt,...r.priorities.map(p=>p.step),...r.metrics.flatMap(m=>[m.reason,m.direction,m.quote.text])])assert(rows.includes(record));
 const xml=await xmlFromZip(makeWord(r));
@@ -69,6 +69,12 @@ for(const t of [r,onlyText,major,weak,cn,local]){
   assert(m.checks.every(c=>!c.points||t.essay.includes(c.quote.text)));
  }
 }
+const lakePlan=test('I hope to study water quality at Lake Michigan. This location would allow me to move beyond models and into the ecosystem itself, testing solutions in a real-world context.', 'What aspects of our location are most compelling to you and why?');
+assert(lakePlan.location);
+assert(lakePlan.priorities[0].step.includes('Lake Michigan'));
+assert(lakePlan.priorities[0].step.includes('降雨前后'));
+assert(lakePlan.priorities[1].step.includes('real-world context'));
+assert(local.priorities[0].step.includes('Transit Planning'));
 const now=Date.now();
 function setup(){
  const db=new DatabaseSync(':memory:');

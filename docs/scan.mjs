@@ -1,6 +1,7 @@
+import {planRevision} from './coach.mjs?v=10';
 // Offline hints only. A lexical match is not a verified school offering.
-import {criteria,noTask} from './checks.mjs?v=9';
-import {routes,hasSchool} from './rubrics.mjs?v=9';
+import {criteria,noTask} from './checks.mjs?v=10';
+import {routes,hasSchool} from './rubrics.mjs?v=10';
 const cues={
  course:/\b(?:[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?|courses?|classes|seminars?|lectures?|studios?|workshops?)\b|课程|研讨课|工作坊|选修课|课堂|门课|课上/iu,
  research:/\b(?:labs?|laborator(?:y|ies)|research(?:ers?| (?:program|project|cent[er]+|group|opportunit\w*|initiative|team))?|prof(?:essor)?s?|undergraduate research|research institutes?)\b|实验室|课题组|科研|教授|研究(?:所|团队|项目|中心|组|计划|课题|机会)/iu,
@@ -147,6 +148,6 @@ function assess(r,table,findings){
   impression='读这篇稿子时，最先值得保留的是“'+tiny(strong.quote)+'”。它为“'+table.find(x=>x[0]===strong.key)[1]+'”提供了线索。';
   doubt=table.find(x=>x[0]===priorities[0].key)[3].replace(/[。！？]$/,'')+'。现有材料是否足以让读者得出这个判断？';
  }
- return {marks,findings,priorities,impression,doubt};
+ return planRevision(r,{marks,findings,priorities,impression,doubt});
 }
 export const scan=(r,table)=>assess(r,table,hasSchool(r)?resources(r):[]);

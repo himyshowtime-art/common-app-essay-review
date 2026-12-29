@@ -1,10 +1,10 @@
-import {example,exampleReview} from './example.mjs?v=9';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=9';
-import {drawReport} from './pane.mjs?v=9';
+import {example,exampleReview} from './example.mjs?v=10';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=10';
+import {drawReport} from './pane.mjs?v=10';
 import db from './data.mjs';
-import {review} from './engine.mjs?v=9';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=9';
-import {interpret,counter} from './flow.mjs?v=9';
+import {review} from './engine.mjs?v=10';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=10';
+import {interpret,counter} from './flow.mjs?v=10';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};

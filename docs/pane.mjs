@@ -64,11 +64,11 @@ export function drawReport(r,summary,body,nav){
  top.append(el('h2',r.reader?'模拟招生官总评':'本机快评'),el('p',r.summary),el('h3','读完还想知道'),el('p',r.doubt));
  if(!r.reader)top.append(el('small','按文字线索估分，可能漏掉隐含关系或误读上下文。','localHint'));
  summary.replaceChildren(top);
- const plan=section('priorities','下一稿先改什么','按对全文说服力的影响排序。');
- r.priorities.forEach((p,i)=>{const a=el('article','','priority');a.append(el('span',i+1,'stepIndex'),leaf(p.name,p.step));plan.append(a);});
- const sections=[['维度评分',dimensions(r)]];
+ const plan=section('priorities','下一稿怎么改','先处理最影响说服力的地方。');
+ r.priorities.forEach((p,i)=>{const a=el('article','','priority');const copy=el('div');copy.append(el('h3',p.title+(p.title===p.name?'':'　·　'+p.name)),el('p',p.step));a.append(el('span',i+1,'stepIndex'),copy);plan.append(a);});
+ const sections=[['修改方向',plan],['维度评分',dimensions(r)]];
  if(r.findings.length)sections.push(['选校关联',resources(r)]);
- sections.push(['修改方向',plan]);
+
  const text=section('original','文书原稿',r.length);
  r.paras.forEach((s,i)=>{const p=el('p','','draftPara');p.append(el('small','第 '+(i+1)+' 段'),document.createTextNode(s));text.append(p);});
  sections.push(['原稿',text]);nav.replaceChildren();body.replaceChildren();

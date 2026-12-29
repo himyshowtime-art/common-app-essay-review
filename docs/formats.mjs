@@ -63,11 +63,11 @@ export function reportRows(r){
  put(r.reader?'模拟招生官总评':'本机快评',12,green,true,4,{head:true});
  put(r.summary,10.5);put('读完还想知道　'+r.doubt,10.5,ink,false,6);
  for(const s of r.warnings)put(s,9.5,gold);
+ put('下一稿先改什么',12,green,true,4,{head:true});
+ r.priorities.forEach((p,i)=>put((i+1)+'    '+p.title+'　'+p.step,10.5));
  put('维度评分',12,green,true,4,{head:true});
  row(['评估维度','得分','判断依据','修改方向'],true);
  for(const m of r.metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 本项已按关联证据限制得分。':''),m.direction]);
- put('下一稿先改什么',12,green,true,4,{head:true});
- r.priorities.forEach((p,i)=>put((i+1)+'    '+p.name+'　'+p.step,10.5));
  put((r.reader?'按各维度得分相加。':'本机按文字线索估分，可能误读上下文。')+'仅供改稿参考，不代表学校评分或录取概率。',9,dim);
  if(r.findings.length){
   subtitle('学校与我的关联',true);

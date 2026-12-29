@@ -1,7 +1,7 @@
-import {criteria,noTask} from './checks.mjs?v=9';
+import {criteria,noTask} from './checks.mjs?v=10';
 import db from './data.mjs';
-import {school,major,geo,routes,stageNames,hasSchool} from './rubrics.mjs?v=9';
-import {scan} from './scan.mjs?v=9';
+import {school,major,geo,routes,stageNames,hasSchool} from './rubrics.mjs?v=10';
+import {scan} from './scan.mjs?v=10';
 
 function mainTable(r){
  if(hasSchool(r)&&r.type==='school')return school;
@@ -29,7 +29,7 @@ const policy=`你是一名严格而公平的美国本科申请模拟审读者，
 第一步 阅读原题。分清必答、任选、字数、对象与题型。以原题为准，公开提示作为补充。简答允许留白。没有明确要求的社团、研究、贡献等都不强求。不虚构学生经历、校方事实、项目资格或录取概率。不声称核实资源存在。
 第二步 通读全文后取证。所有 quote、resource、personal、action 都必须是正文里一个自然段中连续逐字出现的原文，保留大小写、标点和语言。优先完整短句，长句取包含主谓或因果的连续分句，单条最多 450 字符，分项引文尽量选取 5–25 个词。不要拼接、加省略号、翻译、改拼写或加段号。没有就用空字符串。
 第三步 按评分表逐项打整数分，每个大项 key 恰好一次。按 checks 的 id 顺序分别判断每一小项，给出独立整数 points、原文 quote 和 12–35 字中文 reason。不得先给总分再平分。大项只输出 key、checks、综合理由 reason 和此项方向 direction。网站负责加总。无证据给 0，仅笼统声称给满分的 1–39%，有具体材料但关系靠猜给 40–64%，解释成立但缺关键一环给 65–84%，具体、有个人判断且逻辑完整给 85–100%。按每一项的满分就近取整。quote 给该维度最有解释力的原文，正分必须有引文。reason 用中文指出哪项材料证明什么、还不能证明什么。direction 结合稿中具体对象给改稿方向，说明应当保留、压缩、展开或重新组织的内容。两者各约 25–60 字。不要重复扣同一个问题。
-第四步 写 impression 概括招生官会记住怎样的人及最有说服力的依据。用 doubt 点明影响判断的最大疑问。priorities 给出最值得做的 1–3 项，标出对应维度 key，step 说明如何用本文现有素材改变内容比重和论证顺序，以及改完读者应看懂什么。不得编造答案。不得逐句点评、提供替换句或重写全文。不能只说更具体、更深入、加强联系之类的空话。`;
+第四步 写 impression 概括招生官会记住怎样的人及最有说服力的依据。用 doubt 点明影响判断的最大疑问。priorities 给出最值得做的 1–3 项，标出对应维度 key，每条 step 必须点名原稿里的一个细节、经历或资源，说明保留什么、压缩什么、新补哪层因果或比较、建议先后顺序，最后说明改完读者应看懂什么。给出一个基于原稿的可行切入点。不要重复维度表。不得编造答案。不得逐句点评、提供替换句或重写全文。不能只说更具体、更深入、加强联系之类的空话。`;
 const fitPolicy=`选校题专项取证，必须早于评分完成。
 1 按下列六种写法依次查找，每类在 findings 保留一个 key。对全文每个可辨认的不同资源分别放入 items，同一资源多次出现就合并。按核心功能归类，研究项目放 research，跨院培养放 program，选课规则放 mechanism。同一专名不重复计入多类。校风、学生惯例和价值选择也能证明匹配，归入 mechanism，不要求一定点名课程。泛泛夸奖可作为弱提及，不能推断具体内容。完全未写时 items=[]。
 2 每个资源独立摘出三份证据。resource 是学校具体提供什么，必须有原文。personal 是为什么这件事对这个学生重要，必须有相关的个人经历、问题、需求、目标或取舍。action 是学生准备用它做的具体事或改变的选择。若原题只问价值观匹配，也可摘出该文化怎样影响其选校判断，不强求活动计划。允许跨段查找，也可分别摘取同一句的不同分句。不同资源的个人证据不可随意挪用。仅有喜欢、很兴奋、我想加入、我想选这门课时，这两栏都留空。孤立的我、学校名、城市名和教授名不能证明匹配。
@@ -114,7 +114,7 @@ export function readerReport(r,raw,source='GPT 维度精评',local=false){
  must(Array.isArray(data.priorities)&&data.priorities.length>=1&&data.priorities.length<=3,'请给出 1 至 3 个修改方向。');
  const priorities=data.priorities.map(p=>{
   const dim=metrics.find(m=>m.key===p?.key);must(dim,'修改方向与题目维度不一致。');
-  return {key:dim.key,name:dim.name,step:valid(p.step)};
+  return {key:dim.key,name:dim.name,title:p.title?valid(p.title):dim.name,step:valid(p.step)};
  });
  return {...r,source,reader:!local,summary:valid(data.impression),doubt:valid(data.doubt),metrics,priorities,score,findings};
 }

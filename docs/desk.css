@@ -310,3 +310,8 @@ dialog::backdrop{background:#142b2270}
 .checkPart .citation p{color:#233d32}
 #promptField .optional{display:inline-block;margin-left:4px;vertical-align:middle}
 @media(max-width:600px){#scores>.caption{padding-right:0}.allChecks{position:static;margin-bottom:6px}}
+
+#details .priority h3{margin:0 0 5px;color:var(--deep);font-size:1rem}
+.priority+.priority{border-top:1px solid #e7eee9}
+.priority{padding:12px 0 14px}
+#priorities .caption{margin-bottom:0}

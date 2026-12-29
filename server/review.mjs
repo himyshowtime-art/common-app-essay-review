@@ -1,6 +1,6 @@
 // Server use only. No user-supplied URL, model, instructions, quotes, price or quota.
-import {review} from '../docs/engine.mjs?v=9';
-import {messages,readerReport,schema} from '../docs/reader.mjs?v=9';
+import {review} from '../docs/engine.mjs?v=10';
+import {messages,readerReport,schema} from '../docs/reader.mjs?v=10';
 import db from '../docs/data.mjs';
 const model='gpt-5.4-mini-2026-03-17';
 const endpoint='https://api.openai.com/v1/responses';

@@ -117,7 +117,7 @@ function citeLine(l){return position(l)+'「'+phrase(l.s)+'」';}
 export function review(input,{dimensions=false}={}){
  const q=(input.prompt||'').trim(),essay=(input.essay||'').trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
  if(!essay)throw Error('请填写文书正文。');
- const location=geoQuestion(q,input.school,input.preset),knownCap=geoLimit(q,input.school,input.preset);
+ const location=geoQuestion(q,input.school,input.preset)||(!q&&!input.preset&&!input.type&&/(?:this location|campus location|lakefront|this setting|地理位置|临湖|湖畔)/iu.test(essay)&&placeRE.test(essay)),knownCap=geoLimit(q,input.school,input.preset);
  const type=location?'school':preset?.type||input.type||(q?detect(q):inferType(essay)),profile=location?geoProfile:db.profiles[type],lim=limits(q);
  const unit=input.unit||lim.unit||'words',chars=Array.from(essay).length,zh=han(essay)>chars*.22,w=words(essay),n=unit==='characters'?chars:zh?null:w;
  const max=input.manual?+input.max||0:+input.max||lim.max||knownCap||0,min=input.manual?0:+input.min||lim.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
