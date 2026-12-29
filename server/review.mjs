@@ -1,6 +1,6 @@
 // Server use only. No user-supplied URL, model, instructions, quotes, price or quota.
-import {review} from '../docs/engine.mjs?v=7';
-import {messages,readerReport,schema} from '../docs/reader.mjs?v=7';
+import {review} from '../docs/engine.mjs?v=8';
+import {messages,readerReport,schema} from '../docs/reader.mjs?v=8';
 import db from '../docs/data.mjs';
 const model='gpt-5.4-mini-2026-03-17';
 const endpoint='https://api.openai.com/v1/responses';
@@ -29,7 +29,7 @@ function bounded(input){
  if(![school,type,preset].every(s=>typeof s==='string'&&s.length<90)||!['words','characters'].includes(unit)||typeof manual!=='boolean')throw Error();
  if(school&&!Object.hasOwn(db.schools,school)||type&&!Object.hasOwn(db.profiles,type)||preset&&!Object.hasOwn(db.schools[school]?.prompts||{},preset))throw Error();
  if(![max,min].every(n=>Number.isInteger(n)&&n>=0&&n<=30000))throw Error();
- const r=review({prompt,essay,school,type,preset,unit,max,min,manual});
+ const r=review({prompt,essay,school,type,preset,unit,max,min,manual},{dimensions:true});
  if(r.lines.length>36)throw Error();
  const [instructions,text]=messages(r);
  const body=JSON.stringify({model,store:false,service_tier:'default',instructions:instructions.content,

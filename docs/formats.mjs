@@ -1,4 +1,3 @@
-import {current,changes,draftParas,lengthNote,position} from './editor.mjs?v=4';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -49,80 +48,76 @@ export async function readFile(f){
  const doc=new DOMParser().parseFromString(xml,'application/xml');
  return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n').trim();
 }
-const caveat='分数按原稿估算。改句供讨论，采用前请核对个人经历、学校信息和语气。';
-const ink='183B36',green='0A705D',dim='496761',gold='97531B';
-const kind=l=>l.custom!==undefined?'手动编辑':l.kind;
-function commentText(l){
- const proposed=l.proposal===l.s?'':l.proposal?'建议改为 “'+l.proposal+'”':'建议删除这一句。';
- return [position(l),l.title,l.why,proposed,l.custom!==undefined?'个人修改 '+(current(l)||'已删去'):''].filter(Boolean).join('  ');
-}
-export function reportRows(r,clean=false){
- const a=[],put=(s,sz=11,c=ink,b=false,gap=4,more={})=>a.push({s,sz,c,b,gap,...more}),heading=s=>put(s,14,green,true,6,{head:true});
- if(clean){for(const t of draftParas(r))put(t,12,ink,false,10);return a;}
- put('小文书全文精批',20,ink,true,4);
- put(r.school+'    /    '+r.name+'    /    '+(r.source||'本地逐句评阅'),10,dim,false,6);
- put(r.score+' / 100      原稿 '+r.length,16,green,true,7,{bg:'E4F3ED'});
- put('共 '+r.paras.length+' 段 · '+r.lines.length+' 句    提供 '+r.lines.filter(l=>l.s!==l.proposal).length+' 处改法    当前修订 '+changes(r).length+' 处',10,dim);
- heading(r.reader?'招生官视角总评':'全文快评');
- put(r.summary,11,ink,false,6);
- if(r.doubt){heading(r.reader?'还没说服我的地方':'接下来怎么改');put(r.doubt,11,ink,false,6);}
- for(const s of r.warnings)put(s,10,gold);
- if(r.priorities?.length){
-  heading('优先修改');
-  r.priorities.forEach(({id,step},i)=>put((i+1)+'. '+position(r.lines[id-1])+'    '+step,10,ink,false,6));
+const ink='183B36',green='0B6151',dim='4D665F',gold='8C4A12',fog='EDF5F0';
+const widths=[91,50,191,178];
+export function reportRows(r){
+ const all=[];
+ const put=(s,sz=10.5,c=ink,b=false,gap=4,opt={})=>all.push({s,sz,c,b,gap,...opt});
+ const subtitle=(s,page=false)=>put(s,15,green,true,6,{head:true,page});
+ const row=(cells,header=false)=>put(cells.join('    '),9.5,header?'FFFFFF':ink,header,0,{cells,header});
+ const label=e=>e?'第 '+e.p+' 段  '+e.text:'未找到对应原文';
+ const evidence=(title,e)=>put(title+'    '+label(e),9.5,e?ink:dim,false,2,{keep:true});
+ put('COMMON APP     /     小文书维度评估                                       '+r.score+' / 100',16,green,true,5);
+ put(r.name+'     ·     '+r.length+'     ·     '+r.source,9.5,dim,false,6);
+ if(r.school!=='通用评阅')put(r.school,10,dim);
+ put(r.reader?'模拟招生官总评':'本机快评',12,green,true,4,{head:true});
+ put(r.summary,10.5);put('读完还想知道　'+r.doubt,10.5,ink,false,6);
+ for(const s of r.warnings)put(s,9.5,gold);
+ put('维度评分',12,green,true,4,{head:true});
+ row(['评估维度','得分','判断依据','修改方向'],true);
+ for(const m of r.metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 本项已按关联证据限制得分。':''),m.direction]);
+ put('下一稿先改什么',12,green,true,4,{head:true});
+ r.priorities.forEach((p,i)=>put((i+1)+'    '+p.name+'　'+p.step,10.5));
+ put((r.reader?'按各维度得分相加。':'本机按文字线索估分，可能误读上下文。')+'仅供改稿参考，不代表学校评分或录取概率。',9,dim);
+ if(r.findings.length){
+  subtitle('学校与我的关联',true);
+  put('以下六种写法可按题目选用。未提及的类别不单独扣分。学校信息和参与资格以校方公布为准。',9.5,dim,false,6);
+  r.findings.forEach((f,i)=>{
+   const status=!f.items.length?'未提及':f.items.length===1?f.items[0].status:f.items.length+' 处提及';
+   put('0'+(i+1)+'    '+f.name+'     /     '+status,11,green,true,3,{bg:fog,head:true,group:!!f.items.length});
+   put('写法　'+f.how,9.5,dim,false,3,{keep:!!f.items.length});
+   for(const [index,z] of f.items.entries()){
+    if(f.items.length>1)put('资源 '+(index+1)+'    '+z.status,10,green,true,2,{head:true});
+    evidence('学校资源',z.resource);
+    evidence('个人关联',z.personal);
+    evidence('具体用法',z.action);
+    put('判断　'+z.analysis,10,green,false,5);
+   }
+  });
  }
- heading('分项得分');
- for(let i=0;i<r.metrics.length;i+=3)put(r.metrics.slice(i,i+3).map(t=>t.name+'  '+t.points+'/'+t.weight).join('       '),10,ink,false,2,{bg:'F0F6F3'});
- heading(r.reader?'原题':'题目与写作重点');
- put(r.prompt,11);if(!r.reader)put(r.focus,10,green);
- if(r.parts.length)put('逐项核对    '+r.parts.join('   /   '),10,gold);
- if(!r.reader&&r.example)put('案例启发    '+r.example,10,dim);
- put('完整修订稿',17,ink,true,8,{page:true});
- put(lengthNote(r).label+'    /    '+changes(r).length+' 处变动',11,green,true,6);
- for(const t of draftParas(r))put(t,11,ink,false,9);
- heading('原文与批注');
- r.paras.forEach((s,i)=>{
-  const notes=r.lines.filter(t=>t.p===i+1);
-  put('第 '+(i+1)+' 段',10,dim,true,3,{head:true});
-  put(s,11,ink,false,8,{notes});
- });
- put('逐句修改意见',17,ink,true,8,{page:true});
- for(const l of r.lines){
-  put(position(l)+'   '+kind(l)+' · '+l.title,11,green,true,3,{head:true,group:true});
-  put('原句    '+l.s,10,dim,false,3,{bg:'F2F5F4',keep:true});
-  if(l.proposal!==l.s)put(('建议    ')+(l.proposal||'删去这一句'),11,green,false,4,{bg:'E7F6EF',keep:true});
-  put(l.why,10,ink,false,4);
-  if(l.custom!==undefined)put('手动修改    '+(current(l)||'已删去'),10,green,false,3);
-  else if(l.proposal!==l.s&&!l.accept)put('修订稿保留原句',9,gold,false,5);
+ subtitle('原题与文稿',true);
+ put(r.prompt,10.5,green,true,8);
+ r.paras.forEach((s,i)=>put('['+(i+1)+']   '+s,10.5,ink,false,6));
+ put('各维度的原文依据',12,green,true,4,{head:true});
+ for(const m of r.metrics){
+  put(m.name+'     '+m.points+' / '+m.weight,10,green,true,2,{head:true,bg:fog});
+  put(label(m.quote),9.5,ink,false,4);
  }
- heading('原稿评分依据');
- for(let t of r.metrics)put(t.name+'  '+t.points+'/'+t.weight+'    '+t.reason,10,ink,false,5);
- put(caveat,9,dim);
- return a;
+ return all;
 }
-export function makeWord(r,clean=false){
+export function makeWord(r){
  const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
- let comments=[];
- function paragraph(a){
-  const {s,sz,c,b,gap,notes=[],head,page,bg}=a;
-  const run=(text,hi)=>'<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(b?'<w:b/>':'')+'<w:color w:val="'+c+'"/><w:sz w:val="'+Math.round(sz*2)+'"/>'+(hi?'<w:shd w:fill="FCE8B8"/>':'')+'</w:rPr><w:t xml:space="preserve">'+safe(text)+'</w:t></w:r>';
-  const marks=notes.map(t=>({...t,i:t.start}));
-  for(let t of marks)comments.push('<w:comment w:id="'+t.id+'" w:author="Review"><w:p>'+run(commentText(t),false)+'</w:p></w:comment>');
-  const cut=[...new Set([0,s.length,...marks.flatMap(t=>[t.i,t.end])])].sort((a,b)=>a-b);let text='';
-  for(let j=0;j<cut.length-1;j++){let i=cut[j],end=cut[j+1];
-   for(let t of marks)if(t.i===i)text+='<w:commentRangeStart w:id="'+t.id+'"/>';
-   text+=run(s.slice(i,end),marks.some(t=>t.i<=i&&end<=t.end&&(t.proposal!==t.s||t.kind==='补事实')));
-   for(let t of marks.slice().reverse())if(t.end===end)text+='<w:commentRangeEnd w:id="'+t.id+'"/><w:r><w:commentReference w:id="'+t.id+'"/></w:r>';
-  }
-  return '<w:p><w:pPr>'+(head||a.keep?'<w:keepNext/>':'')+(page?'<w:pageBreakBefore/>':'')+(bg?'<w:shd w:fill="'+bg+'"/>':'')+'<w:spacing w:line="276" w:lineRule="auto" w:after="'+(gap*20)+'" w:before="'+(head?60:0)+'"/></w:pPr>'+text+'</w:p>';
+ function para({s,sz,c,b,gap,head,page,keep,bg}){
+  const pr=(head||keep?'<w:keepNext/>':'')+'<w:keepLines/>'+(page?'<w:pageBreakBefore/>':'')+(bg?'<w:shd w:fill="'+bg+'"/>':'');
+  const run='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(b?'<w:b/>':'')+'<w:color w:val="'+c+'"/><w:sz w:val="'+Math.round(sz*2)+'"/></w:rPr>';
+  const lines=s.split('\n').map(line=>'<w:t xml:space="preserve">'+safe(line)+'</w:t>').join('<w:br/>');
+  return '<w:p><w:pPr>'+pr+'<w:spacing w:line="'+Math.round(sz*29)+'" w:lineRule="atLeast" w:after="'+(gap*20)+'" w:before="'+(head?70:0)+'"/></w:pPr><w:r>'+run+lines+'</w:r></w:p>';
  }
- const xml=reportRows(r,clean).map(paragraph).join(''),rel=(k,to)=>'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/'+k+'" Target="'+to+'"/></Relationships>';
- return zip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>',
-  '_rels/.rels':rel('officeDocument','word/document.xml'),'word/_rels/document.xml.rels':rel('comments','comments.xml'),
-  'word/document.xml':'<w:document xmlns:w="'+ns+'"><w:body>'+xml+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="790" w:bottom="790" w:right="920" w:left="920"/></w:sectPr></w:body></w:document>',
-  'word/comments.xml':'<w:comments xmlns:w="'+ns+'">'+comments.join('')+'</w:comments>'});
+ const table=rows=>{
+  const w=widths.map(x=>x*20);
+  return '<w:tbl><w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar>'+['top','left','bottom','right'].map(k=>'<w:'+k+' w:w="90" w:type="dxa"/>').join('')+'</w:tblCellMar></w:tblPr><w:tblGrid>'+w.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+
+   rows.map((a,i)=>'<w:tr><w:trPr><w:cantSplit/>'+(a.header?'<w:tblHeader/>':'')+'</w:trPr>'+a.cells.map((s,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+w[j]+'" w:type="dxa"/><w:shd w:fill="'+(a.header?green:i%2?fog:'FAFBF9')+'"/><w:vAlign w:val="center"/></w:tcPr>'+para({...a,s,b:a.header||j<2,c:a.header?'FFFFFF':j<2?green:ink})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+ };
+ const a=reportRows(r);let xml='';
+ for(let i=0;i<a.length;){
+  if(!a[i].cells){xml+=para(a[i++]);continue;}
+  const start=i;while(a[i]?.cells)i++;
+  xml+=table(a.slice(start,i));
+ }
+ return zip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+ '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rn+'/officeDocument" Target="word/document.xml"/></Relationships>',
+ 'word/document.xml':'<w:document xmlns:w="'+ns+'"><w:body>'+xml+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="780" w:bottom="760" w:right="850" w:left="850"/></w:sectPr></w:body></w:document>'});
 }
-
 // A4 raster layer for portable CJK display plus an invisible, selectable Unicode text layer.
 const hex=s=>s.split('').map(c=>c.charCodeAt(0).toString(16).padStart(4,'0')).join('');
 export function pdfBytes(pages){
@@ -158,24 +153,66 @@ export async function makePDF(r){
   const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.96));if(!blob)throw Error('浏览器无法生成 PDF。');
   pages.push({lines,raw:new Uint8Array(await blob.arrayBuffer()),w:canvas.width,h:canvas.height});
  }
- start();
- for(const a of reportRows(r)){
-  const {sz,b,c:color}=a,ht=sz*1.52;
-  if(a.page||(a.head&&y+ht+(a.group?118:42)>797)){await finish();start();}
-  if(a.head)y+=4;
-  font(sz,b);
-  const wrap=[];
-  for(const para of a.s.split('\n')){
-   let line='';for(const tok of para.match(/[a-zA-Z0-9'’.-]{1,36}|\s+|./gu)||[]){
-    if(c.measureText(line+tok).width>496&&line.trim()){wrap.push(line.trimEnd());line=tok.trimStart();}
-    else line+=tok;
-   }if(line.trim())wrap.push(line.trimEnd());
+ function wrap(s,width,sz,bold){
+  font(sz,bold);const lines=[];
+  for(const para of s.split('\n')){
+   let line='';
+   for(const word of para.match(/[a-zA-Z0-9'’.-]{1,32}|\s+|./gu)||[]){
+    const tokens=c.measureText(word).width>width?[...word]:[word];
+    for(const tok of tokens){
+     if(c.measureText(line+tok).width>width&&line.trim()){lines.push(line.trimEnd());line=tok.trimStart();}
+     else line+=tok;
+    }
+   }
+   if(line.trim())lines.push(line.trimEnd());
   }
-  if(!a.head&&wrap.length*ht<210&&y+wrap.length*ht>797){await finish();start();}
-  for(let line of wrap){
+  return lines;
+ }
+ function tableRow(a){
+  const columns=a.cells.map((t,i)=>wrap(t,widths[i]-10,a.sz,a.header||i<2));
+  return {...a,columns,h:Math.max(...columns.map(x=>x.length))*14+10};
+ }
+ const printTable=(a,from=0,to=9999)=>{
+  const rows=Math.min(to,Math.max(...a.columns.map(x=>x.length)))-from;
+  const h=rows*14+10;
+  c.fillStyle='#'+(a.header?green:a.shade?fog:'FAFBF9');c.fillRect(40,y,510,h);
+  let x=45;
+  a.columns.forEach((col,i)=>{
+   col.slice(from,to).forEach((s,j)=>paint(s,x,y+14+j*14,a.sz,a.header?'FFFFFF':i<2?green:ink,a.header||i<2));
+   x+=widths[i];
+  });
+  y+=h;
+ };
+ const content=reportRows(r).map(a=>{
+  if(a.cells)return tableRow(a);
+  const text=wrap(a.s,500,a.sz,a.b),ht=a.sz*1.45;
+  return {...a,text,ht,h:text.length*ht+a.gap+(a.head?4:0)};
+ });
+ let th,shade=false;
+ start();
+ for(const [idx,a] of content.entries()){
+  if(a.cells){
+   if(a.header){th=a;shade=false;}
+   a.shade=shade;shade=!shade;
+   if(y+a.h>797&&y>90){await finish();start();if(!a.header)printTable(th);}
+   const n=Math.max(...a.columns.map(x=>x.length));let from=0;
+   while(from<n){
+    const stop=Math.min(n,from+Math.floor((797-y-10)/14));
+    if(stop>from)printTable(a,from,stop);
+    from=stop;
+    if(from<n){await finish();start();printTable(th);}
+   }
+   continue;
+  }
+  const {sz,b,c:color,ht}=a;
+  let need=a.h,ix=idx;
+  while((content[ix]?.head||content[ix]?.keep||content[ix]?.header)&&content[ix+1])need+=content[++ix].h;
+  if(a.page||(y+Math.min(need,735)>797&&y>51)){await finish();start();}
+  if(a.head)y+=4;
+  for(const s of a.text){
    if(y+ht>797){await finish();start();}
    if(a.bg){c.fillStyle='#'+a.bg;c.fillRect(40,y-1,515,ht+1);}
-   paint(line,a.bg?46:40,y+sz,sz,color,b);y+=ht;
+   paint(s,a.bg?46:40,y+sz,sz,color,b);y+=ht;
   }
   y+=a.gap;
  }

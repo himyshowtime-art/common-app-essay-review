@@ -24,6 +24,7 @@ export function detect(q){
  if(match(/\b(?:in |list |choose |which |what |give us )?(?:one|two|three|four|five|[1-5]) (?:words?|adjectives?)\b|用[一二三四五两12345]个词|三个词|short takes?\b/i))return 'short';
  if(match(/^why (?:major|this field)\b/i)&&!match(/\bat \w|school|university|college|学校/i))return 'major';
  if(match(/why (?:school|college|us)\b|^为什么.{0,4}(?:选校|这所学校)/i)&&!match(/major|study|专业|学科/i))return 'school';
+ if(match(/^(?:why (?:this |our )?(?:school|college|university|us)\b|why (?:do|would) you (?:want to |like to )?(?:attend|join|choose|apply to)\b|为什么(?:选择|申请).{1,18}(?:学校|学院|大学))/i)&&!match(/why (?:this |your )?major|why (?:you )?(?:want to )?study|为何选.{0,4}专业/i))return 'school';
  if(match(/roommate|室友/i))return 'roommate';
  if(match(/thank.{0,3}you|note of gratitude|感谢/i))return 'thanks';
  if(match(/opposing|disagree|across differences|difference of opinion|different viewpoint|分歧|不同观点/i))return 'dialogue';
@@ -90,7 +91,7 @@ const geoSignal={place:'place',personal:'reason self',access:'place visit'};
 const geoTitle={place:'具体地点',visit:'实际活动'};
 function citeLine(l){return position(l)+'「'+phrase(l.s)+'」';}
 
-export function review(input){
+export function review(input,{dimensions=false}={}){
  const q=input.prompt.trim(),essay=input.essay.trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
  if(!q||!essay)throw Error('请同时填写文书题目和正文。');
  const location=geoQuestion(q,input.school,input.preset),knownCap=geoLimit(q,input.school,input.preset);
@@ -163,12 +164,12 @@ export function review(input){
   return {key,name:d.name,weight,rate,points:round(weight*rate/100),reason,...clip(anchor)};
  });
  const score=Math.round(round(metrics.reduce((n,m)=>n+m.points,0)));
- const lines=editAll(parts,{type,location,mini,essay,prompt:q});
+ const lines=dimensions?parts:editAll(parts,{type,location,mini,essay,prompt:q});
  const ref=!location&&db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
  const r={type,location,score,metrics,lines,warnings,essay,prompt:q,paras,zh,max,min,unit,
   school:campus?.name||(knownCap?db.schools.northwestern.name:'通用评阅'),name:profile.name,
   focus:location?profile.guide:preset?.guide||[profile.guide,campus?.guide].filter(Boolean).join(' '),parts:location?['哪一处地点或环境吸引你','为什么这对你重要']:preset?.parts||[],
   example:ref?.lesson||'',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
- r.summary=overview(r);
+ if(!dimensions)r.summary=overview(r);
  return r;
 }

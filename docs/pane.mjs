@@ -1,66 +1,69 @@
-// The full essay remains visible as the reader moves from one marginal note to another.
-import {position,current} from './editor.mjs?v=4';
-function el(tag,cls,text=''){
- const x=document.createElement(tag);x.className=cls;x.textContent=text;return x;
+const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
+const leaf=(k,s,cls='')=>{const p=el('p','',cls);p.append(el('strong',k+'　'),document.createTextNode(s));return p;};
+const section=(id,label,sub)=>{
+ const x=el('section','','reportBlock');x.id=id;x.tabIndex=-1;
+ x.append(el('h2',label),el('p',sub,'caption'));return x;
+};
+function evidence(title,e){
+ const x=el('div','',e?'citation':'citation empty');
+ x.append(el('b',title+(e?'　·　第 '+e.p+' 段':'')),el('p',e?.text||'未找到对应原文'));
+ return x;
 }
-function button(text,fn,cls=''){
- const b=el('button',cls,text);b.type='button';b.onclick=fn;return b;
-}
-export function drawSummary(r,box,go){
- const intro=el('div','impression');
- intro.append(el('h2','',r.reader?'招生官视角总评':'全文快评'),el('p','',r.summary));
- if(r.doubt)intro.append(el('h3','',r.reader?'还没说服我的地方':'接下来怎么改'),el('p','',r.doubt));
- box.replaceChildren(intro);
- if(r.priorities?.length){
-  const steps=el('div','steps');
-  steps.append(el('h3','','优先修改'));
-  r.priorities.forEach(({id,step},index)=>{
-   const b=button('',()=>go(id),'step');
-   b.append(el('span','stepIndex',index+1),el('span','stepText',step),el('span','stepTarget',position(r.lines[id-1])+'  ↘'));
-   steps.append(b);
-  });
-  box.append(steps);
+function dimensions(r){
+ const x=section('scores','维度评分','各项分数相加得到总分。展开每一项的评分依据，可以核对原文和判断标准。');
+ const wrap=el('div','','dimTable');
+ const top=el('div','','dimHead');top.append(el('b','评估维度'),el('b','得分'),el('b','判断依据与修改方向'));wrap.append(top);
+ for(const m of r.metrics){
+  const row=el('article','','dimRow'),score=el('div','','dimPoints'),body=el('div','','dimBody');
+  const bar=el('span','','meter'),level=el('i');
+  level.style.width=m.rate+'%';bar.append(level);score.append(el('strong',m.points),el('small',' / '+m.weight),bar);
+  if(m.rate<65)score.classList.add('mutedScore');
+  body.append(el('p',m.reason),leaf('方向',m.direction,'direction'));
+  if(m.limited)body.append(el('p','这项的分数受已摘录的关联证据限制。','caption'));
+  const read=el('details');read.append(el('summary','原文和评分标准'),evidence('得分依据',m.quote),leaf('看什么',m.high),leaf('常见不足',m.weak));
+  body.append(read);row.append(el('h3',m.name),score,body);wrap.append(row);
  }
+ x.append(wrap);return x;
 }
-export function drawNotes(r,host,id,select,card){
- const wrap=el('div','marginView'),body=el('section','paperText'),side=el('aside','commentPane');
- const targets=new Map();
- wrap.append(body,side);host.append(el('p','tapTip','点原文中的任一句，查看批注和改法。着色处建议优先看。'),wrap);
- for(let i=0;i<r.paras.length;i++){
-  const p=el('p',''),lines=r.lines.filter(l=>l.p===i+1);
-  let prev=0;
-  for(const l of lines){
-   p.append(document.createTextNode(r.paras[i].slice(prev,l.start)));
-   const b=button(l.s,()=>show(l.id,true),'excerpt');
-   b.setAttribute('aria-label',position(l)+' '+l.s);b.setAttribute('aria-controls','currentNote');
-   if(l.kind!=='保留'||l.custom!==undefined)b.classList.add('marked');
-   targets.set(l.id,b);p.append(b);prev=l.end;
+function resources(r){
+ const x=section('links','学校与我的关联','下面是六种可选写法。只要一条关系讲得透，也能得高分。题目明确要求的内容优先。');
+ const index=el('div','','routeIndex');
+ for(const [i,f] of r.findings.entries()){
+  const b=el('button','','routeJump');
+  b.append(el('b',(i+1)+'  '+f.name),el('span',f.items.length?(f.items.length===1?f.items[0].status:f.items.length+' 处提及'):'未提及'));
+  if(!f.items.length)b.classList.add('absent');
+  const card=el('article','','routeCard');card.tabIndex=-1;
+  b.onclick=()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'start'});};index.append(b);
+  const h=el('h3',(i+1)+'　'+f.name);
+  if(!f.items.length)h.append(el('small','未提及','eBadge missing'));
+  card.append(h,leaf('可以怎么写',f.how,'how'));
+  for(const item of f.items){
+   const part=el('div','','routeItem');
+   part.append(el('span',item.status,'eBadge '+item.level));
+   const quotes=el('div','','eGrid');
+   quotes.append(evidence('学校提供什么',item.resource),evidence('和我有什么关系',item.personal),evidence('我打算怎么用',item.action));
+   part.append(quotes,el('p',item.analysis,'judgment'));card.append(part);
   }
-  body.append(p);
+  x.append(card);
  }
- side.id='currentNote';side.setAttribute('aria-label','选中句的批注');
- function show(n,move){
-  const l=r.lines[n-1];
-  select(n);
-  targets.forEach((b,k)=>b.setAttribute('aria-pressed',String(n===k)));
-  const controls=el('div','noteNav'),back=button('上一句',()=>show(n-1,true)),forward=button('下一句',()=>show(n+1,true));
-  back.disabled=n===1;forward.disabled=n===r.lines.length;
-  controls.append(back,el('span','',n+' / '+r.lines.length),forward);
-  const note=card(l);
-  note.querySelector('.lineHead small').textContent=position(l);
-  const why=note.querySelector('.lineWhy');
-  note.querySelector('.amended').before(why);
-  side.replaceChildren(controls,note);
-  if(move){
-   const narrow=matchMedia('(max-width: 800px)').matches;
-   if(narrow)side.scrollIntoView({block:'start'});
-   else{
-    const pos=targets.get(n).getBoundingClientRect();
-    if(pos.top<90||pos.bottom>innerHeight-55)targets.get(n).scrollIntoView({block:'center'});
-    if(side.getBoundingClientRect().top>innerHeight-230)side.scrollIntoView({block:'start'});
-   }
-  }
+ x.insertBefore(index,x.querySelector('article'));return x;
+}
+export function drawReport(r,summary,body,nav){
+ const top=el('div','','impression');
+ top.append(el('h2',r.reader?'模拟招生官总评':'本机快评'),el('p',r.summary),el('h3','读完还想知道'),el('p',r.doubt));
+ if(!r.reader)top.append(el('small','按文字线索估分，可能漏掉隐含关系或误读上下文。','localHint'));
+ summary.replaceChildren(top);
+ const plan=section('priorities','下一稿先改什么','按对全文说服力的影响排序。');
+ r.priorities.forEach((p,i)=>{const a=el('article','','priority');a.append(el('span',i+1,'stepIndex'),leaf(p.name,p.step));plan.append(a);});
+ const sections=[['维度评分',dimensions(r)]];
+ if(r.findings.length)sections.push(['选校关联',resources(r)]);
+ sections.push(['修改方向',plan]);
+ const text=section('original','文书原稿',r.length);
+ r.paras.forEach((s,i)=>{const p=el('p','','draftPara');p.append(el('small','第 '+(i+1)+' 段'),document.createTextNode(s));text.append(p);});
+ sections.push(['原稿',text]);nav.replaceChildren();body.replaceChildren();
+ for(const [title,node] of sections){
+  const b=el('button',title);
+  b.onclick=()=>{node.focus({preventScroll:true});node.scrollIntoView({block:'start'});};
+  nav.append(b);body.append(node);
  }
- show(targets.has(id)?id:1,false);
- return n=>show(n,true);
 }
