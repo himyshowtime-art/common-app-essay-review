@@ -1,8 +1,8 @@
-import {inspect,guideFor} from './links.mjs?v=11';
-import {planRevision} from './coach.mjs?v=11';
+import {inspect,guideFor,nextComparison} from './links.mjs?v=12';
+import {planRevision} from './coach.mjs?v=12';
 // Offline hints only. A lexical match is not a verified school offering.
-import {criteria,noTask} from './checks.mjs?v=11';
-import {routes,hasSchool} from './rubrics.mjs?v=11';
+import {criteria,noTask} from './checks.mjs?v=12';
+import {routes,hasSchool} from './rubrics.mjs?v=12';
 const cues={
  course:/\b(?:[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?|courses?|classes|seminars?|lectures?|studios?|workshops?)\b|课程|研讨课|工作坊|选修课|课堂|门课|课上/iu,
  research:/\b(?:labs?|laborator(?:y|ies)|research(?:ers?| (?:program|project|cent[er]+|group|opportunit\w*|initiative|team))?|prof(?:essor)?s?|undergraduate research|research institutes?)\b|实验室|课题组|科研|教授|研究(?:所|团队|项目|中心|组|计划|课题|机会)/iu,
@@ -101,7 +101,8 @@ function resources(r){
      '能从个人问题读到'+name+'的用法。这一条优先保留，没必要再凑同类资源。'
     ][rank];
     const revision=gap<0?'保留“'+tiny(action)+'”中与你之前经历呼应的部分。与这一选择无关的介绍可以缩短。':g.next[gap];
-    items.push({...item,analysis,revision});
+    const specific=nextComparison(item,key);
+    items.push({...item,analysis:specific?.why||analysis,revision:specific?.step||revision});
     if(items.length>=12)break;
    }
    if(items.length>=12)break;

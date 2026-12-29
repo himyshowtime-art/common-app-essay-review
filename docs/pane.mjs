@@ -1,4 +1,4 @@
-import {evidenceRows,guideFor} from './links.mjs?v=11';
+import {evidenceRows,guideFor} from './links.mjs?v=12';
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{const p=el('p','',cls);p.append(el('strong',k+'　'),document.createTextNode(s));return p;};
 const section=(id,label,sub)=>{

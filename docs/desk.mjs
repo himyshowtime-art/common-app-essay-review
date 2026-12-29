@@ -1,11 +1,11 @@
-import {draft,feedback} from './teacher.mjs?v=11';
-import {example,exampleReview} from './example.mjs?v=11';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=11';
-import {drawReport} from './pane.mjs?v=11';
+import {draft,feedback} from './teacher.mjs?v=12';
+import {example,exampleReview} from './example.mjs?v=12';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=12';
+import {drawReport} from './pane.mjs?v=12';
 import db from './data.mjs';
-import {review} from './engine.mjs?v=11';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=11';
-import {interpret,counter} from './flow.mjs?v=11';
+import {review} from './engine.mjs?v=12';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=12';
+import {interpret,counter} from './flow.mjs?v=12';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};

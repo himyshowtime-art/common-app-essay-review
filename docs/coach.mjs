@@ -1,6 +1,6 @@
-import {inspect,guideFor} from './links.mjs?v=11';
+import {inspect,guideFor,nextComparison} from './links.mjs?v=12';
 // Local planning aids use only fragments found in the draft. Suggestions are questions, never biographical claims.
-import {phrase,genericRE,placeRE} from './editor.mjs?v=7';
+import {genericRE,placeRE} from './editor.mjs?v=7';
 const steps={
  major:['先交代这次经历里哪件事和预期相反，再写当时最想弄明白的一个问题。删去一条与这个问题无关的履历。','把后来的一次尝试接上来，分清原来的解释和现在的判断。最后点出这门学科独有的哪种方法能继续检验它。'],
  idea:['把你觉得有意思的现象摆在最前面。用两个都说得通的解释，展示真正令你着迷的分歧。','用一条自己观察过的细节说明目前更相信哪种解释，最后留一个还没想明白的地方。'],
@@ -29,12 +29,9 @@ const steps={
 };
 function excerpt(l){
  if(!l)return '';
- let sub=l.s.length>66?phrase(l.s):l.s.replace(/[。.!！?？]$/,'');
- if(!l.s.includes(sub)||!sub)sub=l.s;
- if(sub.length>70)sub=sub.slice(0,65)+'…';
- return '第 '+l.p+' 段的“'+sub+'”';
+ const sub=l.s.replace(/[。.!！?？]$/,'');
+ return sub.length>132?'第 '+l.p+' 段的这段叙述':'第 '+l.p+' 段的“'+sub+'”';
 }
-const fitTopic=s=>s.match(/\b(?:[A-Z]{2,6}[- ]?\d{2,4}|(?:[A-Z][a-zA-Z-]* ){1,4}(?:[Ll]ab|[Ll]aboratory|[Ss]eminar|[Cc]lub|[Ii]nstitute|[Pp]rogram|Cooperative|Society|Council|Center))\b/)?.[0]||phrase(s);
 function discipline(s){
  for(const [rex,advice] of [
   [/statistics|regression|average|sampling|survey|统计学|平均数|抽样/iu,'挑一个统计判断。换一组样本、换个分母或从平均数转向分布，原结论还成立吗？选其中一项说明为什么需要学统计。'],
@@ -94,9 +91,9 @@ export function planRevision(r,raw){
   const items=findings.flatMap(g=>g.items.map(x=>({...x,kind:g.key,...inspect(x)})));
   const main=items.sort((a,b)=>b.rank-a.rank||+!!b.personal-+!!a.personal||+!!b.action-+!!a.action)[0];
   const spare=items.find(x=>x!==main&&x.rank<2&&x.resource!==main.resource);
-  const detail=s=>'“'+(s.length<=70?s:fitTopic(s).slice(0,62)+'…')+'”';
+  const detail=s=>s.length<=134?'“'+s+'”':'第 '+(lines.find(l=>l.s.includes(s))?.p||1)+' 段的这处材料';
   if(main){
-   const focus=detail(main.resource),g=guideFor(main.kind);
+   const focus=detail(main.resource),g=guideFor(main.kind),specific=nextComparison(main,main.kind);
    const personal=lines.find(x=>main.personal&&x.s.includes(main.personal))||pick(l=>!l.f.future&&!l.f.resource&&!l.f.vague&&(l.f.act||l.f.inquiry));
    const previous=personal?excerpt(personal):'一件在选校前就困扰你的事';
    const part=s=>lines.find(l=>s&&l.s.includes(s));
@@ -116,11 +113,11 @@ export function planRevision(r,raw){
     add('fit','回答这项条件能改变什么','把'+detail(main.detail)+'和原来遇到的限制放在一起看。'+g.next[2]);
     note(part(main.detail),main.analysis,main.revision);
    }else if(!main.bridge){
-    add('fit','把两边已有的材料接起来','让'+previous+'直接引出'+focus+'。'+g.next[2]);
-    add(main.action?'distinct':'use',main.action?'用现有行动检验这个理由':'落到你自己的下一步',main.action?'保留'+detail(main.action)+'。若换一种更常见的安排也能这样做，就把篇幅留给真正影响你选择的那个条件。':g.next[3]);
-    note(part(main.detail),main.analysis,main.revision);
+    add('fit','把两边已有的材料接起来',specific?'在第 '+part(main.personal).p+' 段写到的问题和'+focus+'之间补一步。'+specific.step:'让'+previous+'直接引出'+focus+'。'+g.next[2]);
+    add(main.action?'distinct':'use',main.action?'用现有行动检验这个理由':'落到你自己的下一步',main.action?'保留'+detail(main.action)+'。若换一种更常见的安排也能这样做，就把篇幅留给真正影响你选择的那个条件。':specific?.action||g.next[3]);
+    note(part(main.detail),main.analysis,specific?.action||main.revision);
    }else{
-    add('fit','保住已经讲清楚的选校理由','保留'+focus+'和'+previous+'之间的联系。把'+detail(main.bridge)+'放在这两处材料附近，读者就不会把它们当成两件无关的事。');
+    add('fit','保住已经讲清楚的选校理由','保留'+focus+'和'+previous+'之间的联系。'+(main.bridge===main.action?'写到自己想做的那件事时，已经解释了为什么看重这里。可以停在这一步。':'把'+detail(main.bridge)+'放在这两处材料附近。'));
     if(!main.action)add('use','按题意决定是否继续展开','如果原题追问参与方式，'+g.next[3]+'只问选择理由时，写到你为什么看重这项条件就可以。');
    }
    if(spare&&stepsOut.length<3){

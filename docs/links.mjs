@@ -10,7 +10,7 @@ export const guides={
   labels:['实验室或研究项目','研究问题或方法','自己的观察或困难','方法为何有用','想探索的第一步'],
   test:'教授姓名和项目名只算定位。找到团队在研究的现象、材料或方法，以及它能帮学生区分的解释。区分想了解、可申请和已经获准。',
   example:'连续两次水样读数不同。若课题组研究降雨后的时间变化，就能解释你为何想学定时采样，并比较同一点位的记录。',
-  next:['查研究组现在在问的一个问题，或实际使用的一种方法。只留能接回你前文的那一个。','写一次让你迟疑的观察。原来的记录或办法为什么不足以判断原因？','说明这个方法比你原来的做法多控制了什么，或能帮你排除哪一种解释。','把进组愿望缩到一个本科生可以先了解或尝试的环节。别把申请机会写成已经获得的席位。']
+  next:['查研究组现在在问的一个问题，或实际使用的一种方法。只留能接回你前文的那一个。','写一次让你迟疑的观察。原来的记录或办法为什么不足以判断原因？','说明这个方法比你原来的做法多控制了什么，或能帮你排除哪一种解释。','挑一种你想学会的研究方法。写出第一步准备比较的材料和你希望借此弄清的问题。']
  },
  program:{
   labels:['培养项目或路径','实际培养安排','原先碰到的局限','为何需要这种组合','具体选课或项目选择'],
@@ -54,4 +54,36 @@ export function evidenceRows(key,item){
 export function routePrompt(route,i){
  const g=guides[route.key];
  return [i+1,route.key,route.name,route.find,g.test,'按 resource、detail、personal、bridge、action 顺序找',g.labels.join(' / '),'容易误判',route.weak,'思路示例，禁止当作学生证据',g.example].join(' ');
+}
+
+// Use both sides of the same resource. Do not import a clue from an unrelated paragraph.
+export function nextComparison(item,key){
+ if(!item.detail||!item.personal||item.bridge)return null;
+ const pair=item.personal+' '+item.detail;
+ const both=re=>re.test(item.personal)&&re.test(item.detail);
+ const result=(why,step,action)=>({why,step,action});
+ if(both(/\b(?:rain(?:fall)?|storm|runoff|nitrate|water quality|creek|turbidity|sediment)\b|水质|硝酸盐|降雨|取样|浑浊|泥沙/iu)&&/rain|storm|降雨|雨后/iu.test(pair)){
+  const measure=pair.match(/\b(?:nitrate|turbidity|sediment|oxygen|pH)\b|硝酸盐|浑浊度|泥沙|溶解氧/iu)?.[0];
+  const unit=measure?({nitrate:'硝酸盐浓度',turbidity:'浑浊度',sediment:'泥沙含量',oxygen:'含氧量',ph:'pH 值'})[measure.toLowerCase()]||measure:'读数';
+  if(/(?:two|both|2|两).{0,20}(?:readings|samples|measurements|次|份|水样)/iu.test(item.personal)){
+   return result('从两次记录可以看出'+unit+'有差异，还不能判断是不是降雨造成的。文中提到了雨后变化的研究，却还没说它能帮你解决哪一步。',
+    '先说清两次记录各在雨后多久取得。若当时没有记下时间，就把这点写成原来做法的局限。这样再引出学校对雨后变化的研究，读者才知道你为什么关心它。',
+    '选一个想学会的比较办法。例如，在同一地点按固定时间间隔记录'+unit+'，看变化持续多久。把它写成想检验的设想，别提前把降雨写成确定的原因。');
+  }
+  return result('两个段落都涉及降雨，但读者还看不出你原来的观察少了哪一项比较。','回到你记录的'+unit+'。原来没法区分的是降雨前后的变化，还是不同地点之间的差异？只保留与你的经历相符的那个疑问。','写清下一次准备固定地点还是固定观察时间，解释它能帮你看出以前看不出的什么。');
+ }
+ if(/\b(?:average|mean|median)\b|平均|中位数/iu.test(pair)&&/route|wait|delay|bus|travel time|commut|迟到|候车|公交|通勤/iu.test(pair)){
+  return result('统计量和实际出行需要都出现了。读者还得自己猜，你到底想根据这些记录作什么决定。','举一个平均时间看起来一样，实际却会让你作出不同选择的情况。只有前文真的有到达期限时，才需要谈迟到的风险。','指出你会从记录里另算什么，例如超过可接受时间的次数，再说这个结果会不会使你改选路线。');
+ }
+ if(/\b(?:model|classifier|recognition|algorithm|accuracy|prediction)\b|模型|识别|准确率|分类器|算法/iu.test(pair)&&/fail|error|missed|wrong|misclass|bias|false |inaccura|漏检|偏差|误判|错误|失效/iu.test(item.personal)){
+  return result('有一次模型没做好的经历，也有相关校内机会。现在缺少的是哪一类错误值得你专门来这里研究。','先挑一个模型判断错的输入，说明错误造成的具体后果。再看文中这项训练能帮你检查数据、模型还是衡量标准，三者只写最相关的一个。','可以设想，把这个输入和一个判断正确的相近输入放在一起比较。写出想观察的差别，不用预告准确率会提高。');
+ }
+ if(/archiv|oral histor|manuscript|newspaper|档案|口述史|报纸|手稿/iu.test(pair)&&/source|account|record|histor|interview|报道|记载|采访|史料/iu.test(pair)){
+  return result('提到了两边的材料，读者仍不知道你打算用一份材料追查另一份的哪处遗漏。','挑前文一个尚无把握的事实或措辞，说明原来的记录是谁留下的，哪种声音没有被记下。','从这项资源中选一类文本或访谈，说明如果两种叙述不一致，你还会去核对什么。');
+ }
+ if(/music|piano|rhythm|compose|声音|音乐|节奏|钢琴/iu.test(pair)&&/perform|audience|listen|particip|gesture|player|ensemble|演奏|合奏|手势|听众|参与/iu.test(pair)){
+  return result('你写了音乐经历和可用的机会，还没说清这次演奏或创作中，哪一个决定值得带到新环境里再试。','从一次有分歧的节奏、进入时机或互动方式中选一个真实的决定。指出这项机会会让谁来尝试改变它。','交代下一次想听到哪种不同的回应，以及你会根据那个回应保留或调整什么。');
+ }
+ if(key==='research')return result('读者看到了你的困惑，也能读到研究组的方向。现在要说清自己缺的是一份可比较的材料、一种观察办法，还是一种解释。','挑出原记录里使你拿不准的一点。再回到研究组的具体问题，指出它能把你原来混在一起的哪两种可能分开。','如果原题追问行动，可以写你想先读哪一类结果或尝试哪一步观察。研究机会尚未落实时，用探索的语气就够了。');
+ return null;
 }

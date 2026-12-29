@@ -164,3 +164,6 @@ assert.equal(test(draft.essay+' I would compare turbidity after the storm.',draf
 const docLesson=await xmlFromZip(makeWord(lesson));
 assert(lesson.comments.every(c=>docLesson.includes(c.quote.text)&&docLesson.includes(c.comment)&&docLesson.includes(c.move)));
 console.log('School-specific evidence, distinct gaps, teacher comments and live-score teaching example passed.',ladder.map(r=>r.score));
+const steps=ladder[3].priorities.map(p=>p.step).join(' ');
+assert(steps.includes('硝酸盐浓度')&&steps.includes('雨后多久')&&!steps.includes('进组愿望'));
+assert(!ladder[4].priorities.some(p=>p.step.includes('雨后多久')));
