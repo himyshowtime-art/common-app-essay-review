@@ -70,3 +70,8 @@ raw.edits[0].action='revise';raw.edits[0].text='I read 920 books.';assert.throws
 raw.edits[0].text='I volunteer at the library.';let newSet=validateEdits(raw,sample);applyEdits(sample,newSet,'test');
 assert.match(draftText(sample),/^I volunteer at/);
 console.log('Sentence coverage, edits, Chinese, US abbreviations, location, full/clean reports, and import validation passed.');
+const lake=check({prompt:'Why our location in Evanston?',essay:'My class tracks water quality. I am especially excited about the opportunity to study fluid mechanics and water quality at Lake Michigan. I would like to test my models in a real-world setting.'});
+assert.equal((draftText(lake).match(/Lake Michigan/g)||[]).length,1);
+assert.match(draftText(lake),/measurements/);
+const work=check({prompt:'Describe a meaningful extracurricular activity.',essay:'We conducted an analysis of city bus routes. I was able to build a map of our neighborhood. This was a meaningful experience.'});
+assert.equal(draftText(work),'We analyzed city bus routes. I built a map of our neighborhood.');

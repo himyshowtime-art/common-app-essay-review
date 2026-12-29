@@ -1,5 +1,5 @@
 // Every suggestion must refer to a numbered, unmodified source sentence.
-import {overview} from './editor.mjs?v=3';
+import {overview} from './editor.mjs?v=4';
 const options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 export async function availability(r){
  if(r.zh||/[\u3400-\u9fff]/.test(r.prompt)||!globalThis.LanguageModel?.availability)return 'unavailable';

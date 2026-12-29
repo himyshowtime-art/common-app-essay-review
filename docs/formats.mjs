@@ -1,4 +1,4 @@
-import {current,changes,draftParas,lengthNote,position} from './editor.mjs?v=3';
+import {current,changes,draftParas,lengthNote,position} from './editor.mjs?v=4';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -82,7 +82,7 @@ export function reportRows(r,clean=false){
  put('完整修订稿',17,ink,true,8,{page:true});
  put(lengthNote(r).label+'    /    '+changes(r).length+' 处变动',11,green,true,6);
  for(const t of draftParas(r))put(t,11,ink,false,9);
- heading('原文与 Word 批注');
+ heading('原文定位');
  r.paras.forEach((s,i)=>{
   const notes=r.lines.filter(t=>t.p===i+1);
   put('第 '+(i+1)+' 段',10,dim,true,3,{head:true});
@@ -95,7 +95,7 @@ export function reportRows(r,clean=false){
   if(l.proposal!==l.s)put(('建议    ')+(l.proposal||'删去这一句'),11,green,false,4,{bg:'E7F6EF'});
   put(l.why,10,ink,false,4);
   if(l.custom!==undefined)put('手动修改    '+(current(l)||'已删去'),10,green,false,3);
-  else if(l.proposal!==l.s)put(l.accept?'修订稿已使用这条改法':'修订稿保留原句',9,l.accept?green:gold,false,5);
+  else if(l.proposal!==l.s&&!l.accept)put('修订稿保留原句',9,gold,false,5);
  }
  heading('原稿评分依据');
  for(let t of r.metrics)put(t.name+'  '+t.points+'/'+t.weight+'    '+t.reason,10,ink,false,5);

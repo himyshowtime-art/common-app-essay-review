@@ -1,8 +1,8 @@
-import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=3';
-import {availability,deviceReview,applyEdits,requestText,validateEdits} from './deep.mjs?v=3';
+import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=4';
+import {availability,deviceReview,applyEdits,requestText,validateEdits} from './deep.mjs?v=4';
 import db from './data.mjs';
-import {review,words,han,limits,detect,geoQuestion,geoLimit} from './engine.mjs?v=3';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=3';
+import {review,words,han,limits,detect,geoQuestion,geoLimit} from './engine.mjs?v=4';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=4';
 const $=id=>document.getElementById(id);
 const el=(tag,s,cls='')=>{let e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 let mode='lines',pending=null,aiState='unavailable',prior=null,runId=0;

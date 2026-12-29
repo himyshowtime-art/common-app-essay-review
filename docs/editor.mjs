@@ -148,19 +148,20 @@ function note(l,type,name,why,proposal=l.s,rank=0,confirm=false){
  const changed=proposal!==l.s;
  return {...l,kind:changed?(proposal?(type||'改写'):'删去'):(type||'保留'),title:name,why,proposal,rank,confirm,accept:changed};
 }
+const specificHistory=s=>/\b(?:took|observed|saw|tracked|calculated|measured|first learned|found|visited|recorded|sampled|tested|in my class|years ago|last year)\b|\d/i.test(s);
 function locationEdit(l,ctx){
  const {water,lake,site,fluid,model}=ctx.info,{s}=l,last=l.id===ctx.lines.length;
  const idea=(t,w,r,optional=false)=>note(l,'改写',t,w,r,5,optional);
  if(cn.test(s))return null;
- if(water&&lake&&fluid&&/fluid mechanics/i.test(s)&&/water (?:quality|pollution|contamination)/i.test(s)&&numWords(s)>17){
+ if(water&&lake&&fluid&&/fluid mechanics/i.test(s)&&/water (?:quality|pollution|contamination)/i.test(s)&&numWords(s)>14&&!concreteAct.test(s)&&!specificHistory(s)){
   const cut=/\bor to\b|\band (?:to|engage)\b/i.test(s);
   return idea('把学科和地点连成一个问题','这里的两个关键词是 “fluid mechanics” 和 “'+water+'”。把前者用来解释后者，湖边的意义就能从问题里读出来。'+(cut?'改句只留第一条方向，另一条如更重要可换回来。':''),'How does the movement of water in '+lake+' affect '+water+' near the shore?',true);
  }
- if(site&&model&&water&&/\bmodels?\b/i.test(s)&&/(?:real.world|move beyond|apply|into practice|test|connect|bridge|outside the classroom)/i.test(s)&&!/\b(?:measured|tested|collected|my team)\b/i.test(s)){
+ if(site&&model&&water&&!specificHistory(s)&&/\bmodels?\b/i.test(s)&&/(?:real.world|move beyond|apply|into practice|test|connect|bridge|outside the classroom)/i.test(s)&&!/\b(?:measured|tested|collected|my team)\b/i.test(s)){
   return idea('写清模型要拿什么来检验','“models” 有了对象，但没说怎样判断模型准不准。用前文的 “'+water+'” 明确比较双方。','At '+site+', I’d like to compare a model’s predictions about '+water+' with what I can measure'+(lake?' along the shore':' on site')+'.',true);
  }
- if(last&&lake&&model&&/(?:steward|blur|boundar(?:y|ies)|classroom|perfect place|real.world|impact|make a difference|better future)/i.test(s)&&!/\b(?:I measured|I found|I tested)\b/.test(s)){
-  return idea('把落点放在为什么想住得近','结尾的 '+quote(firstMatch(s,/stewards?|classroom|boundar(?:y|ies)|impact|real.world|perfect place/i)||phrase(s,true))+' 没有说出距离的作用。把“近”写成一次观察有疑问时，能回到原地再看。','If a reading didn’t match the model, I’d want to go back to the same spot on the lake and find out why.',true);
+ if(last&&lake&&model&&water&&ctx.lines.some(a=>a.id<l.id&&/models?/i.test(a.s))&&/(?:steward|blur|boundar(?:y|ies)|classroom|perfect place|real.world|impact|make a difference|better future)/i.test(s)&&!/\b(?:I measured|I found|I tested)\b/.test(s)){
+  return idea('把落点放在为什么想住得近','结尾的 '+quote(firstMatch(s,/stewards?|classroom|boundar(?:y|ies)|make a difference|impact|real.world|perfect place/i)||phrase(s,true))+' 没有说出距离的作用。把“近”写成一次观察有疑问时，能回到原地再看。','If the numbers didn’t match, I could go back to the same spot and find out why.',true);
  }
  if(site&&/\b(?:this location|this setting|such a location|the location|this proximity) (?:would |will |could )?(?:allow|enable|let)s? me (?:to )?/i.test(s)){
   const t=s.replace(/\b(?:this location|this setting|such a location|the location|this proximity) (?:would |will |could )?(?:allow|enable|let)s? me (?:to )?/i,(m,i)=>i===0?'At '+site+', I could ':'I could ');
@@ -187,8 +188,26 @@ function editorial(l,ctx){
  if(/\[(?:name|college|school|insert|major|填写)[^\]]*\]|待补充|待填写/i.test(s))return need('先替换占位内容','原文中的 '+quote(s.match(/\[.*?\]|待补充|待填写/)?.[0]||concept)+' 仍是占位文字。对照网申填入真实名称，其他句子可以先改。');
  if(location){const z=locationEdit(l,ctx);if(z)return z;}
  if(!cnText&&!mini){
+  const simple=s.match(/^(I|We) (?:had the opportunity to|was able to|were able to|had a chance to|got the chance to|managed to) (lead|start|create|serve|build|join|work|present|see|organize|take|help|explore|develop|teach|meet|learn|write|run|design|make|use|apply|study|gain|discover|attend|share|find|test|conduct|interview|raise|collaborate|volunteer|practice|contribute|improve|participate) (.+)$/i);
+  if(simple&&!/\b(?:but never|but I didn|instead|but chose|turned it down|declined|but we didn|but decided)\b/i.test(s)&&!/(?:and|or) (?:to )?(?:build|take|work|create|run|make|organize|study|meet|learn|visit|explore|collaborate|test|design|join|use|donate|gain|see|investigate|find|read|write|help|present|teach|raise)\b/i.test(simple[3])){
+   const v=simple[2].toLowerCase(),pastVerb=({lead:'led',build:'built',take:'took',see:'saw',teach:'taught',meet:'met',write:'wrote',make:'made',run:'ran',find:'found',apply:'applied',study:'studied'})[v]||v+(v.endsWith('e')?'d':'ed');
+   if(/(?:able|managed) to/i.test(s))return swap('直接写完成的动作','“'+s.split(simple[2]+' ')[0].trim()+'” 把注意力放在能否做到上。这里直接写 '+quote(pastVerb)+' 和 '+quote(phrase(simple[3]))+'，把篇幅留给做法。',simple[1]+' '+pastVerb+' '+simple[3]);
+  }
+  const learned=s.match(/^(?:This experience|This project|This activity|This opportunity|It|Through this experience, I|Through this project, I) (?:taught me (?:that )?|helped me (?:realize|understand) (?:that )?|learned (?:that )?|showed me (?:that )?)(.{7,180})\.$/i);
+  if(learned&&!/^(?:to|the|a|how|which|what|why|where|about|many|so)\b/i.test(learned[1])&&/\b(?:is|are|was|were|can|could|did|does|means|matter[s]?|[a-z]+ed)\b/i.test(learned[1])){
+   return swap('把领悟写成一句判断','删去开头对整段经历的指代，让 '+quote(phrase(learned[1]))+' 直接出现。'+(prev?'上一句已经写到 '+quote(phrase(prev.s,true))+'，读者知道判断从何而来。':''),upper(learned[1])+'.');
+  }
+  if(prev&&/^(?:This|That|It) (?:was|is) (?:an? )?(?:unforgettable|eye-opening|memorable|valuable|incredible|transformative|life-changing|meaningful|rewarding|amazing) experience\.?$/i.test(s))
+   return note(l,'删去','删掉给经历贴的标签','上一句已经留下 '+quote(phrase(prev.s,true))+'。这里重复评价经历，没有补上发生了什么。','',4);
+  const negative=s.match(/^I (?:did not|didn['’]t) (?:fully )?(?:realize|understand|notice) (.{5,94}?) until (I .{6,96})\.$/i);
+  if(negative&&!/[;:]/.test(s))return swap('把转折的时刻提前','直接从 “'+negative[2]+'” 进入这次变化，再说原来看漏了什么。','Only when '+negative[2]+' did I '+(s.match(/realize|understand|notice/i)?.[0]||'realize')+' '+negative[1]+'.',3);
+  const noun=s.match(/^(I|We) (?:conducted|performed|carried out) (?:an? |the )?(?:detailed |thorough )?(analysis|review|examination|comparison|investigation|evaluation|assessment|study|survey) of (.+)$/i);
+  if(noun){
+   const verb=({analysis:'analyzed',review:'reviewed',examination:'examined',comparison:'compared',investigation:'investigated',evaluation:'evaluated',assessment:'assessed',study:'studied',survey:'surveyed'})[noun[2].toLowerCase()];
+   return swap('用动词说清做过的工作','把名词 “'+noun[2]+'” 变成动作 “'+verb+'”，让它直接接上 '+quote(phrase(noun[3]))+'。',noun[1]+' '+verb+' '+noun[3]);
+  }
   if(info.waiting&&/^(?:the|these) (?:two )?(?:columns|averages|numbers|figures|datasets|data sets) (?:told|tell|showed|show) different stories[.!]$/i.test(s)&&/left|gave up|walked away/i.test(ctx.essay)&&/wait/i.test(ctx.essay)){
-   return swap('说清两组记录究竟差在哪里','“different stories” 隐去了本篇最有意思的区别。写明一组人等到了，另一组人先走了。这样不用补任何未经核实的平均数。','One column showed how long it took to reach the front of the line. The other showed how long people waited before leaving.',5,true);
+   return swap('说清两组记录究竟差在哪里','“different stories” 隐去了本篇最有意思的区别。写明一组人等到了，另一组人先走了。这样不用补任何未经核实的平均数。','One column showed the wait for people who stayed. The other showed how long people waited before leaving.',5,true);
   }
   if(/^I (?:couldn['’]t|could not) tell how much longer .+, so I .+/i.test(s)&&info.waiting){
    const [a,b]=s.split(', so ');
@@ -198,8 +217,8 @@ function editorial(l,ctx){
   if(job)return swap('把职责换成动作','“'+s.split(' ').slice(0,5).join(' ')+'” 只交代分工。改用 '+quote(past[job[1].toLowerCase()])+' 直接写做过的事。若只是受命、尚未执行，保留原文。',s.split(' ')[0]+' '+past[job[1].toLowerCase()]+' '+job[2],4,true);
   if(first&&/^(?:I (?:have |['’]ve )?(?:always )?(?:been )?(?:passionate about|fascinated by|loved|dreamed of studying|been interested in)) /i.test(s)&&focus&&next){
    const act=actionObject(next.s);
-   if(act&&subjectRe.test(s)&&/^I /.test(act)&&/^When I /i.test(next.s)){
-    return swap('用下一句的作品打开专业动机','“'+focus+'” 是学科，下一句的 “'+act+'” 才是读者能想象的起点。先提出这次经历和专业的关系，下一句再讲作品。','One reason I want to study '+focus+' is what happened when I '+low(act.slice(2))+'.',4,true);
+   if(act&&subjectRe.test(s)&&/^I /.test(act)&&/^When I /i.test(next.s)&&/learned|realized|discovered/i.test(next.s)&&/project|app\b|prototype|website|program|experiment/i.test(next.s)){
+    return swap('用下一句的作品打开专业动机','“'+focus+'” 是学科，下一句的 “'+act+'” 才是读者能想象的起点。先提出这次经历和专业的关系，下一句再讲作品。','My interest in '+focus+' grew out of a project.',4,true);
    }
    return swap('把长期兴趣写成清楚的选择','“always” 没说明兴趣是怎样形成的。先说想学什么，紧接着用第 2 句里的 '+quote(phrase(next.s))+' 提供理由。','I want to study '+focus+'.',3,true);
   }
@@ -309,7 +328,7 @@ function diagnose(l,ctx,x){
  if(f.resource&&['school','combined','wharton','mutual'].includes(type)&&!location&&!(offContext.test(s)&&visitRE.test(s))&&!f.act&&!f.reason)
   return need('写出使用这项资源的第一步','目前 '+a+' 只说明学校有什么。紧接着补出你会在那里做的第一件事。'+(info.issue?'把第 '+info.issue.id+' 句关于 '+quote(phrase(info.issue.s,true))+' 的问题带进来。':'不要再并列第二个项目名称。'));
  if(f.inquiry&&(finding.test(s)||/[?？]/.test(s)))return keep('保留问题的具体对象','读者在 '+quote(s.match(finding)?.[1]?.split(',')[0]||end)+' 这里知道了你想弄清什么。'+(academic&&focus?'它能直接解释为什么想学 '+focus+'。':next?'用 '+nextLabel+' 接着回应它。':'以这个问句收住，给读者留下你还想追下去的问题。'));
- if(specific&&!/^一(?:次|个|位)$/.test(specific))return keep('留下可以核对的细节','把 '+quote(specific)+' 和它描述的 '+a+' 放在一起。'+(first?'第一句有了可以比较的起点。':'这处数字提供了尺度，保留原来的单位。'));
+ if(specific&&!/^一(?:次|个|位)$/.test(specific))return keep('留下可以核对的细节','保留数字 '+quote(specific)+' 及其所指的对象。'+(first?'第一句有了可以比较的起点。':'这处数字提供了尺度，保留原来的单位。'));
  if(evidence){
   if(type==='dialogue'&&!f.exchange&&!lines.some(z=>z.f.exchange&&z.f.others))return need('在行动前补对方的理由',quote(evidence)+' 说明了你做了什么。把对方最有说服力的一句话放在这个动作之前，让读者知道你在回应什么。');
   return keep(first?'从这个动作开始':f.method?'留下做事的方法':'保留本人做出的选择',quote(evidence)+' 让读者能看见你具体做了什么。'+(next&&next.f.turn?'下一句的 '+quote(phrase(next.s))+' 正好让人看到这一步之后的变化。':last?'用这个动作收束，比补一句品质总结更清楚。':'这里不需要再加形容词评价自己。'));
@@ -326,7 +345,18 @@ export function editAll(lines,ctx){
  const out=lines.map(l=>editorial(l,{...ctx,info,lines}));
  if(!out.some(l=>current(l)))out.forEach(l=>{l.accept=false;});
  for(let i=0;i<out.length;i++){
-  const l=out[i];
+  const l=out[i],prev=out[i-1];
+  if(prev&&l.proposal&&l.proposal!==l.s&&prev.proposal){
+   const site=info.site;
+   if(site&&prev.proposal.includes(site)&&l.proposal.startsWith('At '+site+', I’d like to compare')){
+    const hasWater=prev.proposal.toLowerCase().includes(info.water);
+    l.proposal='I could compare '+(/\bmy models\b/i.test(l.s)?'my models’':/\bmy model\b/i.test(l.s)?'my model’s':'a model’s')+' predictions'+(hasWater?'':' about '+info.water)+' with '+(info.lake?'measurements taken along the shore':'observations in the field')+'.';
+    l.why='上一句已经写出 '+site+'。这里不再重复地名，直接把模型的预测和实际测量放在一起。';
+   }
+   if(l.proposal===prev.proposal&&l.s!==prev.s){
+    l.proposal=l.s;l.kind='保留';l.accept=false;l.title='保留这个不同的说法';l.why='上一句和这一句都涉及 '+quote(phrase(l.s))+'。保留原来的差别，避免两处改成同一句。';
+   }
+  }
   if(l.proposal!==l.s&&l.proposal&&i>0&&out[i-1].proposal===''&&/^(?:That|This|These|It|They|Such|So|Then|因此|所以|这|那)\b/.test(l.proposal))out[i-1].accept=false;
  }
  return out;
