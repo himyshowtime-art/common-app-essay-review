@@ -1,3 +1,4 @@
+import {collaborationTopic} from './guidance.mjs?v=19';
 import {splitDraft,isLocation,isNW,placeRE,visitRE,genericRE,editAll,overview,phrase,position} from './editor.mjs?v=7';
 import db from './data.mjs?v=13';
 export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
@@ -31,6 +32,7 @@ export function inferType(essay=''){
  const plan=/\b(?:I(?:['’]d|['’]ll| plan| want| will| hope| could| would)|draws? me|excites me|I am drawn|opportunity)\b|我想|希望|将|期待|计划|想参加|我会|吸引我/iu.test(t);
  if((school&&plan&&resource)||(/\b(?:your (?:research|lab|program|courses?|faculty|curriculum|clubs?)|at [A-Z][a-zA-Z]+,? I (?:plan|hope|could|would)|(?:[A-Z]{2,7}[- ]?\d{2,4}).{1,70}(?:lab|seminar|courses?|research))\b|贵校|你校|大学的/iu.test(t)&&resource))return field?'combined':'school';
  if(field)return 'major';
+ if(collaborationTopic(t))return 'teamwork';
  if(/\b(?:I (?:failed|struggled|fell short)|my first attempt|I couldn.t .{2,40} at first)\b|第一次.{0,10}(?:失败|没成功)|我失败/iu.test(t)&&/again|instead|tried|second|重来|第二次|后来/iu.test(t))return 'challenge';
  if(/\b(?:teammate|partners?|my team|we worked together|our team)\b|队友|组员|我的搭档|我们小组/iu.test(t)&&/\b(?:suggested|proposed|changed|revised|we decided|I asked|listened)\b|建议|提出|商量|一起改/iu.test(t))return 'teamwork';
  if(/\b(?:my shift|part.time job|worked at|after my shift|family business|babysat|family responsibilities|my job at)\b|兼职|照顾弟弟|照顾妹妹|每次下班|家里的店/iu.test(t))return 'activity';

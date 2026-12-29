@@ -1,12 +1,12 @@
 import {families,familyFor} from './families.mjs?v=13';
-import {draft,feedback} from './teacher.mjs?v=18';
-import {example,exampleReview} from './example.mjs?v=18';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=18';
-import {drawReport} from './pane.mjs?v=18';
+import {draft,feedback} from './teacher.mjs?v=19';
+import {example,exampleReview} from './example.mjs?v=19';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=19';
+import {drawReport} from './pane.mjs?v=19';
 import db from './data.mjs?v=13';
-import {review} from './engine.mjs?v=13';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=18';
-import {interpret,counter} from './flow.mjs?v=13';
+import {review} from './engine.mjs?v=19';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=19';
+import {interpret,counter} from './flow.mjs?v=19';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
@@ -243,10 +243,11 @@ async function save(pdf){
  const r=result;if(!r)return;let b=$(pdf?'pdf':'word');b.disabled=true;
  try{
   toast('正在生成文件…');
-  let data=pdf?await makePDF(r):makeWord(r);
+  const options={includeDraft:$('includeDraft').checked};
+  let data=pdf?await makePDF(r,options):makeWord(r,options);
   const type=pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const a=el('a',''),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;
-  a.download='小文书维度评估_'+r.school.split(' · ')[0]+'_'+r.type+'_'+r.score+(pdf?'.pdf':'.docx');
+  a.download='小文书修改建议_'+r.school.split(' · ')[0]+'_'+r.type+'_'+r.score+(pdf?'.pdf':'.docx');
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);
   toast((pdf?'PDF':'Word')+' 已生成，请查看浏览器下载。');
  }catch(e){toast('生成失败，请使用新版浏览器并重试。');}finally{b.disabled=false;}
@@ -268,7 +269,7 @@ function openGPT(r){
  const paste=el('textarea','','returnAI');paste.placeholder='粘贴 ChatGPT 返回的完整结果';paste.setAttribute('aria-label','导入 GPT 精批结果');paste.rows=3;paste.maxLength=300000;
  const copy=btn('复制原稿和评分指令',()=>copyText(taskText(r),copy,'已复制'),'outline');
  const chat=el('a','打开 ChatGPT');chat.href='https://chatgpt.com/';chat.target='_blank';chat.rel='noopener noreferrer';
- const accept=btn('导入并查看评分表',()=>{
+ const accept=btn('导入并查看修改建议',()=>{
   try{
    const next=readerReport(r,paste.value,'导入的 GPT 精批');
    if(signature()!==id||result!==r)throw Error('原文已经改变，请重新打开精批。');
@@ -294,7 +295,7 @@ function openGPT(r){
   const check=el('p','正在核对试用状态…','reason');send.disabled=true;
   panel.append(el('p','私有试批仅供站长测试。仅在点击发送后，题目、正文和选填要求会提交给 OpenAI。请先去掉个人信息。'),check,send);
   fetch('./api/status',{cache:'no-store',redirect:'error'}).then(res=>res.json()).then(s=>{check.textContent=s.message;send.disabled=!s.ready;}).catch(()=>{check.textContent='未能核对免费试用状态，已停止在线调用。';});
- }else panel.append(el('p','公开版不使用站长的 API 额度。可以用自己的 ChatGPT 获取总评、分项分数和原文证据，再回这里下载 Word 和 PDF。'));
+ }else panel.append(el('p','公开版不使用站长的 API 额度。可以用自己的 ChatGPT 获取改稿建议和分项评分，再回这里下载 Word 和 PDF。'));
  const more=el(remote?'details':'div','','reviewTransfer');
  if(remote)more.append(el('summary','用自己的 ChatGPT 批改'));
  more.append(el('p','复制任务，粘贴到 ChatGPT 发送，再把返回的整段结果粘贴到下方。请先去掉个人信息。','reason'),copy,chat,paste,accept);

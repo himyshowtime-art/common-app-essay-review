@@ -47,7 +47,7 @@ export function readingGuide(r,m){
 export function scoringView(r){
  const tasks=new Map();
  const used=new Set();
- for(const p of r.priorities||[]){
+ for(const p of r.plan?.items||r.priorities||[]){
   const step=p.step.trim();
   if(!step||used.has(step))continue;
   used.add(step);

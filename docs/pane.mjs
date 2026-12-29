@@ -1,13 +1,13 @@
-import {annotatedDraft,readingGuide,scoringView} from './clarity.mjs?v=18';
+import {annotatedDraft,scoringView} from './clarity.mjs?v=19';
+import {revisionPlan} from './guidance.mjs?v=19';
 
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
-const leaf=(k,s,cls='')=>{
- const p=el('div','','labeled '+cls);
- p.append(el('strong',k),el('p',s));return p;
-};
-function evidence(title,e){
- const x=el('div','',e?'citation':'citation empty');
- x.append(el('b',title+(e?'　·　第 '+e.p+' 段':'')),el('blockquote',e?.text||''));
+function advice(items){
+ const x=el('section','','reportBlock edits');x.id='advice';x.setAttribute('aria-label','修改建议');
+ for(const {title,step} of items){
+  const part=el('article','','editNote');
+  part.append(el('h3',title),el('p',step));x.append(part);
+ }
  return x;
 }
 function points(m){
@@ -15,29 +15,30 @@ function points(m){
  score.append(el('b',m.points),el('span',' / '+m.weight));
  return score;
 }
-function dimensions(r){
+function dimensions(r,jump){
  const x=el('section','','reportBlock');x.id='scores';x.setAttribute('aria-label','维度评分');
  const list=el('div','','dimTable');
  for(const [i,m] of r.metrics.entries()){
   const row=el('article','','dimRow');
   row.id='metric-'+i;row.tabIndex=-1;
   const head=el('div','','rowHead');head.append(el('h3',m.name),points(m));
-  row.append(head,leaf('评分依据',m.reason),leaf(m.priority?'优先修改':'怎么改',m.action,'direction'));
-  if(m.limited)row.append(el('p','现有的选校证据限制了这一项的得分。','caption'));
+  row.append(head);
+  if(r.reader)row.append(el('p',m.reason,'scoreReason'));
+  if(m.limited)row.append(el('p','这项得分受文中选校依据的限制。','caption'));
+  row.append(el('p',m.action,'scoreAction'));
   const read=el('details','','checkList');
-  read.append(el('summary','查看原文和分项得分（'+m.checks.length+'）'));
+  read.append(el('summary','查看小分与原文位置'));
   for(const c of m.checks){
-   const item=el('section','','checkPart'),h=el('div','','rowHead');
-   h.append(el('b',c.label),points(c));
-   item.append(h,el('p',c.reason));
-   if(c.quote)item.append(evidence('原文',c.quote));
-   read.append(item);
+   const h=el('div','','checkLine');
+   h.append(el('span',c.label),points(c));
+   if(c.quote){
+    const b=el('button','第 '+c.quote.p+' 段','inspectQuote');
+    b.type='button';b.onclick=()=>jump(c.quote);h.append(b);
+   }
+   read.append(h);
+   if(m.key==='exchange'&&!r.reader&&/这里写了讨论|写到了讨论后的回应/.test(c.reason))read.append(el('p',c.reason,'caption'));
   }
-  const guide=el('details','','guideExample'),q=readingGuide(r,m);
-  guide.append(el('summary','这项看什么？'),el('p',q.question,'ask'));
-  if(q.example)guide.append(leaf('虚构示例',q.example));
-  else guide.append(leaf('评分标准',m.high));
-  row.append(read,guide);list.append(row);
+  row.append(read);list.append(row);
  }
  x.append(list);return x;
 }
@@ -48,7 +49,7 @@ function manuscript(r){
  const x=el('section','','reportBlock');x.id='notes';x.setAttribute('aria-label',title);
  if(r.prompt||r.presetName)x.append(el('p',r.prompt||r.presetName,'draftQuestion'));
  for(const {text,spans,note} of blocks){
-  const group=el('div','','passage');
+  const group=el('div','','passage');group.tabIndex=-1;
   const p=el('p','','draftPara');
   let offset=0;
   for(const [lo,hi] of spans){
@@ -81,15 +82,22 @@ function scoreCard(r,open){
  box.replaceChildren(total,list);
 }
 export function drawReport(r,summary,body,nav){
- const {brief,metrics}=scoringView(r);
+ const {metrics}=scoringView(r),{brief,items}=revisionPlan(r);
  const view={...r,metrics};
  summary.replaceChildren(...(brief?[el('p',brief,'impression')]:[]));
- const grade=dimensions(view);
- const sections=[['维度评分',grade],manuscript(r)];
+ const edits=advice(items),original=manuscript(r);
+ const grade=dimensions(view,q=>{
+  choose(original[1]);
+  const group=original[1].querySelectorAll('.passage')[q.p-1];
+  const p=group.querySelector('p'),s=r.paras[q.p-1],i=s.indexOf(q.text);
+  if(i>=0)p.replaceChildren(document.createTextNode(s.slice(0,i)),el('mark',q.text),document.createTextNode(s.slice(i+q.text.length)));
+  group.focus({preventScroll:true});group.scrollIntoView({block:'center'});
+ });
+ const sections=[['修改建议',edits],['维度评分',grade],original];
  const lead=document.getElementById('lead');
  const choose=(current,index,initial=false)=>{
   const scrolled=!initial&&nav.parentNode.getBoundingClientRect().top<0;
-  lead.hidden=current!==grade;
+  lead.hidden=current!==edits;
   for(const [,node,b] of sections){
    node.hidden=node!==current;
    b.setAttribute('aria-pressed',String(node===current));
@@ -106,10 +114,10 @@ export function drawReport(r,summary,body,nav){
  nav.replaceChildren();body.replaceChildren();
  for(const item of sections){
   const [label,node]=item,b=el('button',label);item.push(b);
-  b.setAttribute('aria-controls',node===grade?'lead scores':node.id);
+  b.setAttribute('aria-controls',node===edits?'lead advice':node.id);
   b.onclick=()=>choose(node);
   nav.append(b);body.append(node);
  }
  scoreCard(view,i=>choose(grade,i));
- choose(grade,undefined,true);
+ choose(edits,undefined,true);
 }

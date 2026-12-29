@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {revisionPlan} from '../docs/guidance.mjs';
 import {annotatedDraft} from '../docs/clarity.mjs';
 import {review} from '../docs/engine.mjs';
 import {readerReport,localOverview,taskText} from '../docs/reader.mjs';
@@ -21,16 +22,15 @@ assert(!/模拟招生官|读者印象与追问|读者感受|主线判断|保留�
 const labeled=readerReport(original,{...exampleReview,impression:'模拟招生官总评：'+exampleReview.impression});
 assert.equal(labeled.summary,exampleReview.impression);
 assert(!/下一稿先改什么|值得保留\n|先改这里\n/.test(rows));
-const reportStart=reportRows(r),firstGrid=reportStart.findIndex(a=>a.header);
-assert.equal(firstGrid,3);
+const reportStart=reportRows(r),firstGrid=reportStart.findIndex(a=>a.cells);
+assert(firstGrid>3&&firstGrid>reportStart.findIndex(a=>a.advice));
 assert.equal(reportStart[0].score,r.score+' / 100');
-assert.equal(reportStart[firstGrid+1].cells[0],r.priorities[0].name);
-assert(!reportStart.slice(0,firstGrid+r.metrics.length+1).some(a=>a.page));
-assert.equal(reportStart.find(a=>a.page)?.s,'原文批注');
+assert.equal(reportStart[firstGrid].cells[0],r.priorities[0].name);
+assert(!reportStart.some(a=>a.page||a.spans));
 assert(!/需本人确认|逐句|修订全文|原句|改句/.test(rows));
-for(const record of [r.summary,...r.priorities.map(p=>p.step),...r.metrics.flatMap(m=>[m.reason,m.quote.text])])assert(rows.includes(record));
+for(const record of [r.summary,...r.priorities.map(p=>p.step)])assert(rows.includes(record));
 const xml=await xmlFromZip(makeWord(r));
-assert(xml.indexOf('<w:tbl>')<xml.indexOf('<w:pageBreakBefore/>'));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,1+r.metrics.length);
+assert(xml.includes('<w:tbl>')&&!xml.includes('<w:pageBreakBefore/>'));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,Math.ceil(r.metrics.length/2));
 const task=taskText(original);
 for(const word of ['impression','findings','personal','resource','action','research','mechanism','课程','本科研究机会','社团','跨院','原文','未选用的路径不扣分'])assert(task.includes(word));
 const local=localOverview(original);
@@ -147,7 +147,7 @@ assert.equal(test(before+' '+lab+' '+follow,'').type,'school');
 for(const item of [...ladder,local,major,r,weak,cn,onlyText,lakePlan]){
  assert(item.diagnosis?.why&&item.diagnosis.keep&&item.diagnosis.missing);
  assert(item.comments.length<=3);
- const exported=reportRows(item).map(p=>p.s).join('\n');
+ const exported=reportRows(item,{includeDraft:true}).map(p=>p.s).join('\n');
  for(const n of item.comments)assert(item.paras[n.quote.p-1].includes(n.quote.text)&&exported.includes(n.quote.text)&&exported.includes(n.move));
  for(const f of item.findings)for(const record of f.items){
   for(const prop of ['resource','detail','personal','bridge','action']){
@@ -173,24 +173,23 @@ assert.equal(lesson.score,77);assert.equal(lesson.location,true);assert.equal(le
 assert.equal(lesson.diagnosis.verdict,'调整重心');assert(!lesson.findings.length);
 assert.equal(test(draft.essay,draft.prompt).diagnosis.verdict,'调整重心');
 assert.equal(test(draft.essay+' I would compare turbidity after the storm.',draft.prompt).diagnosis.verdict,'保留主线');
-const docLesson=await xmlFromZip(makeWord(lesson));
+const docLesson=await xmlFromZip(makeWord(lesson,{includeDraft:true}));
 assert(lesson.comments.every(c=>docLesson.includes(c.quote.text)&&docLesson.includes(c.comment)&&docLesson.includes(c.move)));
 console.log('School-specific evidence, distinct gaps, teacher comments and live-score teaching example passed.',ladder.map(r=>r.score));
 const steps=ladder[3].priorities.map(p=>p.step).join(' ');
 assert(steps.includes('硝酸盐浓度')&&steps.includes('雨后多久')&&!steps.includes('进组愿望'));
 assert(!ladder[4].priorities.some(p=>p.step.includes('雨后多久')));
 
-// The student gets one score table and one copy of the annotated manuscript.
+// Short report by default, with the original included only on explicit request.
 for(const result of [r,lesson,local,cn,weak,major,onlyText,...ladder]){
- const entries=reportRows(result),text=entries.map(a=>a.s).join('\n');
- assert.equal(entries.filter(a=>a.header).length,1);
+ const short=reportRows(result);
+ assert(short.some(a=>a.advice)&&!short.some(a=>a.spans||a.page));
+ assert(short.filter(a=>a.advice).length<=3);
+ const entries=reportRows(result,{includeDraft:true}),text=entries.map(a=>a.s).join('\\n');
+ assert.equal(entries.filter(a=>a.first).length,1);
  assert.equal(entries.filter(a=>a.page).length,1);
  assert(!/未找到原文|未找到对应原文|选校证据与修改建议|附录|常见不足|分项评分与证据|关联靠推断|课外机会与实践     \//u.test(text));
- assert(!entries.some(a=>a.prefix||a.bg));
- assert(entries.some(a=>a.cells?.[2]==='为什么这样评'&&a.cells[3]==='下一稿怎么改'));
- for(const m of result.metrics){
-  assert.equal(entries.filter(a=>a.cells?.[0]===m.name&&a.cells[2].includes(m.reason)).length,1);
- }
+ for(const m of result.metrics)assert.equal(entries.filter(a=>a.cells?.includes(m.name)).length,1);
  const manuscript=annotatedDraft(result);
  assert.deepEqual(manuscript.map(p=>p.text),result.paras);
  assert.deepEqual(entries.filter(a=>a.spans).map(a=>a.s),result.paras);
@@ -201,14 +200,12 @@ for(const result of [r,lesson,local,cn,weak,major,onlyText,...ladder]){
   for(const [a,b] of p.spans)assert(a>=0&&b>a&&b<=p.text.length);
  }
 }
-assert.equal(reportRows(r).filter(a=>a.note).length,3);
-assert(rows.includes('这句可以删掉')&&rows.includes('周四那班车'));
-assert(!xml.includes('<w:shd')&&xml.includes('<w:u ')&&xml.includes('<w:pBdr>'));
-assert.equal(rows.split(exampleReview.comments[1].quote).length,2);
-for(const m of r.metrics){
- const step=r.priorities.find(p=>p.key===m.key)?.step||m.direction;
- assert(reportRows(r).some(a=>a.cells?.[0]===m.name&&a.cells[3]===step));
-}
+const annotated=reportRows(r,{includeDraft:true});
+assert.equal(annotated.filter(a=>a.note).length,3);
+const longXml=await xmlFromZip(makeWord(r,{includeDraft:true}));
+assert(!longXml.includes('<w:shd')&&longXml.includes('<w:u ')&&longXml.includes('<w:pBdr>'));
+assert.equal(annotated.map(x=>x.s).join(' ').split(exampleReview.comments[1].quote).length,2);
+assert(!rows.includes(exampleReview.comments[1].quote));
 const shared=structuredClone(exampleReview);
 shared.comments=[{quote:'student-run Bicycle Cooperative.',comment:'后面这句。',move:'可以删掉。'},{quote:'I’m also excited about the Urban Mobility Lab and the student-run Bicycle Cooperative.',comment:'前面这句。',move:'可以删掉。'}];
 const merged=annotatedDraft(readerReport(original,shared));
@@ -216,3 +213,12 @@ assert.equal(merged[1].spans.length,1);
 assert.equal(merged[1].note,'前面这句。后面这句。可以删掉。');
 const noPrompt=localOverview(review({essay:'I moved the microphone.',prompt:''},{dimensions:true}));
 assert(!reportRows(noPrompt).some(a=>a.s.includes('把原题拆开')));
+
+// Organizing a discussion is different from responding to a teammate.
+const meeting='Our team had different priorities. I organized a meeting with the editors. The group made two lists of stories.';
+const meetingReview=body=>localOverview(review({essay:body},{dimensions:true}));
+const beforeEdit=meetingReview(meeting),afterEdit=meetingReview(meeting+' After listening, I moved the interview to Friday.');
+assert.equal(beforeEdit.type,'teamwork');
+assert(afterEdit.metrics.find(m=>m.key==='exchange').checks[1].points>beforeEdit.metrics.find(m=>m.key==='exchange').checks[1].points);
+assert(!reportRows(beforeEdit).some(a=>a.s.includes('The group made two lists of stories.')));
+assert(revisionPlan(beforeEdit).items.some(i=>i.step.includes('清单')));

@@ -1,4 +1,5 @@
-import {annotatedDraft,scoringView} from './clarity.mjs?v=18';
+import {revisionPlan} from './guidance.mjs?v=19';
+import {annotatedDraft,scoringView} from './clarity.mjs?v=19';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -50,22 +51,30 @@ export async function readFile(f){
  return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n').trim();
 }
 const ink='1B2434',title='142443',accent='244CBA',dim='4B596E',gold='864410',rule='D4DAE5';
-const widths=[96,50,187,177];
-const cellInk=(a,i)=>a.header?title:i===1?accent:ink;
-export function reportRows(r){
+const widths=[174,81,174,81];
+const cellInk=(a,i)=>i%2?accent:ink;
+export function reportRows(r,{includeDraft=false}={}){
  const all=[];
  const put=(s,sz=11.5,c=ink,b=false,gap=6,opt={})=>all.push({s,sz,c,b,gap,...opt});
  const subtitle=(s,page=false)=>put(s,16,title,true,8,{head:true,page});
- const row=(cells,header=false)=>put(cells.join('    '),10.5,ink,header,0,{cells,header,widths});
- const {brief,metrics}=scoringView(r);
+ const {metrics}=scoringView(r),{brief,items}=revisionPlan(r);
  const total=r.score+' / 100';
  const meta=[r.school!=='通用评阅'?r.school:'',r.length,r.source].filter(Boolean).join('   ·   ');
  put(r.name+'\t'+total,17,title,true,3,{score:total,keep:true});
  put(meta,10.5,dim,false,8,{keep:true});
- if(brief)put(brief,11.5,ink,false,9,{keep:true});
- for(const s of r.warnings)put(s,10.5,gold,false,4,{keep:true});
- row(['维度评分','得分','为什么这样评','下一稿怎么改'],true);
- for(const m of metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 这项得分受现有选校证据限制。':''),m.action]);
+ if(brief)put(brief,12,title,false,12,{keep:true});
+ for(const s of r.warnings)put(s,10,gold,false,5,{keep:true});
+ for(const item of items){
+  put(item.title,13,accent,true,4,{head:true});
+  put(item.step,12,ink,false,11,{advice:true});
+ }
+ put('维度评分',12.5,title,true,5,{head:true});
+ const pair=m=>m?[m.name,m.points+' / '+m.weight]:['',''];
+ for(let i=0;i<metrics.length;i+=2){
+  const cells=[...pair(metrics[i]),...pair(metrics[i+1])];
+  put(cells.join('   '),10.5,ink,false,0,{cells,widths,first:i===0});
+ }
+ if(!includeDraft)return all;
  const draft=annotatedDraft(r);
  subtitle(draft.some(x=>x.note)?'原文批注':'文书原稿',true);
  if(r.prompt||r.presetName)put(r.prompt||r.presetName,11,dim,false,14,{keep:true});
@@ -75,7 +84,7 @@ export function reportRows(r){
  }
  return all;
 }
-export function makeWord(r){
+export function makeWord(r,options){
  const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  function para({s,sz,c,b,gap,head,page,keep,score,spans,note}){
   const pr=(head||keep?'<w:keepNext/>':'')+(s.length<1000?'<w:keepLines/>':'')+(page?'<w:pageBreakBefore/>':'')+
@@ -97,9 +106,9 @@ export function makeWord(r){
  const table=rows=>{
   const w=rows[0].widths.map(x=>x*20);
   return '<w:tbl><w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="9" w:color="'+accent+'"/><w:bottom w:val="single" w:sz="6" w:color="'+rule+'"/><w:insideH w:val="single" w:sz="5" w:color="'+rule+'"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>'+['top','left','bottom','right'].map(k=>'<w:'+k+' w:w="90" w:type="dxa"/>').join('')+'</w:tblCellMar></w:tblPr><w:tblGrid>'+w.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+
-   rows.map(a=>'<w:tr><w:trPr><w:cantSplit/>'+(a.header?'<w:tblHeader/>':'')+'</w:trPr>'+a.cells.map((s,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+w[j]+'" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>'+para({...a,s,b:a.header||j<2,c:cellInk(a,j)})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+   rows.map(a=>'<w:tr><w:trPr><w:cantSplit/>'+(a.header?'<w:tblHeader/>':'')+'</w:trPr>'+a.cells.map((s,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+w[j]+'" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>'+para({...a,s,b:j%2===1,c:cellInk(a,j)})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
  };
- const a=reportRows(r);let xml='';
+ const a=reportRows(r,options);let xml='';
  for(let i=0;i<a.length;){
   if(!a[i].cells){xml+=para(a[i++]);continue;}
   const start=i;while(a[i]?.cells)i++;
@@ -132,7 +141,7 @@ export function pdfBytes(pages){
  for(let i=1;i<objects.length;i++){idx+=String(pos).padStart(10,'0')+' 00000 n \n';let a=join([bytes(i+' 0 obj\n'),objects[i],bytes('\nendobj\n')]);pos+=a.length;chunks.push(a);}
  chunks.push(bytes(idx+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n'));return join(chunks);
 }
-export async function makePDF(r){
+export async function makePDF(r,options){
  const canvas=document.createElement('canvas'),k=2.5;
  canvas.width=Math.round(595*k);canvas.height=842*k;let c=canvas.getContext('2d',{alpha:false});
  c.scale(k,k);const pages=[];let lines=[],y=0;
@@ -165,40 +174,38 @@ export async function makePDF(r){
   }
   return lines;
  }
- const lineStep=15.5,cellPad=9;
+ const lineStep=15.5,cellPad=7;
  function tableRow(a){
-  const columns=a.cells.map((t,i)=>wrap(t,a.widths[i]-10,a.sz,a.header||i<2));
+  const columns=a.cells.map((t,i)=>wrap(t,a.widths[i]-10,a.sz,i%2===1));
   return {...a,columns,h:Math.max(...columns.map(x=>x.length))*lineStep+cellPad};
  }
  const printTable=(a,from=0,to=9999)=>{
   const rows=Math.min(to,Math.max(...a.columns.map(x=>x.length)))-from;
   const h=rows*lineStep+cellPad;
-  if(a.header){c.fillStyle='#'+accent;c.fillRect(40,y,510,1.2);}
+  if(a.first){c.fillStyle='#'+accent;c.fillRect(40,y,510,1.2);}
   c.fillStyle='#'+rule;c.fillRect(40,y+h-.75,510,.75);
   let x=45;
   a.columns.forEach((col,i)=>{
-   col.slice(from,to).forEach((s,j)=>paint(s,x,y+15+j*lineStep,a.sz,cellInk(a,i),a.header||i<2));
+   col.slice(from,to).forEach((s,j)=>paint(s,x,y+15+j*lineStep,a.sz,cellInk(a,i),i%2===1));
    x+=a.widths[i];
   });
   y+=h;
  };
- const content=reportRows(r).map(a=>{
+ const content=reportRows(r,options).map(a=>{
   if(a.cells)return tableRow(a);
   const text=wrap(a.score?a.s.split('\t')[0]:a.s,a.score?397:a.note?484:500,a.sz,a.b),ht=a.sz*1.5;
   return {...a,text,ht,h:text.length*ht+a.gap+(a.head?4:0)};
  });
- let th;
  start();
  for(const [idx,a] of content.entries()){
   if(a.cells){
-   if(a.header)th=a;
-   if(y+a.h>797&&y>90){await finish();start();if(!a.header)printTable(th);}
+   if(y+a.h>797&&y>90){await finish();start();}
    const n=Math.max(...a.columns.map(x=>x.length));let from=0;
    while(from<n){
     const stop=Math.min(n,from+Math.floor((797-y-cellPad)/lineStep));
     if(stop>from)printTable(a,from,stop);
     from=stop;
-    if(from<n){await finish();start();printTable(th);}
+    if(from<n){await finish();start();}
    }
    continue;
   }

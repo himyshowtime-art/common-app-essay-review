@@ -1,3 +1,4 @@
+import {discussionEvidence} from './guidance.mjs?v=19';
 import {inspect,guideFor,nextComparison} from './links.mjs?v=13';
 import {planRevision} from './coach.mjs?v=18';
 // Offline hints only. A lexical match is not a verified school offering.
@@ -134,6 +135,7 @@ const links={
  personal:['self','reason'],access:['place','visit']
 };
 function assess(r,table,findings){
+ const exchange=discussionEvidence(r);
  const all=findings.flatMap(g=>g.items.map(x=>({...x,key:g.key})));
  const get=x=>inspect(x).rank*4+2*!!x.personal+Number(!!x.action);
  const best=all.sort((a,b)=>get(b)-get(a))[0],use=all.find(a=>a.action),loose=all.find(a=>!a.action&&!a.personal);
@@ -200,6 +202,12 @@ function assess(r,table,findings){
    }else if(quote&&i===1){
     ratio=Math.max(0,rate-.08);
     why='再看这句话，'+item.question.replace(/[？?。]$/u,'')+'？';
+   }
+   if(key==='exchange'&&i===1&&exchange){
+    if(exchange.reaction){text=exchange.reaction.s;ratio=Math.max(ratio,.72);why='写到了讨论后的回应。再看它具体接住了对方的哪条意见。';}
+    else if(/discuss|meeting|讨论|开会|商量/iu.test(exchange.talk.s)){
+     text=exchange.talk.s;ratio=Math.min(ratio,.35);why='这里写了讨论，还没看出哪项决定受到了对方的影响。';
+    }
    }
    return {id:item.id,points:text?Math.max(0,Math.round(ratio*item.weight)):0,quote:text?phrase(text):'',reason:text?why:'暂未找到能说明“'+item.label+'”的直接证据。'};
   });
