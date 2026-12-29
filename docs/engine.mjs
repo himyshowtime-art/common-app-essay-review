@@ -18,7 +18,30 @@ export function limits(q){
  let cap=m('(?:maximum(?: of)?|no more than|up to|最多|上限|max|limit)\\s*:?\\s*(\\d+)')||m('(\\d+)\\s*[- ]?'+pat);
  return {unit:u,min:+min?.[1]||0,max:min&&min[1]===cap?.[1]?0:+cap?.[1]||0};
 }
+export function inferType(essay=''){
+ const t=essay.trim();
+ if(!t)return 'other';
+ if(/(?:dear|hey|hi)\s+(?:future |my )?(?:roomie|roommate)|未来的室友|亲爱的室友/iu.test(t))return 'roommate';
+ if(/^(?:dear|亲爱的|敬爱的)/iu.test(t)&&/thank|grateful|gratitude|感激|感谢|谢谢/iu.test(t))return 'thanks';
+ if(/(?:we |I |they )?disagreed|different sides|opposing view|our argument|意见不合|持不同观点|我们争论|发生分歧/iu.test(t)&&/listen|said|ask|realiz|suggest|argu|discuss|told|听|问|说|理解|反思/iu.test(t))return 'dialogue';
+ if(/\b(?:open curriculum)\b|开放课程/iu.test(t)&&/Brown|布朗/.test(t))return 'learning';
+ const field=/(?:major(?:ing)? in|why I (?:study|chose)|(?:pursue|study) (?:a degree in )?(?:math|biology|physics|chemistry|engineering|economics|computer|data science|linguistics|sociology|anthropology|medicine|art history|psychology|political|history|philosophy|literature|music|statistics|business|neuroscience)|选择.{1,10}专业|攻读|想学(?:习)?.{0,6}(?:科学|工程|数学|学|文学|历史)|希望学习)/iu.test(t);
+ const resource=/\b(?:seminar|professor|lab|laboratory|cooperative|program|curriculum|studio|courses?|clubs?|residential college|[A-Z]{2,7}[- ]?\d{3})\b|课程|教授|社团|研讨课|实验室|双学位|培养项目|校园生活/iu.test(t);
+ const school=/\b(?:[A-Z][a-zA-Z]+ (?:University|College)|your (?:college|campus|university|school)|[Aa]t [A-Z][A-Za-z]+,|[A-Z][A-Za-z]+['’]s (?:[A-Z]|program|campus|curriculum))|贵校|这所大学|大学的|学校的|入学后/u.test(t)||Object.values(db.schools).some(c=>c.name.split(' · ').some(n=>n.length>=3&&t.includes(n)));
+ const plan=/\b(?:I(?:['’]d|['’]ll| plan| want| will| hope| could| would)|draws? me|excites me|I am drawn|opportunity)\b|我想|希望|将|期待|计划|想参加|我会|吸引我/iu.test(t);
+ if(school&&plan&&resource)return field?'combined':'school';
+ if(field)return 'major';
+ if(/\b(?:my community|our community|belonging|sense of belonging)\b|归属感|我的社群|我们社区/iu.test(t))return 'community';
+ if(/\b(?:gives? me joy|brings? me joy|my happiest|my favorite part of)\b|最开心|快乐的事/iu.test(t))return 'joy';
+ if(t.length<=100&&words(t)+han(t)/2<10)return 'short';
+ return 'other';
+}
 export function detect(q){
+ if(/(?:what is your impression of|why (?:are you (?:drawn|applying) to|you chose)|good match for your (?:goals|values)|why (?:duke|brown|penn|yale|dartmouth|cornell)\??$)/iu.test(q))return 'school';
+ if(/(?:dream up an undergraduate|teach a class on any|ideal classmates or collaborators|设计一门课)/iu.test(q))return 'project';
+ if(/(?:bridge builders|differing perspectives|across divides|different backgrounds or perspectives)/iu.test(q))return 'dialogue';
+ if(/(?:communities, networks, or student groups|groups you see yourself connecting)/iu.test(q))return 'school';
+ if(/(?:engineering at [A-Z].*programs offered|your (?:academic )?interests.*programs? (?:at|offered)|aspects of .+ curriculum.*interests)/i.test(q))return 'combined';
  const match=r=>r.test(q);
  if(isLocation(q))return 'school';
  if(match(/\b(?:in |list |choose |which |what |give us )?(?:one|two|three|four|five|[1-5]) (?:words?|adjectives?)\b|用[一二三四五两12345]个词|三个词|short takes?\b/i))return 'short';
@@ -92,16 +115,18 @@ const geoTitle={place:'具体地点',visit:'实际活动'};
 function citeLine(l){return position(l)+'「'+phrase(l.s)+'」';}
 
 export function review(input,{dimensions=false}={}){
- const q=input.prompt.trim(),essay=input.essay.trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
- if(!q||!essay)throw Error('请同时填写文书题目和正文。');
+ const q=(input.prompt||'').trim(),essay=(input.essay||'').trim(),campus=db.schools[input.school],preset=campus?.prompts[input.preset];
+ if(!essay)throw Error('请填写文书正文。');
  const location=geoQuestion(q,input.school,input.preset),knownCap=geoLimit(q,input.school,input.preset);
- const type=location?'school':preset?.type||input.type||detect(q),profile=location?geoProfile:db.profiles[type],lim=limits(q);
+ const type=location?'school':preset?.type||input.type||(q?detect(q):inferType(essay)),profile=location?geoProfile:db.profiles[type],lim=limits(q);
  const unit=input.unit||lim.unit||'words',chars=Array.from(essay).length,zh=han(essay)>chars*.22,w=words(essay),n=unit==='characters'?chars:zh?null:w;
  const max=input.manual?+input.max||0:+input.max||lim.max||knownCap||0,min=input.manual?0:+input.min||lim.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
- if(!/[\p{L}\p{N}]/u.test(essay)||(!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可在题目中注明要求的词数。');
+ if(!/[\p{L}\p{N}]/u.test(essay)||(!!q&&!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可在题目中注明要求的词数。');
  if(essay===q)throw Error('题目和正文相同，请检查上传的文件。');
  if(max&&min&&max<min)throw Error('上限小于题目规定的下限，请核对。');
  const warnings=[];
+ const inferred=!q&&!preset&&!input.type;
+ if(!q&&!preset)warnings.push((inferred&&type!=='other'?'按正文推测为「'+profile.name+'」。':'')+'未提供原题，按文章本身评估，不判断漏答。'+(!max&&!min?'未设篇幅限制。':''));
  if(location&&((preset&&input.preset!=='location')||(input.type&&input.type!=='school')))warnings.push('题面问的是地理位置，本次按地点与个人选择评阅。请核对所选校本题。');
  if(knownCap&&unit==='words'&&max>knownCap)warnings.push('西北大学地理位置题通常要求少于 200 词，当前上限为 '+max+' 词。'+(n>knownCap?'按 199 词计算，原稿多出 '+(n-knownCap)+' 词。':'')+'请核对申请页面。');
  const label=unit==='characters'?'字符':'词';
@@ -166,8 +191,8 @@ export function review(input,{dimensions=false}={}){
  const score=Math.round(round(metrics.reduce((n,m)=>n+m.points,0)));
  const lines=dimensions?parts:editAll(parts,{type,location,mini,essay,prompt:q});
  const ref=!location&&db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
- const r={type,location,score,metrics,lines,warnings,essay,prompt:q,paras,zh,max,min,unit,
-  school:campus?.name||(knownCap?db.schools.northwestern.name:'通用评阅'),name:profile.name,
+ const r={inferred,presetName:preset?.name||'',type,location,score,metrics,lines,warnings,essay,prompt:q,paras,zh,max,min,unit,
+  school:campus?.name||(knownCap?db.schools.northwestern.name:'通用评阅'),name:inferred&&type==='other'?'通用评阅 · 仅正文':profile.name,
   focus:location?profile.guide:preset?.guide||[profile.guide,campus?.guide].filter(Boolean).join(' '),parts:location?['哪一处地点或环境吸引你','为什么这对你重要']:preset?.parts||[],
   example:ref?.lesson||'',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
  if(!dimensions)r.summary=overview(r);

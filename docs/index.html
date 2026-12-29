@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
 <link rel="icon" href="./mark.svg?v=5">
-<link rel="stylesheet" href="./desk.css?v=8">
-<script type="module" src="./desk.mjs?v=8"></script>
+<link rel="stylesheet" href="./desk.css?v=9">
+<script type="module" src="./desk.mjs?v=9"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -36,22 +36,22 @@
  <section id="entry" aria-labelledby="entryTitle">
   <div class="welcome">
    <div><h1 id="entryTitle" tabindex="-1">提交小文书</h1>
-    <p>看总评和分项得分，对照原文，确定下一稿先改什么。</p>
+    <p>只需粘贴正文。补充原题后，还能检查是否答全和篇幅是否合适。</p>
    </div>
    <img src="./campus.svg" alt="" width="365" height="107">
   </div>
   <div id="undoBar" role="status" hidden><span id="undoMsg"></span><button id="undoClear">撤销</button></div>
   <form id="submission" novalidate class="paper">
-   <div class="field" id="promptField">
-    <div class="cap"><label for="prompt">文书题目</label><button type="button" data-file="prompt"><svg><use href="#upload"/></svg>导入题目</button></div>
-    <textarea id="prompt" rows="2" maxlength="4000" spellcheck="false" required aria-describedby="promptError" placeholder="粘贴学校原题，可包含字数要求。"></textarea>
-    <div id="promptError" class="fieldError" role="alert" hidden></div>
-   </div>
    <div class="field" id="essayField">
     <div class="cap"><label for="essay">文书正文</label><button type="button" data-file="essay"><svg><use href="#upload"/></svg>导入文书</button></div>
     <textarea id="essay" rows="6" maxlength="18000" spellcheck="false" required aria-describedby="essayError" placeholder="粘贴正文，或拖入 Word、TXT 文件。"></textarea>
     <div class="counter"><span id="source">支持中英文</span><button type="button" id="lengthEdit" aria-label="调整篇幅上限" title="调整篇幅上限"><span id="count">0 词</span><svg><use href="#pencil"/></svg></button></div>
     <div id="essayError" class="fieldError" role="alert" hidden></div>
+   </div>
+   <div class="field" id="promptField">
+    <div class="cap"><label for="prompt">文书题目 <span class="optional">选填</span></label><button type="button" data-file="prompt"><svg><use href="#upload"/></svg>导入题目</button></div>
+    <textarea id="prompt" rows="2" maxlength="4000" spellcheck="false" aria-describedby="promptError" placeholder="可留空。也可粘贴原题和字数要求。"></textarea>
+    <div id="promptError" class="fieldError" role="alert" hidden></div>
    </div>
    <div class="options">
     <button type="button" id="refine" aria-expanded="false" aria-controls="settings">
@@ -62,7 +62,7 @@
     <div id="settings" hidden>
      <div class="config">
       <label>申请学校<select id="school"><option value="">不指定学校</option></select></label>
-      <label>文书类型<select id="type"><option value="">根据题目自动识别</option></select></label>
+      <label>文书类型<select id="type"><option value="">自动识别</option></select></label>
       <div class="quota"><label for="limit">篇幅上限</label><div><input id="limit" type="number" inputmode="numeric" placeholder="自动" min="1" max="30000"><select aria-label="限长单位" id="unit"><option value="words">词</option><option value="characters">字符</option></select></div></div>
      </div>
      <label id="presetLabel" hidden>学校题目 <small>可选 · 2026–27</small><select id="preset"></select></label>
@@ -75,12 +75,12 @@
    <div class="submitRow">
     <button type="button" id="privacy"><svg><use href="#lock"/></svg>隐私与用量</button>
     <button type="button" id="resetAll" hidden>清空</button>
-    <button type="submit" id="grade" class="outline"><span>本机快评</span></button>
-    <button type="button" id="deep" class="solid"><span>GPT 维度精评</span><svg><use href="#arrow"/></svg></button>
+    <button type="submit" id="grade" class="solid"><span>开始批改</span></button>
+    <button type="button" id="deep" class="outline"><span>GPT 维度精评</span><svg><use href="#arrow"/></svg></button>
    </div>
    <input id="file" type="file" accept=".docx,.txt,.md" hidden>
   </form>
-  <div class="sheetFoot"><span>本机快评免登录　·　GPT 精批可导入 ChatGPT 结果</span><span id="shortcut">Ctrl + Enter 本机快评</span></div>
+  <div class="sheetFoot"><span>直接批改在本机完成　·　GPT 精批可导入 ChatGPT 结果</span><span id="shortcut">Ctrl + Enter 本机快评</span></div>
  </section>
  <section id="output" aria-label="评分与反馈" hidden>
   <div class="reportNav">

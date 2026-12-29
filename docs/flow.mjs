@@ -1,6 +1,6 @@
 // Keep the student's selections distinct from suggestions inferred from the prompt.
 import db from './data.mjs';
-import {detect,limits,geoQuestion,geoLimit,han,words} from './engine.mjs?v=8';
+import {detect,inferType,limits,geoQuestion,geoLimit,han,words} from './engine.mjs?v=9';
 
 function named(q,alias){
  if(han(alias))return alias.length>1&&q.includes(alias);
@@ -17,13 +17,13 @@ export function suggestSchool(prompt){
  const matches=names.filter(([,aliases])=>aliases.some(a=>named(prompt,a)));
  return matches.length===1?matches[0][0]:'';
 }
-export function interpret({prompt='',school='',type='',preset=''}){
+export function interpret({prompt='',essay='',school='',type='',preset=''}){
  const q=prompt.trim(),campus=db.schools[school],pr=campus?.prompts[preset],limit=limits(q);
  const geo=geoQuestion(q,school,preset),geoMax=geoLimit(q,school,preset);
- const guess=detect(q),key=geo?'school':pr?.type||type||guess;
+ const guess=q?detect(q):inferType(essay),key=geo?'school':pr?.type||type||guess;
  const typed=!!(limit.max||limit.min||limit.target);
  return {guess,key,geo,suggested:!school&&q?suggestSchool(q):'',
-  autoName:geo?'地理位置':q?db.profiles[guess].name:'根据题目自动识别',
+  autoName:geo?'地理位置':q||essay?db.profiles[guess].name:'自动识别',
   name:geo?'地理位置':key==='other'?'通用评阅':db.profiles[key].name,
   unit:typed?limit.unit:(pr?.unit||'words'),
   max:typed?(limit.max||0):geoMax||pr?.max||0,

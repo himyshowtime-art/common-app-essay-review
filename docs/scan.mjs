@@ -1,5 +1,6 @@
 // Offline hints only. A lexical match is not a verified school offering.
-import {routes,hasSchool} from './rubrics.mjs?v=8';
+import {criteria,noTask} from './checks.mjs?v=9';
+import {routes,hasSchool} from './rubrics.mjs?v=9';
 const cues={
  course:/\b(?:[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?|courses?|classes|seminars?|lectures?|studios?|workshops?)\b|课程|研讨课|工作坊|选修课|课堂|门课|课上/iu,
  research:/\b(?:labs?|laborator(?:y|ies)|research(?:ers?| (?:program|project|cent[er]+|group|opportunit\w*|initiative|team))?|prof(?:essor)?s?|undergraduate research|research institutes?)\b|实验室|课题组|科研|教授|研究(?:所|团队|项目|中心|组|计划|课题|机会)/iu,
@@ -68,6 +69,15 @@ function academic(r,key,guide){
  const {l,n,bonus}=hits[0];
  return [n===fs.length?(bonus?.85:.72):.55,l.s,'第 '+move(l)+'提供了关于“'+explain[key]+'”的线索。'+(n<fs.length?'前因与结果还需要连起来。':''),guide];
 }
+const links={
+ detail:['concrete','act turn'],agency:['self act','act reason'],thinking:['turn','turn method'],voice:['self concrete','self feeling'],
+ motive:['act concrete','self reason'],puzzle:['field inquiry','turn inquiry'],explore:['act method','effect turn'],method:['field','method inquiry'],
+ next:['future','future inquiry'],use:['future act','method'],perspective:['others','others reason'],exchange:['others exchange','act exchange'],
+ give:['others','give act'],belong:['others','self feeling'],receive:['others exchange','turn'],effect:['effect','self act'],stakes:['trouble','value reason'],
+ adapt:['act','turn effect'],craft:['method','reason turn'],context:['concrete','turn reason'],joy:['feeling concrete','feeling self'],room:['concrete','you others'],
+ thanks:['you act','feeling reason'],recipient:['you','exchange feeling'],goal:['future','method act'],judgment:['value','reason'],place:['place','place concrete'],
+ personal:['self','reason'],access:['place','visit']
+};
 function assess(r,table,findings){
  const all=findings.flatMap(g=>g.items.map(x=>({...x,key:g.key})));
  const get=x=>+!!x.personal*3+2*!!x.action;
@@ -95,9 +105,35 @@ function assess(r,table,findings){
    }
    row=schoolRows[key]||row;
   }
+  if(key==='answer'&&noTask(r)){
+   const core=r.lines.slice().sort((a,b)=>Number(b.f.link)-Number(a.f.link)||b.val-a.val)[0];
+   const tied=core.f.link||r.lines.length===1;
+   row=[tied?.8:.57,core.s,tied?'可以从这段材料辨认出文章想表达的重点。':'暂未发现贯穿几段材料的共同线索。',guide];
+  }
   if(!row)row=general();
   const [rate,quote,reason,direction]=row;
-  return {key,points:quote?Math.round(rate*max):0,quote:phrase(quote),reason,direction};
+  const checks=criteria(r,[key,name,max,high]).map((item,i)=>{
+   let text=quote,ratio=rate,why=reason;
+   const pair=links[key];
+   if(hasSchool(r)&&key==='fit'){
+    text=i?best?.personal||'':a;ratio=i?(full?.86:.72):best?.personal?.9:.48;
+    why=i?'个人材料与学校条件有相同线索，仍需核对因果。':'校方条件在原文中可以定位。';
+   }else if(hasSchool(r)&&key==='use'){
+    text=u;ratio=i?.72:.86;why=i?'有可对照的行动，项目资格和可行性仍需核实。':'找到了想尝试的具体动作。';
+   }else if(pair&&quote&&r.type!=='short'&&!(key==='answer'&&noTask(r))){
+    const keys=pair[i].split(' ');
+    const line=r.lines.filter(l=>keys.some(k=>l.f[k])&&!l.f.vague).sort((a,b)=>keys.filter(k=>b.f[k]).length-keys.filter(k=>a.f[k]).length||b.val-a.val)[0];
+    if(line){
+     text=line.s;ratio=Math.min(.92,rate+(keys.every(k=>line.f[k])?.05:-.08));
+     why='第 '+line.p+' 段有与“'+item.label+'”相关的文字线索。';
+    }else if(key!=='economy'){ratio=Math.min(.35,rate);why='有相关叙述，但“'+item.label+'”还需读者推断。';}
+   }else if(quote&&i===1){
+    ratio=Math.max(0,rate-.08);
+    why='对照原文判断，'+item.question+'？';
+   }
+   return {id:item.id,points:text?Math.max(0,Math.round(ratio*item.weight)):0,quote:text?phrase(text):'',reason:text?why:'暂未找到能说明“'+item.label+'”的直接证据。'};
+  });
+  return {key,checks,points:checks.reduce((t,z)=>t+z.points,0),quote:phrase(quote),reason,direction};
  });
  const priorities=marks.map((m,i)=>({...m,max:table[i][2]})).sort((a,b)=>(b.max-b.points)-(a.max-a.points)).slice(0,2).map(m=>({key:m.key,step:m.direction}));
  let impression,doubt;

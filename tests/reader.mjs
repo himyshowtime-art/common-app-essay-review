@@ -20,7 +20,7 @@ assert(rows.indexOf('维度评分')<rows.indexOf('下一稿先改什么'));
 assert(!/需本人确认|逐句|修订全文|原句|改句/.test(rows));
 for(const record of [r.summary,r.doubt,...r.priorities.map(p=>p.step),...r.metrics.flatMap(m=>[m.reason,m.direction,m.quote.text])])assert(rows.includes(record));
 const xml=await xmlFromZip(makeWord(r));
-assert(xml.includes(r.doubt));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,8);
+assert(xml.includes(r.doubt));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,23);
 const task=taskText(original);
 for(const word of ['impression','findings','personal','resource','action','research','mechanism','课程','本科研究机会','社团','跨院','原文','未选用的路径不扣分'])assert(task.includes(word));
 const local=localOverview(original);
@@ -30,11 +30,11 @@ assert(local.findings[1].items.every(x=>!x.personal));
 assert(local.findings[4].items.length===1);
 const front=readerReport(local,JSON.stringify(exampleReview));
 assert.equal(front.score,r.score);
-for(const change of [a=>a.findings.pop(),a=>a.marks.pop(),a=>a.findings[0].items[0].personal='unseen',a=>a.marks[0].points=120,a=>a.priorities[0].key='wrong',a=>a.doubt='',a=>a.marks[0].quote='Not in this essay.',a=>a.findings[0].items[0].resource='',a=>a.findings[0].key='research',a=>a.marks[0].reason='第 3 句建议换掉。']){
+for(const change of [a=>a.findings.pop(),a=>a.marks.pop(),a=>a.marks[0].checks.pop(),a=>a.findings[0].items[0].personal='unseen',a=>a.marks[0].checks[0].points=120,a=>a.priorities[0].key='wrong',a=>a.doubt='',a=>a.marks[0].checks[0].quote='Not in this essay.',a=>a.findings[0].items[0].resource='',a=>a.findings[0].key='research',a=>a.marks[0].reason='第 3 句建议换掉。']){
  const x=structuredClone(exampleReview);change(x);assert.throws(()=>readerReport(original,x));
 }
 const one=structuredClone(exampleReview);
-one.findings.slice(1).forEach(f=>f.items=[]);one.marks.forEach((x,i)=>x.points=r.metrics[i].weight);
+one.findings.slice(1).forEach(f=>f.items=[]);one.marks.forEach((x,i)=>x.checks.forEach((c,j)=>c.points=r.metrics[i].checks[j].weight));
 assert.equal(readerReport(original,one).score,100);
 const first=one.findings[0].items[0];
 first.personal='';first.action='';
@@ -57,6 +57,18 @@ const major=test(example.essay,'Why major?');assert.deepEqual(major.metrics.map(
 assert(!taskText(major).includes('选校题专项取证'));
 assert(!test(example.essay,'Why our location in Evanston?').findings.length);
 assert(test(example.essay,'Why do you want to study physics at Cornell?').findings.length===6);
+const onlyText=localOverview(review({essay:example.essay},{dimensions:true}));
+assert.equal(onlyText.type,'school');assert.equal(onlyText.metrics[0].name,'主旨与取材');
+assert.equal(onlyText.prompt,'');assert.equal(onlyText.max,0);
+assert(taskText(onlyText).includes('不得虚构原题'));
+assert.equal(r.metrics.flatMap(m=>m.checks).length,14);
+for(const t of [r,onlyText,major,weak,cn,local]){
+ for(const m of t.metrics){
+  assert.equal(m.points,m.checks.reduce((s,c)=>s+c.points,0));
+  assert.equal(m.weight,m.checks.reduce((s,c)=>s+c.weight,0));
+  assert(m.checks.every(c=>!c.points||t.essay.includes(c.quote.text)));
+ }
+}
 const now=Date.now();
 function setup(){
  const db=new DatabaseSync(':memory:');
@@ -89,4 +101,7 @@ for(const bad of [async()=>{throw Error('timeout')},async()=>Response.json({}, {
  const e=setup();assert.equal((await handle(req(),e,bad)).status,502);assert.equal((await handle(req(),e,fake)).status,429);
 }
 assert.equal(calls,1);
+const orphan=setup();
+const single=await handle(req({essay:example.essay,consent:true}),orphan,fake);
+assert.equal(single.status,200);assert.equal(calls,2);
 console.log('Explicit consent, fail-closed grant, no retries, 25 simultaneous requests, reader feedback, scoring and Word passed with mocked API.',r.length);

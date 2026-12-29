@@ -1,6 +1,6 @@
 // Server use only. No user-supplied URL, model, instructions, quotes, price or quota.
-import {review} from '../docs/engine.mjs?v=8';
-import {messages,readerReport,schema} from '../docs/reader.mjs?v=8';
+import {review} from '../docs/engine.mjs?v=9';
+import {messages,readerReport,schema} from '../docs/reader.mjs?v=9';
 import db from '../docs/data.mjs';
 const model='gpt-5.4-mini-2026-03-17';
 const endpoint='https://api.openai.com/v1/responses';
@@ -23,9 +23,9 @@ function verifiedGrant(env,now){
 }
 function bounded(input){
  if(!input||typeof input!=='object'||input.consent!==true)throw Error();
- const {school='',type='',preset='',prompt,essay,unit='words',manual=false}=input;
+ const {school='',type='',preset='',prompt='',essay,unit='words',manual=false}=input;
  const max=Number(input.max||0),min=Number(input.min||0);
- if(typeof essay!=='string'||typeof prompt!=='string'||!essay.trim()||!prompt.trim()||essay.length>6500||prompt.length>2300)throw Error();
+ if(typeof essay!=='string'||typeof prompt!=='string'||!essay.trim()||essay.length>6500||prompt.length>2300)throw Error();
  if(![school,type,preset].every(s=>typeof s==='string'&&s.length<90)||!['words','characters'].includes(unit)||typeof manual!=='boolean')throw Error();
  if(school&&!Object.hasOwn(db.schools,school)||type&&!Object.hasOwn(db.profiles,type)||preset&&!Object.hasOwn(db.schools[school]?.prompts||{},preset))throw Error();
  if(![max,min].every(n=>Number.isInteger(n)&&n>=0&&n<=30000))throw Error();

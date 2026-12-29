@@ -1,10 +1,10 @@
-import {example,exampleReview} from './example.mjs?v=8';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=8';
-import {drawReport} from './pane.mjs?v=8';
+import {example,exampleReview} from './example.mjs?v=9';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=9';
+import {drawReport} from './pane.mjs?v=9';
 import db from './data.mjs';
-import {review} from './engine.mjs?v=8';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=8';
-import {interpret,counter} from './flow.mjs?v=8';
+import {review} from './engine.mjs?v=9';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=9';
+import {interpret,counter} from './flow.mjs?v=9';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
@@ -48,7 +48,7 @@ function update(){
  const data=fields(),q=data.prompt.trim(),e=data.essay.trim();
  settings=interpret(data);
  const {autoName,hint,suggested,name,min,target}=settings;
- $('type').options[0].text=q?'自动 · '+autoName:'根据题目自动识别';
+ $('type').options[0].text=q||e?'自动 · '+autoName:'自动识别';
  $('hint').hidden=!hint;$('hint').textContent=hint;
  if(!manual){$('unit').value=settings.unit;if(document.activeElement!==$('limit'))$('limit').value=settings.max||'';}
  const value=counter(e,$('unit').value,+$('limit').value);
@@ -59,10 +59,10 @@ function update(){
  $('optionInfo').classList.toggle('hasChoice',!!(sch||data.type||manual));
  $('schoolMatch').hidden=!suggested;
  $('schoolMatch').textContent=suggested?'＋ 选择 '+db.schools[suggested].name.split(' · ')[0]:'';
- $('detected').hidden=!q;
- $('detectedText').textContent=(data.type||chosen?'当前题型 · ':settings.key==='other'?'':'自动识别 · ')+name;
+ $('detected').hidden=!(q||e||chosen||data.type);
+ $('detectedText').textContent=(data.type||chosen?'当前题型 · ':settings.key==='other'?'':q?'自动识别 · ':'按正文推测 · ')+name;
  $('resetAll').hidden=!(q||e||sch||data.type||manual);
- namedButton('grade',hasReport()?'查看报告':'本机快评');
+ namedButton('grade',hasReport()?'查看报告':'开始批改');
  resizePrompt();
 }
 function forget(){
@@ -108,7 +108,7 @@ window.addEventListener('popstate',e=>{
 });
 function newDraft(){
  if(!$('resetAll').hidden){saveUndo('已清空本篇内容');loadForm();}
- $('prompt').focus({preventScroll:true});
+ $('essay').focus({preventScroll:true});
 }
 if(history.state?.report)history.replaceState({},'');
 $('another').onclick=()=>{if(history.state?.report){clearOnReturn=true;back();}else{setView(false);newDraft();}};
@@ -155,7 +155,7 @@ function render(r){
  $('upgrade').hidden=!!r.reader;
  $('upgradeBtn').onclick=()=>openGPT(r);
  for(const s of r.warnings)$('summary').append(el('p',s,'risk'));
- $('question').open=false;$('question').querySelector('p').textContent=r.prompt;
+ $('question').hidden=!r.prompt;$('question').open=false;$('question').querySelector('p').textContent=r.prompt;
 }
 function adopt(r,next){
  if(result!==r)return;
@@ -167,7 +167,7 @@ function grade(deep=false){
  if(active||!$('output').hidden)return;
  if(document.activeElement===$('limit'))$('limit').blur();
  const data=fields();
- if(!data.prompt.trim())return tip('请先粘贴或导入文书题目。','prompt');
+
  if(!data.essay.trim())return tip('请粘贴或导入文书正文。','essay');
  if(!$('limit').checkValidity()){
   expand(true);$('limit').focus();return tip('篇幅上限请填写 1 至 30000 的整数，也可留空。');
@@ -236,7 +236,7 @@ async function save(pdf){
 }
 $('word').onclick=()=>save(false);$('pdf').onclick=()=>save(true);
 function popup(title,lines){$('title').textContent=title;$('inside').replaceChildren(...lines.map(x=>el('p',x)));$('popup').showModal();}
-$('guide').onclick=()=>popup('评分说明',['填入题目和正文即可。可选学校和题型，匹配后会参考公开题目要求。','总分由各维度得分相加。Why School 重点看学校条件、个人需求和具体用法是否能互相解释。六种写法供选用，写得多不额外加分。','Why Major 分开看兴趣起源、学术好奇心、主动探索、认知成长、专业理解、未来方向和结构表达。其他题型按原题换用相应维度。','本机按文字线索估算。GPT 结果须通过原文比对，学校信息和项目资格需另行核实。分数仅用于改稿，不代表学校评分或录取概率。']);
+$('guide').onclick=()=>popup('评分说明',['只需要正文。提供题目后可检查是否答全问题。可选学校和题型，匹配后会参考公开题目要求。','总分由各维度得分相加。Why School 重点看学校条件、个人需求和具体用法是否能互相解释。六种写法供选用，写得多不额外加分。','Why Major 分开看兴趣起源、学术好奇心、主动探索、认知成长、专业理解、未来方向和结构表达。其他题型按原题换用相应维度。','本机按文字线索估算。GPT 结果须通过原文比对，学校信息和项目资格需另行核实。分数仅用于改稿，不代表学校评分或录取概率。']);
 $('privacy').onclick=()=>popup('隐私与用量',['本机快评、教学示例和下载在浏览器内完成。不会发送原稿，刷新后清空。','公开页面不收集密钥，也不使用站长的 API 余额。复制精批任务只写入剪贴板，粘贴到 ChatGPT 后会按你所用账号的规则处理。','在线试批仅在已配置的私有后台开放。每次最多一篇，只有明确提交才发送题目、正文和选填要求给 OpenAI。请移除姓名和联系方式，仅使用获授权的稿件。']);
 $('close').onclick=()=>$('popup').close();
 schools();update();
@@ -249,7 +249,7 @@ function openGPT(r){
  const showReport=()=>{if($('output').hidden)openReport();};
  const status=el('p','','reason');status.setAttribute('role','status');
  const paste=el('textarea','','returnAI');paste.placeholder='粘贴 ChatGPT 返回的完整结果';paste.setAttribute('aria-label','导入 GPT 精批结果');paste.rows=3;paste.maxLength=300000;
- const copy=btn('复制题目、原稿和评分指令',()=>copyText(taskText(r),copy,'已复制'),'outline');
+ const copy=btn('复制原稿和评分指令',()=>copyText(taskText(r),copy,'已复制'),'outline');
  const chat=el('a','打开 ChatGPT');chat.href='https://chatgpt.com/';chat.target='_blank';chat.rel='noopener noreferrer';
  const accept=btn('导入并查看评分表',()=>{
   try{

@@ -49,7 +49,7 @@ import {requestText,validateEdits,applyEdits} from '../docs/deep.mjs';
 assert.equal(sample.lines.length,7);
 assert.ok(draftText(sample).includes('leaves the line'));
 assert.equal((doc.match(/w:commentRangeStart /g)||[]).length,0);
-assert.ok(doc.includes('各维度的原文依据'));
+assert.ok(doc.includes('分项评分与证据'));
 assert.ok(!reportRows(graded).some(a=>/需本人确认|待确认|想一想|先圈出/.test(a.s)));
 assert.equal(detect("What aspects of our location appeal to you?"),'school');
 const geo=check({prompt:'Why is our location near Evanston attractive to you?',school:'northwestern',type:'contribution',essay:'I want to study water quality at Lake Michigan. My goal is to test my models in the real world. I hope to make a difference in the world.'});

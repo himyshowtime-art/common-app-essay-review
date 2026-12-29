@@ -85,13 +85,19 @@ export function reportRows(r){
    }
   });
  }
- subtitle('原题与文稿',true);
- put(r.prompt,10.5,green,true,8);
+ subtitle('分项评分与证据',true);
+ put('同一维度内的各小项直接相加。引文保留原稿语言，段号对应后面的原文。',9.5,dim,false,6);
+ row(['评分项','得分','判断依据','原文摘录'],true);
+ for(const m of r.metrics){
+  for(const t of m.checks)row([t.label,t.points+' / '+t.weight,t.reason,label(t.quote)]);
+ }
+ subtitle(r.prompt?'原题与文稿':'文书原稿',true);
+ if(r.prompt||r.presetName)put(r.prompt||r.presetName,10.5,green,true,8);
  r.paras.forEach((s,i)=>put('['+(i+1)+']   '+s,10.5,ink,false,6));
- put('各维度的原文依据',12,green,true,4,{head:true});
+ put('本题评分标准',12,green,true,4,{head:true});
  for(const m of r.metrics){
   put(m.name+'     '+m.points+' / '+m.weight,10,green,true,2,{head:true,bg:fog});
-  put(label(m.quote),9.5,ink,false,4);
+  put('高分表现　'+m.high+'　常见不足　'+m.weak,9.5,ink,false,4);
  }
  return all;
 }

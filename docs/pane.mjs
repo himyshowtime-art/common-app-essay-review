@@ -10,7 +10,10 @@ function evidence(title,e){
  return x;
 }
 function dimensions(r){
- const x=section('scores','维度评分','各项分数相加得到总分。展开每一项的评分依据，可以核对原文和判断标准。');
+ const x=section('scores','维度评分',r.metrics.length+' 个维度 · '+r.metrics.flatMap(m=>m.checks).length+' 个评分项。点击小项分数查看原文、判断依据和评分标准。');
+ const toggle=el('button','展开全部依据','outline allChecks');
+ toggle.onclick=()=>{const show=toggle.textContent==='展开全部依据';for(const d of x.querySelectorAll('details'))d.open=show;toggle.textContent=show?'收起全部依据':'展开全部依据';};
+ x.append(toggle);
  const wrap=el('div','','dimTable');
  const top=el('div','','dimHead');top.append(el('b','评估维度'),el('b','得分'),el('b','判断依据与修改方向'));wrap.append(top);
  for(const m of r.metrics){
@@ -20,7 +23,15 @@ function dimensions(r){
   if(m.rate<65)score.classList.add('mutedScore');
   body.append(el('p',m.reason),leaf('方向',m.direction,'direction'));
   if(m.limited)body.append(el('p','这项的分数受已摘录的关联证据限制。','caption'));
-  const read=el('details');read.append(el('summary','原文和评分标准'),evidence('得分依据',m.quote),leaf('看什么',m.high),leaf('常见不足',m.weak));
+  const read=el('details','','checkList');
+  const label=el('summary',m.checks.map(c=>c.label+' '+c.points+'/'+c.weight).join('　·　'));
+  read.append(label);
+  for(const c of m.checks){
+   const item=el('section','','checkPart');
+   item.append(leaf(c.label+' '+c.points+'/'+c.weight,c.question+'？'),evidence('原文',c.quote),leaf('判断',c.reason));
+   read.append(item);
+  }
+  read.append(leaf('高分表现',m.high),leaf('常见不足',m.weak));
   body.append(read);row.append(el('h3',m.name),score,body);wrap.append(row);
  }
  x.append(wrap);return x;
