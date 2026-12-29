@@ -1,51 +1,149 @@
 import {position,current,draftText,changes,lengthNote} from './editor.mjs?v=4';
 import {availability,deviceReview,applyEdits,requestText,validateEdits} from './deep.mjs?v=4';
 import db from './data.mjs';
-import {review,words,han,limits,detect,geoQuestion,geoLimit} from './engine.mjs?v=4';
+import {review} from './engine.mjs?v=5';
 import {makeWord,makePDF,readFile} from './formats.mjs?v=4';
+import {interpret,counter} from './flow.mjs?v=5';
+
 const $=id=>document.getElementById(id);
-const el=(tag,s,cls='')=>{let e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
-let mode='lines',pending=null,aiState='unavailable',prior=null,runId=0;
-let result=null,edited=false,pick='',active=false,manual=false,min=0,target=0;
+const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
+const keys=['school','preset','type','prompt','essay','unit','limit'];
+const fields=()=>Object.fromEntries(keys.map(k=>[k,$(k).value]));
+const namedButton=(id,text)=>$(id).querySelector('span').textContent=text;
+let mode='lines',pending=null,aiState='unavailable',prior=null,runId=0,filter=false;
+let result=null,pick='',active=false,manual=false,settings={},resultKey='',sample=null,undo=null,timer;
+const signature=()=>JSON.stringify([fields(),manual]);
+const hasReport=()=>!!result&&signature()===resultKey;
 for(const [code,s] of Object.entries(db.schools))$('school').add(new Option(s.name,code));
 for(const [code,t] of Object.entries(db.profiles))$('type').add(new Option(t.name,code));
-function resetResult(){
- pending?.abort();pending=null;prior=null;runId++;mode='lines';aiState='unavailable';document.querySelector('main').classList.remove('reading');$('details').replaceChildren();$('topscore').replaceChildren();
- result=null;$('result').hidden=true;$('empty').hidden=false;$('output').classList.remove('filled');$('state').textContent='等待提交';$('saved').textContent='';$('alert').hidden=true;
+function expand(open){
+ $('refine').setAttribute('aria-expanded',String(open));$('settings').hidden=!open;
 }
-function tip(s){$('alert').textContent=s;$('alert').hidden=false;}
-const preset=()=>db.schools[$('school').value]?.prompts[$('preset').value];
 function schools(){
  const sch=db.schools[$('school').value];
- $('preset').replaceChildren(new Option('按实际原题评阅',''));
+ $('preset').replaceChildren(new Option('按输入的题目评阅',''));
  for(const [k,v] of Object.entries(sch?.prompts||{}))$('preset').add(new Option(v.name,k));
  $('presetLabel').hidden=!sch||!Object.keys(sch.prompts).length;
 }
-function update(lim=false){
- resetResult();
- const q=$('prompt').value.trim(),e=$('essay').value.trim(),pr=preset(),auto=limits(q);
- const geo=geoQuestion(q,$('school').value,$('preset').value),geoMax=geoLimit(q,$('school').value,$('preset').value);
- $('type').options[0].text=geo?'自动 · 地理位置':q?'自动 · '+db.profiles[detect(q)].name:'根据题目自动识别';
- $('hint').hidden=!geo&&!pr&&!$('school').value;
- $('hint').textContent=geo?'地理位置题 · 解释一个地点为什么吸引你。'+(geoMax?'西北大学此题少于 200 词。':''):pr?.guide||db.schools[$('school').value]?.guide||'';
- if(lim&&!manual){
-   let fromQ=auto.max||auto.target||auto.min;
-   $('unit').value=fromQ?auto.unit:(pr?.unit||'words');
-   $('limit').value=auto.max||(!auto.target&&(geoMax||pr?.max))||'';
-   min=auto.min||(!geo&&pr?.min)||0;target=auto.target||(!auto.max&&pr?.target)||0;
- }
- $('range').textContent=[min?'最少 '+min:'',target?'建议约 '+target:''].filter(Boolean).join(' · ');
- const cn=han(e)>e.length*.22,chars=$('unit').value==='characters',n=chars?[...e].length:cn?han(e):words(e);
- $('count').textContent=n+(chars?' 字符':cn?' 个汉字':' 词')+($('limit').value&&(!cn||chars)?' / '+$('limit').value:'');
- $('count').style.color=+($('limit').value||99999)<n&&(!cn||chars)?'#9a4e18':'';
+function tip(s,k){
+ const e=$(k?k+'Error':'alert');e.textContent=s;e.hidden=false;
+ if(k){$(k).setAttribute('aria-invalid','true');$(k).focus();}
 }
+function resetError(k){
+ $('alert').hidden=true;
+ if(k){$(k+'Error').hidden=true;$(k).removeAttribute('aria-invalid');}
+}
+function toast(s){
+ clearTimeout(timer);$('saved').textContent=s;
+ timer=setTimeout(()=>$('saved').textContent='',2600);
+}
+function resizePrompt(){
+ const t=$('prompt');
+ if($('entry').hidden)return;
+ t.style.height='auto';t.style.height=t.scrollHeight+'px';
+}
+function update(){
+ resetError();
+ const data=fields(),q=data.prompt.trim(),e=data.essay.trim();
+ settings=interpret(data);
+ const {autoName,hint,suggested,name,min,target}=settings;
+ $('type').options[0].text=q?'自动 · '+autoName:'根据题目自动识别';
+ $('hint').hidden=!hint;$('hint').textContent=hint;
+ if(!manual){$('unit').value=settings.unit;if(document.activeElement!==$('limit'))$('limit').value=settings.max||'';}
+ const value=counter(e,$('unit').value,+$('limit').value);
+ $('count').textContent=value.text;$('count').classList.toggle('over',value.over);
+ $('range').textContent=manual?'已使用自定义上限':[min?'最少 '+min:'',target?'建议约 '+target:''].filter(Boolean).join(' · ')||'留空即可自动识别';
+ const sch=db.schools[data.school],chosen=sch?.prompts[data.preset];
+ $('optionInfo').textContent=[sch?.name.split(' · ')[0],chosen?.name||(data.type?name:''),manual&&$('limit').value?$('limit').value+($('unit').value==='words'?' 词':' 字符'):''].filter(Boolean).join(' · ')||'让建议更贴合该校的公开要求和题型重点。';
+ $('optionInfo').classList.toggle('hasChoice',!!(sch||data.type||manual));
+ $('schoolMatch').hidden=!suggested;
+ $('schoolMatch').textContent=suggested?'＋ 选择 '+db.schools[suggested].name.split(' · ')[0]:'';
+ $('detected').hidden=!q;
+ $('detectedText').textContent=(data.type||chosen?'当前题型 · ':settings.key==='other'?'':'自动识别 · ')+name;
+ $('resetAll').hidden=!(q||e||sch||data.type||manual);
+ namedButton('grade',hasReport()?'查看批改报告':result?'重新批改':'开始批改');
+ resizePrompt();
+}
+function stopAI(){
+ pending?.abort();pending=null;runId++;
+}
+function forget(){
+ stopAI();prior=null;result=null;resultKey='';aiState='unavailable';mode='lines';filter=false;
+ for(const id of ['details','summary','topscore','extra'])$(id).replaceChildren();
+ $('question').querySelector('p').textContent='';
+}
+function snapshot(){
+ return {data:fields(),manual,source:$('source').textContent,open:!$('settings').hidden,result,resultKey,mode,prior,aiState,filter};
+}
+function loadForm(x={}){
+ const data=x.data||{};forget();
+ $('school').value=data.school||'';schools();
+ for(const k of keys)if(k!=='school')$(k).value=data[k]||(k==='unit'?'words':'');
+ manual=!!x.manual;result=x.result||null;resultKey=x.resultKey||'';mode=x.mode||'lines';prior=x.prior||null;aiState=x.aiState||'unavailable';filter=!!x.filter;
+ $('source').textContent=x.source||'支持中英文';expand(!!x.open);resetError('essay');resetError('prompt');update();
+}
+function clearUndo(){undo=null;$('undoBar').hidden=true;}
+function saveUndo(msg){
+ undo=snapshot();$('undoMsg').textContent=msg;$('undoBar').hidden=false;
+}
+function setView(report){
+ $('entry').hidden=report;$('output').hidden=!report;$('try').hidden=report;
+ document.body.classList.toggle('reading',report);toast('');
+ document.title=(report?'批改报告':'小文书批改台')+' · Common App';
+ if(!report){stopAI();if(sample){const back=sample;sample=null;loadForm(back);}else update();}
+ window.scrollTo({top:0,behavior:'instant'});
+ $(report?'topscore':'entryTitle').focus({preventScroll:true});
+}
+function openReport(){
+ render(result);setView(true);
+ if(!history.state?.report)history.pushState({report:true},'');
+}
+function back(){
+ if(history.state?.report)history.back();else setView(false);
+}
+let clearOnReturn=false;
+window.addEventListener('popstate',e=>{
+ if(e.state?.report&&hasReport()){render(result);setView(true);return;}
+ if(e.state?.report)history.replaceState({},'');
+ setView(false);
+ if(clearOnReturn){clearOnReturn=false;newDraft();}
+});
+function newDraft(){
+ if(!$('resetAll').hidden){saveUndo('已清空本篇内容');loadForm();}
+ $('prompt').focus({preventScroll:true});
+}
+if(history.state?.report)history.replaceState({},'');
+$('another').onclick=()=>{if(history.state?.report){clearOnReturn=true;back();}else{setView(false);newDraft();}};
+$('back').onclick=back;
+$('resetAll').onclick=newDraft;
+$('undoClear').onclick=()=>{if(undo){loadForm(undo);clearUndo();}};
+function revealControls(){
+  requestAnimationFrame(()=>{
+   if(!$('settings').hidden&&$('grade').getBoundingClientRect().bottom>innerHeight-10)
+    $('grade').scrollIntoView({block:'nearest'});
+  });
+}
+$('refine').onclick=()=>{expand($('settings').hidden);revealControls();};
+$('lengthEdit').onclick=()=>{expand(true);$('limit').focus();$('limit').select();};
+$('defaults').onclick=()=>{manual=false;$('type').value='';$('school').value='';schools();update();};
+function changeSchool(){
+ const linked=$('preset').value;
+ schools();if(linked)$('type').value='';update();revealControls();
+}
+$('school').onchange=changeSchool;
+$('schoolMatch').onclick=()=>{if(settings.suggested){$('school').value=settings.suggested;changeSchool();$('refine').focus({preventScroll:true});}};
+$('preset').onchange=()=>{$('type').value=db.schools[$('school').value]?.prompts[$('preset').value]?.type||'';update();};
+$('type').onchange=()=>{$('preset').value='';update();};
+$('limit').oninput=()=>{manual=!!$('limit').value||$('limit').validity.badInput;update();};
+$('limit').onblur=()=>{if(!manual){$('limit').value=settings.max||'';update();}};
+$('unit').onchange=()=>{manual=true;update();};
+window.addEventListener('resize',resizePrompt);
 const btn=(label,fn,cls='')=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b;};
 const changedText=r=>changes(r).length+' 处修改 · '+lengthNote(r).label;
 function stamp(){
  if(!result)return;
  if($('tally'))$('tally').textContent=changedText(result);
  if($('clean'))$('clean').disabled=!draftText(result);
- $('saved').textContent='';
 }
 async function copyText(s,b,msg){
  if(!s)return;
@@ -68,8 +166,9 @@ function sentenceCard(l){
  editing.hidden=true;editing.setAttribute('aria-label','编辑'+position(l));editing.maxLength=Math.max(3200,l.s.length);
  function refresh(){
   const changed=current(l)!==l.s;
+  tag.className='tag '+(changed?'activeTag':l.kind==='补事实'?'need':'muted');
   tag.textContent=l.custom!==undefined?'已编辑':l.proposal!==l.s&&!l.accept?'已还原':l.kind;
-  after.hidden=!changed;
+  after.hidden=!changed;box.classList.toggle('paired',changed);
   txt.textContent=current(l)||'删去本句';prefix.textContent=l.custom!==undefined?'手改':'改句';
   after.classList.toggle('cut',!current(l));
   before.classList.toggle('dimmed',changed);
@@ -77,7 +176,7 @@ function sentenceCard(l){
   toggle.textContent=changed?'还原原句':'使用改句';
   if(l.custom!==undefined&&!changed&&l.proposal===l.s)toggle.hidden=true;
   why.hidden=l.proposal!==l.s&&!l.accept&&l.custom===undefined;
-  stamp();
+  if(box.isConnected)stamp();
  }
  const toggle=btn('还原原句',()=>{const same=current(l)===l.s;delete l.custom;l.accept=same&&l.proposal!==l.s;editing.hidden=true;edit.textContent='手动编辑';refresh();});
  const edit=btn('手动编辑',()=>{
@@ -85,7 +184,7 @@ function sentenceCard(l){
   else{editing.hidden=true;edit.textContent='手动编辑';}refresh();
  });
  editing.oninput=()=>{l.custom=editing.value;editing.style.height='auto';editing.style.height=Math.max(90,editing.scrollHeight+4)+'px';refresh();};
- bar.append(toggle,edit);box.append(editing,bar);refresh();return box;
+ bar.append(toggle,edit);head.append(bar);box.append(editing);refresh();return box;
 }
 function showNative(){
  const b=$('nativeBtn');if(!b)return;
@@ -118,111 +217,136 @@ function toolsPanel(r){
 function useDeep(r,lines,source){
  if(result!==r)return;
  const last={lines:r.lines,source:r.source,summary:r.summary};
- applyEdits(r,lines,source);prior=last;mode='lines';render(r);
+ applyEdits(r,lines,source);prior=last;mode='lines';filter=false;render(r);window.scrollTo({top:0,behavior:'instant'});
 }
 function draw(r){
  const d=$('details');d.replaceChildren();
- for(const b of $('modes').children){b.classList.toggle('selected',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode);}
+ for(const b of $('modes').children){const sel=b.dataset.mode===mode;b.classList.toggle('selected',sel);b.setAttribute('aria-pressed',sel);}
+ const tools=el('div','','reportTools'),t=el('span','','tally');t.id='tally';tools.append(t);
  if(mode==='lines'){
-  const tools=el('div','','reportTools'),t=el('small','');t.id='tally';tools.append(t);
-  if(prior)tools.append(btn('返回上一版',()=>{Object.assign(r,prior);prior=null;render(r);}));
+  const interesting=l=>l.kind!=='保留'||current(l)!==l.s;
+  const total=r.lines.filter(interesting).length;
+  if(!total)filter=false;
+  if(prior)tools.append(btn('返回上一版',()=>{Object.assign(r,prior);prior=null;filter=false;render(r);}));
+  if(total&&total!==r.lines.length){
+   const label=el('label','','filter'),switcher=el('input');
+   switcher.type='checkbox';switcher.checked=filter;switcher.onchange=()=>{filter=switcher.checked;draw(r);};
+   label.append(switcher,document.createTextNode('只看修改建议'));tools.append(label);
+  }
   d.append(tools);
   let p=0;
   for(const l of r.lines){
+   if(filter&&!interesting(l))continue;
    if(p!==l.p){p=l.p;d.append(el('h3','第 '+p+' 段','paraHead'));}
    d.append(sentenceCard(l));
   }
-  d.append(btn('查看修订全文',()=>navigate('draft'),'mainbtn bottomNext'));
+  d.append(btn('查看修订全文',()=>navigate('draft'),'solid bottomNext'));
  }else if(mode==='draft'){
-  const bar=el('div','','reportTools'),t=el('small','');t.id='tally';bar.append(t);
-  const wrap=el('div','','draftCopy');
-  const copy=btn('复制全文',()=>copyText(draftText(r),copy,'已复制'));
-  const clean=btn('下载纯文稿 Word',()=>save(false,true));clean.id='clean';
-  copy.disabled=!draftText(r);bar.append(copy,clean);wrap.textContent=draftText(r)||'当前没有保留的句子，可返回逐句对照还原。';d.append(bar,wrap,btn('返回逐句编辑',()=>navigate('lines'),'outlined'));
+  const wrap=el('div',draftText(r)||'当前没有保留的句子，可返回逐句对照还原。','draftCopy');
+  const copy=btn('复制全文',()=>copyText(draftText(r),copy,'已复制'),'outline');
+  const clean=btn('下载纯文稿 Word',()=>save(false,true),'outline');clean.id='clean';
+  copy.disabled=!draftText(r);tools.append(copy,clean);d.append(tools,wrap,btn('返回逐句编辑',()=>navigate('lines'),'outline'));
  }else{
-  d.append(el('h3','原稿得分 · '+r.score+' / 100'),el('p',r.focus));
+  d.append(el('h3','本题侧重'),el('p',r.focus));
   if(r.parts.length)d.append(el('p',r.parts.join('  /  '),'reason'));
   for(const a of r.metrics){
-   const row=el('div','','metric'),bar=el('span',''),i=el('i','');i.style.width=a.rate+'%';if(a.rate<75)i.style.background='#c78b42';bar.append(i);
+   const row=el('div','','metric'),bar=el('span'),i=el('i');i.style.width=a.rate+'%';if(a.rate<75)i.style.background='#c68b37';bar.append(i);
    row.append(el('b',a.name),bar,el('strong',a.points+' / '+a.weight));d.append(row,el('p',a.reason,'reason'));
   }
   if(r.example)d.append(el('h3','相关案例的写法'),el('p',r.example));
-  d.append(el('p','原稿按词句线索估分，分数不代表招生评价。','reason'));
+  d.append(el('p','按原稿中的词句估分，仅供改稿参考。','reason'));
  }
  stamp();
 }
 function navigate(next){
- if(!result)return;mode=next;draw(result);
- if($('modes').getBoundingClientRect().top<0)$('modes').scrollIntoView({block:'start'});
+ if(!result)return;
+ const scrolled=$('modes').getBoundingClientRect().top<=2;
+ mode=next;draw(result);
+ if(scrolled)$('modes').scrollIntoView({block:'start'});
 }
 for(const b of $('modes').children)b.onclick=()=>navigate(b.dataset.mode);
 function render(r){
- document.querySelector('main').classList.add('reading');
- $('empty').hidden=true;$('result').hidden=false;$('output').classList.add('filled');$('state').textContent=r.source||'本地评阅';
- const top=el('div','','top'),grade=el('div',r.score,'grade');grade.append(el('small','/ 100'));
- const label=el('div','');label.append(el('strong',r.name),el('span','原稿 '+r.length+' · '+r.paras.length+' 段 '+r.lines.length+' 句'));top.append(grade,label);
- $('topscore').replaceChildren(top,el('p',r.summary,'summary'));
- for(let s of r.warnings)$('topscore').append(el('p',s,'risk'));
- $('topscore').append(toolsPanel(r));showNative();draw(r);
+ $('state').textContent=r.source||'本地规则评阅';
+ const grade=el('div',r.score,'grade');grade.append(el('small','/ 100'));
+ const label=el('div','','reportTitle');label.append(el('h1',r.name),el('span',[r.school,'原稿 '+r.length,r.paras.length+' 段 '+r.lines.length+' 句'].join(' · ')));
+ $('topscore').replaceChildren(grade,label);
+ $('summary').replaceChildren(el('p',r.summary,'summary'));
+ for(const s of r.warnings)$('summary').append(el('p',s,'risk'));
+ $('question').open=false;$('question').querySelector('p').textContent=r.prompt;
+ $('extra').replaceChildren(toolsPanel(r));showNative();draw(r);
 }
 function grade(){
- if(active)return;
+ if(active||!$('output').hidden)return;
+ if(document.activeElement===$('limit'))$('limit').blur();
+ const data=fields();
+ if(!data.prompt.trim())return tip('请先粘贴或导入文书题目。','prompt');
+ if(!data.essay.trim())return tip('请粘贴或导入文书正文。','essay');
+ if(!$('limit').checkValidity()){
+  expand(true);$('limit').focus();return tip('篇幅上限请填写 1 至 30000 的整数，也可留空。');
+ }
  try{
-  resetResult();
-  if(!$('limit').checkValidity())throw Error('上限请填 1 至 30000 的整数，或留空。');
-  const data=Object.fromEntries(['prompt','essay','school','preset','type','unit'].map(k=>[k,$(k).value]));
-  result=review({...data,min,target,max:+$('limit').value});render(result);
-  const gen=runId;
-  availability(result).then(v=>{if(gen===runId&&result){aiState=v;if($('nativeBtn'))showNative();}});
-  if(innerWidth<=800)$('output').scrollIntoView({behavior:'smooth'});
- }catch(err){tip(err.message);if(!$('prompt').value.trim())$('prompt').focus();else if(!$('essay').value.trim())$('essay').focus();}
+  if(!hasReport()){
+   const r=review({...data,min:manual?0:settings.min,target:manual?0:settings.target,max:+data.limit,manual});
+   forget();result=r;resultKey=signature();
+   const gen=runId;
+   availability(result).then(v=>{if(gen===runId&&result){aiState=v;if($('nativeBtn'))showNative();}});
+  }
+  openReport();
+ }catch(e){
+  if(e.message.includes('上限')){expand(true);$('limit').focus();tip(e.message);}
+  else tip(e.message||'请检查正文后再试。','essay');
+ }
 }
+$('submission').onsubmit=e=>{e.preventDefault();grade();};
+$('submission').onkeydown=e=>{
+ if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade();}
+};
+if(/Mac|iPhone|iPad/.test(navigator.platform||''))$('shortcut').textContent='⌘ + Enter 快速批改';
+$('try').onclick=()=>{
+ if(active)return;
+ sample=snapshot();loadForm({data:db.example,source:'示例文书'});grade();
+};
 async function upload(f,k){
  if(!f||active)return;active=true;$('grade').disabled=true;
+ const before=$(k).value;
  try{
   const t=await readFile(f);
   if(!t||t.length>$(k).maxLength)throw Error('文件为空或篇幅过长，请每次只导入一篇。');
-  if($(k).value.trim()&&!confirm('用导入的文字替换已有'+(k==='prompt'?'题目':'正文')+'？'))return;
-  $(k).value=t;edited=true;if(k==='essay')$('source').textContent=f.name;
-  else manual=false;
-  update(k==='prompt');
- }catch(e){tip('导入失败。'+(e.message.includes('请')?e.message:'请另存为普通 DOCX 或 UTF-8 TXT，也可以直接粘贴。'));}
+  if(before!==$(k).value)throw Error('导入期间内容已变动，请重新选择文件。');
+  if(before.trim())saveUndo('已替换'+(k==='prompt'?'题目':'正文'));else clearUndo();
+  $(k).value=t;
+  if(k==='essay')$('source').textContent=f.name;
+  else {manual=false;if($('preset').value){$('preset').value='';$('type').value='';}}
+  resetError(k);update();
+ }catch(e){tip('导入失败。'+(e.message.includes('请')?e.message:'请另存为普通 DOCX 或 UTF-8 TXT，也可以直接粘贴。'),k);}
  finally{active=false;$('grade').disabled=false;$('file').value='';}
 }
 for(const k of ['prompt','essay']){
- $(k).oninput=()=>{edited=true;if(k==='essay')$('source').textContent='支持中英文';update(k==='prompt');};
- const x=$(k+'Field');x.ondragover=e=>{e.preventDefault();x.classList.add('drag');};x.ondragleave=()=>x.classList.remove('drag');
- x.ondrop=e=>{if(!e.dataTransfer.files.length)return;e.preventDefault();x.classList.remove('drag');upload(e.dataTransfer.files[0],k);};
+ $(k).oninput=()=>{clearUndo();resetError(k);if(k==='essay')$('source').textContent='支持中英文';update();};
+ const x=$(k+'Field');
+ x.onclick=ev=>{if(ev.target===x||ev.target.classList.contains('cap')||ev.target.classList.contains('counter'))$(k).focus();};
+ x.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();x.classList.add('drag');}};
+ x.ondragleave=()=>x.classList.remove('drag');
+ x.ondrop=e=>{x.classList.remove('drag');if(!e.dataTransfer.files.length)return;e.preventDefault();upload(e.dataTransfer.files[0],k);};
 }
-document.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};document.ondrop=e=>{if(e.dataTransfer.files.length)e.preventDefault();};
+document.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault();};
+document.ondrop=e=>{if(e.dataTransfer.files.length)e.preventDefault();};
 for(const b of document.querySelectorAll('[data-file]'))b.onclick=()=>{pick=b.dataset.file;$('file').click();};
 $('file').onchange=()=>upload($('file').files[0],pick);
-$('school').onchange=()=>{schools();manual=false;$('type').value='';update(true);};
-$('preset').onchange=()=>{manual=false;$('type').value=preset()?.type||'';update(true);};
-$('type').onchange=()=>{if(preset()){$('preset').value='';manual=false;}update(true);};
-for(const k of ['limit','unit'])$(k).oninput=()=>{manual=true;update();};
-$('grade').onclick=grade;
-function load(s={}){
- for(const k of ['essay','prompt','school'])$(k).value=s[k]||'';
- schools();$('preset').value=s.preset||'';$('type').value=s.type||'';$('source').textContent=s.essay?'自拟示例':'支持中英文';
- manual=false;edited=false;update(true);
-}
-$('try').onclick=()=>{if(edited&&($('essay').value||$('prompt').value)&&!confirm('用示例替换本页内容？'))return;load(db.example);grade();};
-$('resetAll').onclick=()=>{if((edited||result)&&!confirm('清空本页题目、正文和批改结果？'))return;load();$('prompt').focus();};
 async function save(pdf,clean=false){
  const r=result;if(!r)return;if(clean&&!draftText(r))return;let b=$(clean?'clean':pdf?'pdf':'word');b.disabled=true;
  try{
-  $('saved').textContent='正在生成文件…';
+  toast('正在生成文件…');
   let data=pdf?await makePDF(r):makeWord(r,clean);
   const type=pdf?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const a=el('a',''),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;
   a.download=(clean?'修订稿_':'小文书全文精批_')+r.school.split(' · ')[0]+'_'+r.type+'_'+r.score+(pdf?'.pdf':'.docx');
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),90000);
-  $('saved').textContent=(pdf?'PDF':'Word')+' 已生成，请查看浏览器下载。';
- }catch(e){$('saved').textContent='生成失败，请使用新版浏览器并重试。';}finally{b.disabled=false;}
+  toast((pdf?'PDF':'Word')+' 已生成，请查看浏览器下载。');
+ }catch(e){toast('生成失败，请使用新版浏览器并重试。');}finally{b.disabled=false;}
 }
 $('word').onclick=()=>save(false);$('pdf').onclick=()=>save(true);
 function popup(title,lines){$('title').textContent=title;$('inside').replaceChildren(...lines.map(x=>el('p',x)));$('popup').showModal();}
-$('guide').onclick=()=>popup('评分说明',['分数针对原稿。逐句对照里可以采纳改法、还原或直接手改。修订全文和下载报告会同步更新，重新评分前请先保存。','常规 Why Major 使用 12 项指标。各项按是否出现相关线索、是否在同一句出现、是否有具体行动或转折等估分，再按权重合计并四舍五入。极短答的指标会精简。','词句规则可能漏掉隐含动机，也可能高估关键词密集的文章。它无法验证真实经历、学校资源和录取机会。不要用它筛选学生。','校本参考 2026–27 学年公开题面，未收录的题目按通用题型初评。最终要求以申请系统为准。']);
+$('guide').onclick=()=>popup('评分说明',['只需要题目和正文。未选择学校时，按题目识别文书类型，无法识别时使用通用标准。选填学校和题型能结合公开题目及写作要求，不代表校方内部偏好。','分数针对原稿。常规 Why Major 使用 12 项指标。各项按是否出现相关线索、是否在同一句出现、是否有具体行动或转折等估分，再按权重合计并四舍五入。极短答的指标会精简。','词句规则可能漏掉隐含动机，也可能高估关键词密集的文章。它无法验证真实经历、学校资源和录取机会。不要用它筛选学生。','修订稿会自动合并改句。你可以逐句还原或手改，下载报告会同步更新。重新批改会替换上一次报告，刷新前请先下载。']);
 $('privacy').onclick=()=>popup('本地处理与费用',['文件由浏览器读取，评阅和下载都在当前设备完成。不会将题目、文书或报告发送到 GitHub、模型接口或其他服务器。网址是公开的，其他人看不到你在本页输入的内容。','无需账号，不调用付费 API。可选的本机模型只在支持的浏览器中运行。点复制精批任务会把全文复制到剪贴板，只有你自己粘贴发送才会交给其他服务。页面不会主动保存你的文书，刷新后需重新填写。下载的报告包含原文，请妥善保管。','请只使用有权处理的材料，提交申请前核对学校的工具使用规定。']);
-$('close').onclick=()=>$('popup').close();schools();update(true);
+$('close').onclick=()=>$('popup').close();schools();update();

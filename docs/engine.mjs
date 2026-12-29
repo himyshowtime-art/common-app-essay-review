@@ -4,6 +4,8 @@ export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
 export const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'‐‑-][\p{L}\p{N}]+)*/gu)||[]).filter(w=>!han(w)).length;
 export function limits(q){
  const c=/characters?|字符/i.test(q),u=c?'characters':'words',x=q.replace(/(\d),(\d{3})/g,'$1$2');
+ const named=x.match(/\b(one|two|three|four|five)[ -](?:words?|adjectives?)\b/i);
+ if(!c&&named&&!/\d+\s*words?/i.test(x))return {unit:u,max:['','one','two','three','four','five'].indexOf(named[1].toLowerCase())};
  const pat=c?'(?:characters?|字符)':'(?:words?|词|字)';
  const m=r=>x.match(new RegExp(r,'i'));
  let b=m('(\\d+)\\s*(?:to|[-–—~至])\\s*(\\d+)\\s*'+pat);
@@ -19,6 +21,7 @@ export function limits(q){
 export function detect(q){
  const match=r=>r.test(q);
  if(isLocation(q))return 'school';
+ if(match(/\b(?:in |list |choose |which |what |give us )?(?:one|two|three|four|five|[1-5]) (?:words?|adjectives?)\b|用[一二三四五两12345]个词|三个词|short takes?\b/i))return 'short';
  if(match(/^why (?:major|this field)\b/i)&&!match(/\bat \w|school|university|college|学校/i))return 'major';
  if(match(/why (?:school|college|us)\b|^为什么.{0,4}(?:选校|这所学校)/i)&&!match(/major|study|专业|学科/i))return 'school';
  if(match(/roommate|室友/i))return 'roommate';
@@ -93,8 +96,8 @@ export function review(input){
  const location=geoQuestion(q,input.school,input.preset),knownCap=geoLimit(q,input.school,input.preset);
  const type=location?'school':preset?.type||input.type||detect(q),profile=location?geoProfile:db.profiles[type],lim=limits(q);
  const unit=input.unit||lim.unit||'words',chars=Array.from(essay).length,zh=han(essay)>chars*.22,w=words(essay),n=unit==='characters'?chars:zh?null:w;
- const max=+input.max||lim.max||knownCap||0,min=+input.min||lim.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
- if(!/[\p{L}\p{N}]/u.test(essay)||(!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可手动选择「Short take」。');
+ const max=input.manual?+input.max||0:+input.max||lim.max||knownCap||0,min=input.manual?0:+input.min||lim.min||0,mini=type==='short'||(max>0&&max<=(unit==='characters'?400:75));
+ if(!/[\p{L}\p{N}]/u.test(essay)||(!mini&&w+han(essay)/2<10))throw Error('正文太短，请补充完整的文书。极短答可在题目中注明要求的词数。');
  if(essay===q)throw Error('题目和正文相同，请检查上传的文件。');
  if(max&&min&&max<min)throw Error('上限小于题目规定的下限，请核对。');
  const warnings=[];
@@ -107,7 +110,6 @@ export function review(input){
  else if(min&&n<min)warnings.push('距离下限还差 '+(min-n)+' '+label+'。');
  if(lim.max&&max&&lim.max!==max)warnings.push('填写的上限与原题中识别到的上限不同，请以网申为准。');
  if(/\[(?:school|name|insert.*?|major)\]|待补充|待填写/i.test(essay))warnings.push('正文疑似有未替换的占位符。');
- if(!max&&!min&&!input.target)warnings.push('未识别到篇幅限制，请按网申核对。');
  const paras=essay.split(/\n+/).map(x=>x.trim()).filter(Boolean),parts=splitDraft(paras);
  if(!parts.length||parts.length>260||paras.length>160)throw Error('请每次只提交一篇小文书，避免粘贴大量断行。');
  const keys=token(q),times=new Map();
@@ -165,7 +167,7 @@ export function review(input){
  const ref=!location&&db.cards.filter(c=>c.types.includes(type)).sort((a,b)=>Number(b.campus===input.school)-Number(a.campus===input.school))[0];
  const r={type,location,score,metrics,lines,warnings,essay,prompt:q,paras,zh,max,min,unit,
   school:campus?.name||(knownCap?db.schools.northwestern.name:'通用评阅'),name:profile.name,
-  focus:location?profile.guide:preset?.guide||profile.guide,parts:location?['哪一处地点或环境吸引你','为什么这对你重要']:preset?.parts||[],
+  focus:location?profile.guide:preset?.guide||[profile.guide,campus?.guide].filter(Boolean).join(' '),parts:location?['哪一处地点或环境吸引你','为什么这对你重要']:preset?.parts||[],
   example:ref?.lesson||'',length:(n===null?han(essay)+' 个汉字':n+' '+label)+(max?' / 上限 '+max+' '+label:input.target?' / 建议约 '+input.target+' '+label:''),count:n};
  r.summary=overview(r);
  return r;
