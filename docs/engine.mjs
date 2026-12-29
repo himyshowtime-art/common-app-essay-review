@@ -1,5 +1,5 @@
 import {splitDraft,isLocation,isNW,placeRE,visitRE,genericRE,editAll,overview,phrase,position} from './editor.mjs?v=7';
-import db from './data.mjs';
+import db from './data.mjs?v=13';
 export const han=s=>(s.match(/[\u3400-\u9fff]/g)||[]).length;
 export const words=s=>(s.match(/[\p{L}\p{N}]+(?:[’'‐‑-][\p{L}\p{N}]+)*/gu)||[]).filter(w=>!han(w)).length;
 export function limits(q){
@@ -31,12 +31,33 @@ export function inferType(essay=''){
  const plan=/\b(?:I(?:['’]d|['’]ll| plan| want| will| hope| could| would)|draws? me|excites me|I am drawn|opportunity)\b|我想|希望|将|期待|计划|想参加|我会|吸引我/iu.test(t);
  if((school&&plan&&resource)||(/\b(?:your (?:research|lab|program|courses?|faculty|curriculum|clubs?)|at [A-Z][a-zA-Z]+,? I (?:plan|hope|could|would)|(?:[A-Z]{2,7}[- ]?\d{2,4}).{1,70}(?:lab|seminar|courses?|research))\b|贵校|你校|大学的/iu.test(t)&&resource))return field?'combined':'school';
  if(field)return 'major';
+ if(/\b(?:I (?:failed|struggled|fell short)|my first attempt|I couldn.t .{2,40} at first)\b|第一次.{0,10}(?:失败|没成功)|我失败/iu.test(t)&&/again|instead|tried|second|重来|第二次|后来/iu.test(t))return 'challenge';
+ if(/\b(?:teammate|partners?|my team|we worked together|our team)\b|队友|组员|我的搭档|我们小组/iu.test(t)&&/\b(?:suggested|proposed|changed|revised|we decided|I asked|listened)\b|建议|提出|商量|一起改/iu.test(t))return 'teamwork';
+ if(/\b(?:my shift|part.time job|worked at|after my shift|family business|babysat|family responsibilities|my job at)\b|兼职|照顾弟弟|照顾妹妹|每次下班|家里的店/iu.test(t))return 'activity';
+ if(/\b(?:I wondered why|I kept wondering|I was curious|what fascinated me|I was puzzled)\b|一直好奇|让我好奇|我想弄清/iu.test(t))return 'idea';
  if(/\b(?:my community|our community|belonging|sense of belonging)\b|归属感|我的社群|我们社区/iu.test(t))return 'community';
  if(/\b(?:gives? me joy|brings? me joy|my happiest|my favorite part of)\b|最开心|快乐的事/iu.test(t))return 'joy';
  if(t.length<=100&&words(t)+han(t)/2<10)return 'short';
  return 'other';
 }
 export function detect(q){
+ if(/why (?:school|us|college).{0,24}(?:major|field)|why (?:this |your )?major.{0,32}(?:school|university|college|why us)|选校.{0,10}专业|专业.{0,10}选校/iu.test(q))return 'combined';
+ if(/(?:ideal classmates or collaborators|dream up an undergraduate|设计一门课)/iu.test(q))return 'project';
+ if(/(?:in|using) (?:one|two|three|four|five|[1-5]) (?:words?|adjectives?)\b|用[一二三四五两12345]个词/iu.test(q))return 'short';
+ if(/(?:disagree|dispute|conflicting views|difference of opinion|分歧|不同意)/iu.test(q))return 'dialogue';
+ if(/\b(?:our (?:courses|curriculum|programs)|courses?,? (?:professors|research)|why (?:us|school|college)).{0,80}(?:interests|study|major|field)|学什么.{0,12}学校/iu.test(q))return 'combined';
+ if(/(?:what|which|who).{0,50}(?:collaborators|teammates?|work with|collaborate with)|希望.{0,12}(?:谁|什么样的人).{0,9}合作/iu.test(q))return 'project';
+ if(/\b(?:teamwork|collaborat(?:ed|e|ion|ing|ive)|worked (?:together|with others|as a team)|work (?:with a team|as a team)|team effort|member of a team|ideal teammate)\b|团队合作|协作|与.{1,6}合作|合作经历|一起完成/iu.test(q)&&!/leadership|led a team|领导|带队/iu.test(q))return 'teamwork';
+ if(/\b(?:leadership|led a|took the lead|led your|guided others|took initiative)\b|带领|领导力|领导团队|带队/iu.test(q))return 'lead';
+ if(/\b(?:challenge(?:s|d)?|failure|failed|mistake you|overcame|setbacks?)\b|失败|犯错|受挫/iu.test(q)&&!/intellectual challenge|most (?:significant|important) challenge.{0,36}society|global challenge|challenge (?:our|the) world/iu.test(q))return 'challenge';
+ if(/\b(?:employment|work experience|a job|part.time job|family responsibilit\w*|extracurricular|activity outside|job you hold)\b|工作经历|兼职|家庭责任|课外活动/iu.test(q))return 'activity';
+ if(/(?:have you pursued|explored|pursued|delved into).{0,50}(?:academic|interest|curiosity)|持续探索|如何追求.{0,6}兴趣/iu.test(q))return 'inquiry';
+ if(/\b(?:academic interest|intellectual curiosity|topic or idea|excited about learning|idea or experience.{0,45}learning|curious about)\b|学术兴趣|学术好奇心|对什么好奇/iu.test(q)&&!/\b(?:at [A-Z]|our (?:courses|curriculum|college)|chosen major)|选修|贵校|为什么选.{0,6}专业/u.test(q))return 'idea';
+ if(/\b(?:personal (?:trait|quality|characteristic)|what makes you (?:different|unique)|who (?:has )?(?:influenced|inspired|shaped) you|person who (?:influenced|inspires|shaped)|influence on (?:you|your life)|something (?:unique|distinctive) about you)\b|个人特质|你的个性|与众不同|影响最大的人|对你影响最深/iu.test(q)&&!/contribut|community|roommate|室友|贡献|社群|in (?:three|[1-5]) words/i.test(q))return 'personal';
+ if(/for (?:fun|pleasure)|just for the joy|纯粹为了(?:开心|好玩)/iu.test(q))return 'joy';
+ if(/add (?:another|a fourth|one more) .?be\b|what .?be.? would|第四个.{0,3}be|增加一个.{0,3}be/iu.test(q))return 'principle';
+ if(/\b(?:who (?:do you|would you) (?:most )?admire|short answer|describe yourself briefly)\b|最欣赏谁|简短问答/iu.test(q))return 'short';
+ if(/creative (?:process|side)|express your creativity|创作过程|创造力/iu.test(q))return 'creative';
  if(/(?:what is your impression of|why (?:are you (?:drawn|applying) to|you chose)|good match for your (?:goals|values)|why (?:duke|brown|penn|yale|dartmouth|cornell)\??$)/iu.test(q))return 'school';
  if(/(?:dream up an undergraduate|teach a class on any|ideal classmates or collaborators|设计一门课)/iu.test(q))return 'project';
  if(/(?:bridge builders|differing perspectives|across divides|different backgrounds or perspectives)/iu.test(q))return 'dialogue';
@@ -55,6 +76,7 @@ export function detect(q){
  if(match(/\bjoy\b|happiness|快乐|开心/i))return 'joy';
  if(match(/what.*teach a class|dream up|开设一门/i))return 'project';
  if(match(/open curriculum|successful college experience|开放课程/i))return 'learning';
+ if(match(/challenge.{0,23}society|global challenge|社会议题/i))return 'issue';
  if(match(/challenge you|difficult|adversity|obstacle|setback|困难|挑战|挫折/i))return 'challenge';
  if(match(/community|communities|社群|社区/i)){
   if(match(/(?:shape|influence) your perspective|how .*shape .* shape|learn from and contribute|双向/i))return 'mutual';
@@ -99,7 +121,7 @@ const patterns={
 };
 const signals={detail:'concrete',agency:'act',thinking:'turn',voice:'self concrete',motive:'reason self',puzzle:'inquiry field',explore:'act method',method:'method field',choice:'field reason',scope:'turn trouble',next:'future inquiry',goal:'future value',bridge:'future method',resource:'resource school',use:'resource future',fit:'self resource reason',belong:'others self',give:'give future',receive:'others turn',effect:'effect concrete',perspective:'others reason',exchange:'others exchange',stakes:'trouble concrete',adapt:'act turn',craft:'act method',context:'others concrete',joy:'feeling concrete',recipient:'you',thanks:'feeling you',room:'you concrete',spark:'concrete self',judgment:'value reason'};
 const titles={act:'自己的行动',self:'第一人称视角',concrete:'情境细节',reason:'动机解释',turn:'前后思考',inquiry:'追问',method:'方法或尝试',field:'学科方向',future:'未来计划',resource:'学校资源',school:'目标学校',others:'相关人物',exchange:'对话互动',give:'参与方式',trouble:'具体困难',effect:'变化结果',feeling:'感受',you:'直接称呼',value:'判断或价值',link:'主题延续',topic:'题面关联'};
-const core={major:'field reason',combined:'field reason resource future',idea:'inquiry reason',school:'resource self',dialogue:'others exchange turn',mutual:'others give turn',community:'others self',thanks:'you feeling',roommate:'you concrete',contribution:'self give',activity:'act self',creative:'act method',joy:'feeling concrete',challenge:'trouble act',identity:'self concrete',lead:'act others',issue:'value reason',goals:'future field',inquiry:'inquiry method future',project:'future method',wharton:'value resource',principle:'value self',experience:'act field',learning:'self future',extended:'turn reason',short:'topic',other:'self topic'};
+const core={personal:'self concrete',teamwork:'others act exchange',major:'field reason',combined:'field reason resource future',idea:'inquiry reason',school:'resource self',dialogue:'others exchange turn',mutual:'others give turn',community:'others self',thanks:'you feeling',roommate:'you concrete',contribution:'self give',activity:'act self',creative:'act method',joy:'feeling concrete',challenge:'trouble act',identity:'self concrete',lead:'act others',issue:'value reason',goals:'future field',inquiry:'inquiry method future',project:'future method',wharton:'value resource',principle:'value self',experience:'act field',learning:'self future',extended:'turn reason',short:'topic',other:'self topic'};
 const token=s=>[...new Set((s.toLowerCase().match(/[a-z]{4,}|[\u3400-\u9fff]{2}/gu)||[]).filter(x=>!(/^(?:this|that|then|with|from|have|about|which|into|your|what|will|just|they|them|there|their|when|essay|would|like|some|were|more|because|very|only|could|also|even|been|make|after|please|words|describe|tell|college|为什么|我们|自己|这个|文书)$/i).test(x)))];
 const round=n=>Math.round(n*100)/100;
 export function geoQuestion(q,school,preset){

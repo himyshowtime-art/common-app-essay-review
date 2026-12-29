@@ -1,11 +1,12 @@
-import {draft,feedback} from './teacher.mjs?v=12';
-import {example,exampleReview} from './example.mjs?v=12';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=12';
-import {drawReport} from './pane.mjs?v=12';
-import db from './data.mjs';
-import {review} from './engine.mjs?v=12';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=12';
-import {interpret,counter} from './flow.mjs?v=12';
+import {families,familyFor} from './families.mjs?v=13';
+import {draft,feedback} from './teacher.mjs?v=13';
+import {example,exampleReview} from './example.mjs?v=13';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=13';
+import {drawReport} from './pane.mjs?v=13';
+import db from './data.mjs?v=13';
+import {review} from './engine.mjs?v=13';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=13';
+import {interpret,counter} from './flow.mjs?v=13';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
@@ -17,7 +18,12 @@ let result=null,pick='',active=false,manual=false,settings={},resultKey='',sampl
 const signature=()=>JSON.stringify([fields(),manual]);
 const hasReport=()=>!!result&&signature()===resultKey;
 for(const [code,s] of Object.entries(db.schools))$('school').add(new Option(s.name,code));
-for(const [code,t] of Object.entries(db.profiles))$('type').add(new Option(t.name,code));
+for(const f of families){
+ const group=el('optgroup');group.label=f.id+'  '+f.name+' · '+f.en;
+ for(const code of f.types)group.append(new Option(db.profiles[code].name,code));
+ $('type').append(group);
+}
+$('type').add(new Option(db.profiles.other.name,'other'));
 function expand(open){
  $('refine').setAttribute('aria-expanded',String(open));$('settings').hidden=!open;
 }
@@ -50,7 +56,9 @@ function update(){
  settings=interpret(data);
  const {autoName,hint,suggested,name,min,target}=settings;
  $('type').options[0].text=q||e?'自动 · '+autoName:'自动识别';
- $('hint').hidden=!hint;$('hint').textContent=hint;
+ const family=familyFor(settings.key);
+ const guidance=[hint,!settings.geo&&family?(family.name+'　'+db.profiles[settings.key].guide):''].filter(Boolean);
+ $('hint').hidden=!guidance.length;$('hint').textContent=guidance.join(' ');
  if(!manual){$('unit').value=settings.unit;if(document.activeElement!==$('limit'))$('limit').value=settings.max||'';}
  const value=counter(e,$('unit').value,+$('limit').value);
  $('count').textContent=value.text;$('count').classList.toggle('over',value.over);
@@ -241,7 +249,7 @@ async function save(pdf){
 }
 $('word').onclick=()=>save(false);$('pdf').onclick=()=>save(true);
 function popup(title,lines){$('title').textContent=title;$('inside').replaceChildren(...lines.map(x=>el('p',x)));$('popup').showModal();}
-$('guide').onclick=()=>popup('评分说明',['只需要正文。提供题目后可检查是否答全问题。可选学校和题型，匹配后会参考公开题目要求。','总分由各维度得分相加。Why School 重点看学校条件、个人需求和具体用法是否能互相解释。六种写法供选用，写得多不额外加分。','Why Major 分开看兴趣起源、学术好奇心、主动探索、认知成长、专业理解、未来方向和结构表达。其他题型按原题换用相应维度。','本机按文字线索估算。GPT 结果须通过原文比对，学校信息和项目资格需另行核实。分数仅用于改稿，不代表学校评分或录取概率。']);
+$('guide').onclick=()=>popup('评分说明',['只需要正文。提供题目后可检查是否答全问题。可选学校和题型，匹配后会参考公开题目要求。',...families.map(f=>f.id+'  '+f.name+' · '+f.en+'　'+f.guide),'总分由各维度得分相加。Why School 重点看学校条件、个人需求和具体用法是否能互相解释。六种写法供选用，写得多不额外加分。','Why Major 分开看兴趣起源、学术好奇心、主动探索、认知成长、专业理解、未来方向和结构表达。其他题型按原题换用相应维度。','本机按文字线索估算。GPT 结果须通过原文比对，学校信息和项目资格需另行核实。分数仅用于改稿，不代表学校评分或录取概率。']);
 $('privacy').onclick=()=>popup('隐私与用量',['本机快评、教学示例和下载在浏览器内完成。不会发送原稿，刷新后清空。','公开页面不收集密钥，也不使用站长的 API 余额。复制精批任务只写入剪贴板，粘贴到 ChatGPT 后会按你所用账号的规则处理。','在线试批仅在已配置的私有后台开放。每次最多一篇，只有明确提交才发送题目、正文和选填要求给 OpenAI。请移除姓名和联系方式，仅使用获授权的稿件。']);
 $('close').onclick=()=>$('popup').close();
 schools();update();

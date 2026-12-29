@@ -1,8 +1,8 @@
-import {inspect,guideFor,nextComparison} from './links.mjs?v=12';
-import {planRevision} from './coach.mjs?v=12';
+import {inspect,guideFor,nextComparison} from './links.mjs?v=13';
+import {planRevision} from './coach.mjs?v=13';
 // Offline hints only. A lexical match is not a verified school offering.
-import {criteria,noTask} from './checks.mjs?v=12';
-import {routes,hasSchool} from './rubrics.mjs?v=12';
+import {criteria,noTask} from './checks.mjs?v=13';
+import {routes,hasSchool} from './rubrics.mjs?v=13';
 const cues={
  course:/\b(?:[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?|courses?|classes|seminars?|lectures?|studios?|workshops?)\b|课程|研讨课|工作坊|选修课|课堂|门课|课上/iu,
  research:/\b(?:labs?|laborator(?:y|ies)|research(?:ers?| (?:program|project|cent[er]+|group|opportunit\w*|initiative|team))?|prof(?:essor)?s?|undergraduate research|research institutes?)\b|实验室|课题组|科研|教授|研究(?:所|团队|项目|中心|组|计划|课题|机会)/iu,

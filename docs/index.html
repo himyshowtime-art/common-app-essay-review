@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>小文书批改台 · Common App</title>
 <link rel="icon" href="./mark.svg?v=5">
-<link rel="stylesheet" href="./desk.css?v=12">
-<script type="module" src="./desk.mjs?v=12"></script>
+<link rel="stylesheet" href="./desk.css?v=13">
+<script type="module" src="./desk.mjs?v=13"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -63,7 +63,7 @@
     <div id="settings" hidden>
      <div class="config">
       <label>申请学校<select id="school"><option value="">不指定学校</option></select></label>
-      <label>文书类型<select id="type"><option value="">自动识别</option></select></label>
+      <label>文书类型 <small>8 大类</small><select id="type"><option value="">自动识别</option></select></label>
       <div class="quota"><label for="limit">篇幅上限</label><div><input id="limit" type="number" inputmode="numeric" placeholder="自动" min="1" max="30000"><select aria-label="限长单位" id="unit"><option value="words">词</option><option value="characters">字符</option></select></div></div>
      </div>
      <label id="presetLabel" hidden>学校题目 <small>可选 · 2026–27</small><select id="preset"></select></label>

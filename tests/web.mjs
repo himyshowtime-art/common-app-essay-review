@@ -100,3 +100,29 @@ assert.equal(counter('hello there','words',1).over,true);
 assert.equal(counter('我在听雨','words',2).over,false);
 assert.equal(counter('a b c','characters',4).n,5);
 console.log('No required selections, optional school suggestions, generic fallback, short answers and limits passed.');
+const {families,familyFor}=await import('../docs/families.mjs');
+assert.equal(families.length,8);
+assert.deepEqual(families.flatMap(f=>f.types).sort(),Object.keys(db.profiles).filter(t=>t!=='other').sort());
+for(const [q,t,id] of [
+ ['Why do you want to study physics at Cornell?','combined',1],
+ ['Why major?','major',1],
+ ['How have you been shaped by your community?','community',2],
+ ['Briefly describe a job you hold or responsibilities you have for your family. (50 words)','activity',3],
+ ['Describe a failure. How did you respond?','challenge',4],
+ ['Describe a time you disagreed with someone and what you learned.','dialogue',4],
+ ['What topic or idea excites you?','idea',5],
+ ['What makes you unique?','personal',6],
+ ['Who has influenced you most?','personal',6],
+ ['Describe a time you collaborated with another student.','teamwork',7],
+ ['How did you show leadership?','lead',7],
+ ['What do you do just for fun?','joy',8],
+ ['Describe yourself in three words.','short',8],
+ ['你在兼职中承担了什么？','activity',3],['你如何应对失败？','challenge',4],['说说你最重要的团队合作经历。','teamwork',7],
+ ['什么激发了你的学术兴趣？','idea',5],['是什么让你与众不同？','personal',6]
+]){
+ assert.equal(detect(q),t,q);assert.equal(familyFor(t).id,id);
+}
+const collaboration=localOverview(review({prompt:'Describe a time you collaborated with someone.',essay:'I built a ramp for the stage. My teammate suggested moving it to the other side. We changed the entrance after she showed us where the door opened.'},{dimensions:true}));
+assert.equal(collaboration.type,'teamwork');assert.equal(collaboration.findings.length,0);
+assert(collaboration.metrics.some(x=>x.checks.some(c=>c.label==='共同决定')));
+console.log('Eight families and distinct work, setback, disagreement, curiosity, trait and teamwork cases passed.');

@@ -1,8 +1,9 @@
-import {inspect,routePrompt} from './links.mjs?v=12';
-import {criteria,noTask} from './checks.mjs?v=12';
-import db from './data.mjs';
-import {school,major,geo,routes,hasSchool} from './rubrics.mjs?v=12';
-import {scan} from './scan.mjs?v=12';
+import {familyTask} from './families.mjs?v=13';
+import {inspect,routePrompt} from './links.mjs?v=13';
+import {criteria,noTask} from './checks.mjs?v=13';
+import db from './data.mjs?v=13';
+import {school,major,geo,routes,hasSchool} from './rubrics.mjs?v=13';
+import {scan} from './scan.mjs?v=13';
 
 function mainTable(r){
  if(hasSchool(r)&&r.type==='school')return school;
@@ -55,7 +56,7 @@ export function messages(r){
  const origin=noTask(r)?'\n未提供题目。以正文为准，推测题型仅供参考，不得虚构原题、推测子问或要求补题，不扣偏题、漏答或未指定限长的分。只评价文章呈现的主旨与取材。':r.prompt?'':'\n按选定的校本题提示评价。不要把提示当做学生原文。';
  const context=r.location?'\n位置题只需解释最吸引自己的一个环境特征。题干并列湖、城市和校园时，它们通常是可选背景。不可要求逐个展开或硬加校内资源。核对原稿已经提出的做法，解释还缺的那一步。若已有次数与地点，追问它能厘清什么。中文使用西北大学或 Northwestern。':'';
  const checklist=hasSchool(r)?'\n'+fitPolicy+'\n'+routes.map(routePrompt).join('\n'):'\n本题不额外设置六种选校写法，findings 必须为 []。'+(r.type==='major'?'从触发兴趣的经历找出学术问题，再辨别本人采取的行动、由此产生的新理解和学科方法。阅读、讨论、观察也可构成探索。':'');
- return [{role:'system',content:policy+origin+context+checklist+'\n评分表（high 达标依据，weak 常见不足，guide 改稿切入点）\n'+JSON.stringify(table)},
+ return [{role:'system',content:policy+origin+context+familyTask(r)+checklist+'\n评分表（high 达标依据，weak 常见不足，guide 改稿切入点）\n'+JSON.stringify(table)},
  {role:'user',content:JSON.stringify({type:r.name,school:r.school,task:r.prompt||r.presetName||null,criteria:r.parts,guide:r.focus,length:r.length,essay:r.essay})}];
 }
 export function taskText(r){

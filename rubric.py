@@ -72,6 +72,10 @@ profile("activity", "Activity · 活动与责任", "家庭责任、打工与正�
         "answer:16 detail:16 agency:20 motive:12 thinking:13 focus:8 voice:8 economy:7")
 profile("lead", "Leadership · 带队与服务", "关注如何回应实际需要和处理阻力，影响有边界。小范围服务也成立。",
         "answer:14 agency:18 exchange:12 stakes:10 effect:18 detail:10 thinking:8 voice:5 economy:5")
+profile("teamwork", "Teamwork · 团队合作", "看共同任务中双方的具体投入和相互调整。没有领导职位也能充分作答。",
+        "answer:14 perspective:12 agency:15 exchange:22 effect:12 thinking:10 detail:8 voice:4 economy:3")
+profile("personal", "Personal traits · 个人特质与重要影响", "关注能体现性格、偏好或关系的真实选择。写到影响自己的人时，仍能看到学生本人。",
+        "answer:15 detail:20 agency:15 thinking:14 motive:10 voice:15 focus:6 economy:5")
 profile("challenge", "Challenge · 应对困难", "关注本人采取的措施及反思，不按逆境严重程度或是否克服计分。",
         "answer:15 stakes:12 adapt:23 agency:12 thinking:16 detail:10 voice:7 economy:5")
 profile("identity", "Background · 身份与经历", "聚焦个人怎样理解一段经历。无需代表整个群体，不要求披露创伤。",

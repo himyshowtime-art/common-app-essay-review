@@ -1,7 +1,9 @@
-import {inspect,guideFor,nextComparison} from './links.mjs?v=12';
+import {inspect,guideFor,nextComparison} from './links.mjs?v=13';
 // Local planning aids use only fragments found in the draft. Suggestions are questions, never biographical claims.
 import {genericRE,placeRE} from './editor.mjs?v=7';
 const steps={
+ teamwork:['把一次真正改变工作方向的互动写清。交代同伴给了哪条信息、你原来准备怎么做，随后决定怎样调整。','让读者分得清哪一步由你承担，哪一步依赖同伴。保留一个合作前后能看出差别的结果，不必把自己写成队长。'],
+ personal:['试着划掉自我评价。挑一个别人当时也有可能做出不同选择的瞬间，把你实际做的事写清楚。','如果写的是另一个人，把对方的背景缩短，补上后来没人提醒时你自己作过的一次决定。若写的是习惯，就说明它怎样影响了一次相处。'],
  major:['先交代这次经历里哪件事和预期相反，再写当时最想弄明白的一个问题。删去一条与这个问题无关的履历。','把后来的一次尝试接上来，分清原来的解释和现在的判断。最后点出这门学科独有的哪种方法能继续检验它。'],
  idea:['把你觉得有意思的现象摆在最前面。用两个都说得通的解释，展示真正令你着迷的分歧。','用一条自己观察过的细节说明目前更相信哪种解释，最后留一个还没想明白的地方。'],
  experience:['选一个由你作出决定的时刻。压短活动背景，说明你当时还可以怎么做，为什么没有选另一条路。','把决定带来的结果接回学科问题。写清哪项能力已经用上了，哪一步仍需要新的训练。'],
@@ -138,13 +140,14 @@ export function planRevision(r,raw){
   const pool=lines.filter(l=>!l.f.vague);
   const left=academic?(question||start):start;
   const right=pick(l=>l.f.method&&!l.f.vague,left)||pool.find(l=>l!==left)||last;
-  const firstFocus=r.type==='dialogue'?'把焦点移到分歧中的人':r.type==='roommate'?'让室友看见日常相处':academic?'从真正想弄明白的问题切入':'确定最值得展开的材料';
-  const secondFocus=academic?'补出思考是怎样推进的':'说明这一处为什么重要';
+  const focusNames={teamwork:['写出一次互相调整','分清各自的贡献'],lead:['让读者看到谁需要帮助','用队友后来的行动说明影响'],personal:['从动作读出个性','把落点留给你自己'],challenge:['解释原来的办法为何失效','让反馈推动下一次尝试'],activity:['找一个必须由你判断的时刻','解释这份责任的意义'],community:['让读者看见群体的日常','找出这段关系留下的习惯'],joy:['留下真正快乐的瞬间','停在你最想重来的那一刻'],short:['把位置留给最有辨识度的回答','按要求核对形式和数量'],idea:['聚焦让你停下来的想法','解释它为什么让你着迷']};
+  const firstFocus=focusNames[r.type]?.[0]||(r.type==='dialogue'?'把焦点移到分歧中的人':r.type==='roommate'?'让室友看见日常相处':academic?'从真正想弄明白的问题切入':'确定最值得展开的材料');
+  const secondFocus=focusNames[r.type]?.[1]||(academic?'补出思考是怎样推进的':'说明这一处为什么重要');
   const key1=academic&&marks.some(m=>m.key==='puzzle')?'puzzle':targets[0]?.key;
   const key2=academic&&marks.some(m=>m.key==='method')?'method':targets.find(m=>m?.key!==key1)?.key;
   add(key1,firstFocus,'从'+excerpt(left)+'入手。'+pair[0]);
   add(key2,secondFocus,(cut||'')+(right===left?'接着沿同一件事往下写。':'再看'+excerpt(right)+'。')+(academic&&discipline(content)||pair[1]));
-  raw.doubt=academic?'从这次经历到想继续学习这门学科，中间哪一步推理最需要你亲自解释？':(targets[0]?.direction||raw.doubt);
+  raw.doubt=r.type==='idea'?'如果只能把这个想法讲给朋友听一分钟，你最迫不及待想解释的是哪一点？':academic?'从这次经历到想继续学习这门学科，中间哪一步推理最需要你亲自解释？':(targets[0]?.direction||raw.doubt);
  }
  if(!raw.diagnosis){
   const deed=pick(l=>l.f.self&&l.f.act&&!l.f.vague&&!l.f.future);
@@ -160,6 +163,37 @@ export function planRevision(r,raw){
     add('explore','把这次尝试放回问题旁边','先保留'+excerpt(puzzle)+'。'+(puzzle===deed?'把这次尝试的动机和结果分清楚。':'接上'+excerpt(deed)+'，让读者看出选择这一步的理由。')+'删去不影响判断的活动名称。');
     add(changed?'method':'thinking',changed?'解释这个判断为何指向这门学科':'说清尝试改变了什么',changed?'保留'+excerpt(changed)+'。用这次判断解释为什么需要专业训练。'+discipline(content):'从'+excerpt(deed)+'继续。选一条尝试前没有预料到的结果，说明它排除了什么、又引出了哪个学科问题。');
    }
+  }else if(['teamwork','personal','activity','lead','challenge','dialogue','community','idea','joy'].includes(r.type)){
+   const own=pick(l=>l.f.act&&!l.f.vague&&/\bI\b|我(?!们)/iu.test(l.s));
+   const partner=pick(l=>/\b(?:she|he|they|partner|teammate|classmate|colleague)\b|同伴|队友|同学|他们|她|他/iu.test(l.s)&&/said|suggest|argu|propos|want|pointed|told|ask|thought|began|started|decided|notic|showed|解释|指出|发现|说|想|提出|主张|决定|建议|开始|问/iu.test(l.s));
+   const adjust=pick(l=>/instead|changed|revised|rebuilt|redid|we decided|tried again|the next time|switched|next week|重新|后来|改成|改了|于是|下一次|从那以后/iu.test(l.s));
+   const mood=pick(l=>l.f.feeling&&!l.f.vague);
+   const scene=own||specific;
+   const tests={
+    teamwork:[[own,'你亲自承担的那一步','把一次“我们做了”拆开。究竟哪份材料或哪次判断是你提供的？'],[partner,'同伴的具体意见','保留自己的行动，再写出一个同伴提出的不同做法。对方带来了你原来没注意到的什么？'],[adjust,'互相调整的过程','各自的意见都有了。把两种办法落实到最后一次修改中，指出你们保留了谁的哪一部分。']],
+    personal:[[scene,'能辨认出个性的细节','不使用自我评价词，你做过哪件让熟悉你的人一看就知道是你的事？'],[own,'作者自己的选择','如果人物介绍占了主要篇幅，把后面一次由你自己作出的决定写出来。']],
+    activity:[[own,'你亲手做的工作','这段经历里，有什么事如果你没到场，就必须由另一个人接手？'],[specific,'工作的现场细节','回想一个寻常班次或一次家庭分工。写清你面对谁、怎么判断先做哪件事。'],[changed||mood,'投入的个人意义','找一件做久了才会留意的事。它如何改变了你理解这份责任的方式？']],
+    lead:[[own,'本人作出的决定','如果抹掉职位名称，哪项具体安排还能让人看出你的作用？'],[partner,'成员后来的行动','选一个成员，写清你的安排怎样改变了他能作出的决定。对方还没有反馈时，直接交代目前做到哪一步。']],
+    challenge:[[pick(l=>l.f.trouble),'真正的限制','哪件事让你原来的做法行不通？只给出能解释下一步决定的背景。'],[own,'你尝试过的办法','写一次你自己选的应对方式，交代那时为什么觉得它可能有效。'],[adjust,'调整的依据','第一次尝试后你得到什么反馈？它让你下次改变了什么，或为何仍坚持原来的做法？']],
+    dialogue:[[partner,'对方的合理顾虑','如果让对方读这段，他会认得自己的立场吗？先把他最在意的后果写清楚。'],[own,'你如何回应','从自己说过的话或做过的调整中，挑一处确实回应了对方顾虑的内容。'],[changed,'交流留下的认识','即使仍然不同意，哪条信息会让你下次换个方式谈这件事？']],
+    community:[[specific,'圈内人熟悉的日常','从一次反复发生的小事写起，说明为什么这群人会把它看得很重。'],[partner||mood,'你与群体的关系','谁的一个举动让你觉得自己属于这里，或开始重新理解这群人？']],
+    idea:[[puzzle||specific,'值得追问的现象','挑一个和直觉打架的现象，把让你忍不住想下去的地方说清楚。'],[changed||mood,'好奇心从哪里来','解释哪种看似合理的理解突然不够用了，或这个想法为什么让你觉得好玩。']],
+    joy:[[specific||own,'快乐发生的瞬间','用一个动作、一种声音或一个只有当事人懂的细节，让人知道你最期待哪一刻。'],[mood,'你自己的乐趣','这件事里哪个部分让你宁愿多来一次？停在那里就够了。']]
+   };
+   const checks=tests[r.type],found=checks.filter(c=>c[0]),gap=checks.find(c=>!c[0]);
+   const anchor=found[0]?.[0]||specific||first;
+   const focus=found.map(c=>c[1]).join('、');
+   const keep=found.length?'先留住'+excerpt(anchor)+'。这里能读到'+found[0][1]+'。':'回到'+excerpt(anchor)+'，先找一处你可以准确回忆的具体情形。';
+   decide(!found.length?'材料不足':gap?'调整重心':'保留主线',found.length?'现有材料已经写到'+focus+'。'+(gap?'下一稿最值得补的是'+gap[1]+'。':'这几处已经能支撑主线，优先保留它们之间的联系。'):'只看现有文字，暂时很难定位'+checks[0][1]+'。',keep,gap?gap[2]:'目前没有明显的必补环节。若需要压缩，先删掉重复概括，保留能证明'+found.at(-1)[1]+'的原文。');
+   if(gap){
+    raw.doubt=gap[2];
+    if(stepsOut.length){stepsOut[0].step='从'+excerpt(anchor)+'入手。'+gap[2];stepsOut[0].title='补清'+gap[1];}
+   }else{
+    stepsOut.splice(1);
+    stepsOut[0].title='保留最有用的材料';
+    stepsOut[0].step='把'+excerpt(anchor)+'留在主线上。'+(found.at(-1)[0]!==anchor?'再核对'+excerpt(found.at(-1)[0])+'能否接上前一处。':'')+'如果已经连贯，不必为提高分数再凑一段经历。';
+   }
+   if(r.max&&r.max<=75)stepsOut.splice(1);
   }else if(r.type==='short'||r.mini){
    decide('保留主线','短答优先看选择有没有辨识度，以及篇幅是否给了最重要的词。','先保留'+excerpt(start)+'中最能表现个人偏好的部分。','短答无需硬加完整故事。删去重复题干的铺垫后，检查最有意思的选择还在不在。');
   }else if(r.location){
@@ -179,7 +213,8 @@ export function planRevision(r,raw){
  // A second pass may have displaced the original priority. Only refer to visible steps.
  for(const m of marks){
   const step=stepsOut.find(x=>x.key===m.key);
-  if(!step&&m.direction.includes('详见修改建议'))m.direction=raw.diagnosis.missing;
+  if(step)m.direction=step.step.length<=90?step.step:step.title+'。详见修改建议 '+(stepsOut.indexOf(step)+1)+'。';
+  else if(m.direction.includes('详见修改建议'))m.direction=raw.diagnosis.missing;
  }
  raw.priorities=stepsOut;
  return raw;
