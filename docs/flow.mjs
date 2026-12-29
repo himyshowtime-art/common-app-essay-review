@@ -1,6 +1,6 @@
 // Keep the student's selections distinct from suggestions inferred from the prompt.
 import db from './data.mjs';
-import {detect,inferType,limits,geoQuestion,geoLimit,han,words} from './engine.mjs?v=10';
+import {detect,inferType,limits,geoQuestion,geoLimit,han,words} from './engine.mjs?v=11';
 
 function named(q,alias){
  if(han(alias))return alias.length>1&&q.includes(alias);

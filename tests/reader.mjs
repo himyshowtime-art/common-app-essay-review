@@ -50,7 +50,7 @@ const test=(essay,prompt='Why school?')=>localOverview(review({prompt,essay},{di
 const weak=test('I joined a club in high school. I hope to attend a world-class university. I love this campus and the amazing people there.');
 assert(weak.findings.every(x=>!x.items.length));assert.equal(weak.metrics.find(m=>m.key==='fit').points,0);
 const numbered=test('I want to take CS 101 and CS 205. I hope to join the Robotics Lab. I would love to join a club.');
-assert(numbered.findings[0].items.length===1);assert.equal(numbered.findings[1].items[0].level,'mention');assert.equal(numbered.findings[0].items[0].personal,null);
+assert.deepEqual(numbered.findings[0].items.map(n=>n.resource.text),['CS 101','CS 205']);assert.equal(numbered.findings[1].items[0].level,'mention');assert.equal(numbered.findings[0].items[0].personal,null);
 const cn=test('我曾经遇到过水质测量不稳定的问题。在贵校的环境化学研讨课上，我打算比较两种方法对水质测量的影响。我想加入学校的河口实验室。','为什么选择这所大学？');
 assert.equal(cn.findings[0].items[0].level,'complete');assert(cn.findings[1].items.length);
 const major=test(example.essay,'Why major?');assert.deepEqual(major.metrics.map(m=>m.weight),[15,20,20,20,15,5,5]);assert(!major.findings.length);
@@ -111,3 +111,56 @@ const orphan=setup();
 const single=await handle(req({essay:example.essay,consent:true}),orphan,fake);
 assert.equal(single.status,200);assert.equal(calls,2);
 console.log('Explicit consent, fail-closed grant, no retries, 25 simultaneous requests, reader feedback, scoring and Word passed with mocked API.',r.length);
+
+// Calibrate the same topic in stages, including irrelevant names and evidence across paragraphs.
+const before='I had two nitrate readings from the creek, but I could not tell whether rainfall explained the difference.';
+const lab='At Alderwick, the River Systems Lab studies how nitrate levels change after rain.';
+const follow='I would use those records to compare nitrate levels in the same creek at different times after a storm.';
+const ladder=[
+ 'I want to go to your university because I love the world-class research opportunities.',
+ 'I would like to join the River Systems Lab because I love science.',
+ lab,before+'\n\n'+lab,before+'\n\n'+lab+' '+follow
+].map(s=>test(s));
+assert.deepEqual(ladder.map(x=>x.findings[1].items[0].rank),[0,1,2,3,5]);
+assert(ladder.every((x,i)=>!i||x.score>ladder[i-1].score));
+assert.equal(ladder[0].findings[1].items[0].personal,null);
+assert.equal(ladder[1].findings[1].items[0].detail,null);
+assert.equal(ladder[2].findings[1].items[0].personal,null);
+assert.equal(ladder[3].findings[1].items[0].bridge,null);
+assert.equal(ladder[4].findings[1].items[0].personal.text,before);
+assert.equal(ladder[4].findings[1].items[0].personal.p,1);
+assert.equal(ladder[4].findings[1].items[0].detail.p,2);
+assert.equal(ladder[4].findings[1].items[0].action.text,follow);
+assert.equal(ladder[4].diagnosis.verdict,'保留主线');
+assert.equal(new Set(ladder.map(x=>x.diagnosis.why)).size,5);
+assert.equal(test(before+' '+lab+' '+follow,'').type,'school');
+for(const item of [...ladder,local,major,r,weak,cn,onlyText,lakePlan]){
+ assert(item.diagnosis?.why&&item.diagnosis.keep&&item.diagnosis.missing);
+ assert(item.comments.length<=3);
+ const exported=reportRows(item).map(p=>p.s).join('\n');
+ for(const n of item.comments)assert(item.paras[n.quote.p-1].includes(n.quote.text)&&exported.includes(n.quote.text)&&exported.includes(n.move));
+ for(const f of item.findings)for(const record of f.items){
+  for(const prop of ['resource','detail','personal','bridge','action']){
+   const e=record[prop];if(e)assert(item.paras[e.p-1].includes(e.text)&&exported.includes(e.text));
+  }
+  assert(exported.includes(record.revision));
+ }
+}
+for(const mutate of [
+ x=>x.diagnosis.verdict='未知',x=>x.comments.push(x.comments[0]),x=>x.comments[0].quote='An invented comment.',
+ x=>x.findings[0].items[0].bridge='fabricated',x=>x.findings[0].items[0].detail='unknown',
+ x=>x.findings[0].items[0].revision='',x=>delete x.findings[0].items[0].identified,
+ x=>{const item=x.findings[0].items[0];for(const k of ['personal','detail','action','bridge'])item[k]=item.resource;}
+]){
+ const copy=structuredClone(exampleReview);mutate(copy);assert.throws(()=>readerReport(original,copy));
+}
+assert(task.includes('bridge')&&task.includes('revision')&&task.includes('identified')&&task.includes('资深美国本科申请文书老师'));
+const {draft,feedback}=await import('../docs/teacher.mjs');
+const lesson=readerReport(review(draft,{dimensions:true}),feedback);
+assert.equal(lesson.score,77);assert.equal(lesson.location,true);assert.equal(lesson.comments.length,3);
+assert.equal(lesson.diagnosis.verdict,'调整重心');assert(!lesson.findings.length);
+assert.equal(test(draft.essay,draft.prompt).diagnosis.verdict,'调整重心');
+assert.equal(test(draft.essay+' I would compare turbidity after the storm.',draft.prompt).diagnosis.verdict,'保留主线');
+const docLesson=await xmlFromZip(makeWord(lesson));
+assert(lesson.comments.every(c=>docLesson.includes(c.quote.text)&&docLesson.includes(c.comment)&&docLesson.includes(c.move)));
+console.log('School-specific evidence, distinct gaps, teacher comments and live-score teaching example passed.',ladder.map(r=>r.score));

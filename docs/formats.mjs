@@ -1,3 +1,4 @@
+import {evidenceRows,guideFor} from './links.mjs?v=11';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const join=xs=>{let a=new Uint8Array(xs.reduce((s,v)=>s+v.length,0)),p=0;for(const v of xs){a.set(v,p);p+=v.length;}return a;};
@@ -60,44 +61,75 @@ export function reportRows(r){
  put('COMMON APP     /     小文书维度评估                                       '+r.score+' / 100',16,green,true,5);
  put(r.name+'     ·     '+r.length+'     ·     '+r.source,9.5,dim,false,6);
  if(r.school!=='通用评阅')put(r.school,10,dim);
+ if(r.diagnosis){
+  const d=r.diagnosis;
+  put((r.reader?'主线判断':'本机初判')+'    /    '+d.verdict,12,green,true,4,{head:true,bg:fog});
+  put(d.why);put('值得保留　'+d.keep);put('关键问题　'+d.missing);
+ }
  put(r.reader?'模拟招生官总评':'本机快评',12,green,true,4,{head:true});
  put(r.summary,10.5);put('读完还想知道　'+r.doubt,10.5,ink,false,6);
  for(const s of r.warnings)put(s,9.5,gold);
  put('下一稿先改什么',12,green,true,4,{head:true});
  r.priorities.forEach((p,i)=>put((i+1)+'    '+p.title+'　'+p.step,10.5));
- put('维度评分',12,green,true,4,{head:true});
+ for(let i=0;i<r.metrics.length;i+=3){
+  const band=r.metrics.slice(i,i+3).map(m=>m.name+'   '+m.points+' / '+m.weight);
+  put(band.join('　　 '),10,green,true,3,{bg:fog});
+ }
+ if(r.findings.length){
+  put('选校理由一览',12,green,true,4,{head:true});
+  for(const group of r.findings){
+   const status=group.items.map(x=>x.status);
+   put(group.name+'　'+(status.length?status.join('、'):'未提及'),10,status.length?ink:dim,false,2);
+  }
+  put('六类任选，未写到的类别不单独扣分。各项的原文和取舍理由见选校证据页。',9.5,dim);
+ }
+ if(r.comments?.length){
+  subtitle(r.reader?'老师批注':'原文与修改建议',true);
+  for(const n of r.comments){
+   put(label(n.quote),10,green,true,3,{bg:fog,keep:true});
+   put(n.comment,10,ink,false,3,{keep:true});
+   put('怎么改　'+n.move,10,ink,false,7);
+  }
+ }
+ subtitle(r.prompt?'题目与文稿':'文书原稿',!r.comments?.length);
+ if(r.prompt||r.presetName)put(r.prompt||r.presetName,10.5,green,true,8);
+ r.paras.forEach((s,i)=>put('['+(i+1)+']   '+s,10.5,ink,false,6));
+ subtitle('维度评分',true);
  row(['评估维度','得分','判断依据','修改方向'],true);
  for(const m of r.metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 本项已按关联证据限制得分。':''),m.direction]);
  put((r.reader?'按各维度得分相加。':'本机按文字线索估分，可能误读上下文。')+'仅供改稿参考，不代表学校评分或录取概率。',9,dim);
+ put('本题评分标准',12,green,true,4,{head:true});
+ for(const m of r.metrics){
+  put(m.name+'　'+m.high+'　常见不足　'+m.weak,9.5,ink,false,4,{bg:fog});
+ }
  if(r.findings.length){
   subtitle('学校与我的关联',true);
-  put('以下六种写法可按题目选用。未提及的类别不单独扣分。学校信息和参与资格以校方公布为准。',9.5,dim,false,6);
+  put('六种写法可以任选。以下是教学举例，未写到的类别不单独扣分。校方信息和本科生参与资格应查阅官网。',9.5,dim,false,6);
   r.findings.forEach((f,i)=>{
-   const status=!f.items.length?'未提及':f.items.length===1?f.items[0].status:f.items.length+' 处提及';
-   put('0'+(i+1)+'    '+f.name+'     /     '+status,11,green,true,3,{bg:fog,head:true,group:!!f.items.length});
-   put('写法　'+f.how,9.5,dim,false,3,{keep:!!f.items.length});
-   for(const [index,z] of f.items.entries()){
-    if(f.items.length>1)put('资源 '+(index+1)+'    '+z.status,10,green,true,2,{head:true});
-    evidence('学校资源',z.resource);
-    evidence('个人关联',z.personal);
-    evidence('具体用法',z.action);
-    put('判断　'+z.analysis,10,green,false,5);
-   }
+   const g=guideFor(f.key),status=!f.items.length?'未提及':f.items.length===1?f.items[0].status:f.items.length+' 处提及';
+   put('0'+(i+1)+'    '+f.name+'     /     '+status,11,green,true,3,{bg:fog,head:true});
+   put('怎么判断　'+g.test,10,ink,false,3,{keep:true});
+   put('虚构示例　'+g.example,10,dim,false,7);
   });
+  if(r.findings.some(f=>f.items.length)){
+   subtitle('选校证据与修改建议',true);
+   put('以下只摘录文书原文。空缺表示未找到对应文字，判断和建议单独列出。',9.5,dim,false,6);
+   for(const f of r.findings)for(const [index,z] of f.items.entries()){
+    put(f.name+(f.items.length>1?'  '+(index+1):'')+'     /     '+z.status,11,green,true,3,{head:true,bg:fog,group:true});
+    const indexed=evidenceRows(f.key,z);
+    for(const field of indexed)if(field.quote)evidence(field.label,field.quote);
+    const missing=indexed.filter(x=>!x.quote).map(x=>x.label);
+    if(missing.length)put('未找到原文　'+missing.join('、'),9.5,gold,false,2,{keep:true});
+    put('判断　'+z.analysis,10,ink,false,3,{keep:true});
+    put('取舍与修改　'+z.revision,10,green,false,7);
+   }
+  }
  }
  subtitle('分项评分与证据',true);
- put('同一维度内的各小项直接相加。引文保留原稿语言，段号对应后面的原文。',9.5,dim,false,6);
+ put('同一维度内的各小项直接相加。引文保留原稿语言，段号对应文书原稿。',9.5,dim,false,6);
  row(['评分项','得分','判断依据','原文摘录'],true);
  for(const m of r.metrics){
   for(const t of m.checks)row([t.label,t.points+' / '+t.weight,t.reason,label(t.quote)]);
- }
- subtitle(r.prompt?'原题与文稿':'文书原稿',true);
- if(r.prompt||r.presetName)put(r.prompt||r.presetName,10.5,green,true,8);
- r.paras.forEach((s,i)=>put('['+(i+1)+']   '+s,10.5,ink,false,6));
- put('本题评分标准',12,green,true,4,{head:true});
- for(const m of r.metrics){
-  put(m.name+'     '+m.points+' / '+m.weight,10,green,true,2,{head:true,bg:fog});
-  put('高分表现　'+m.high+'　常见不足　'+m.weak,9.5,ink,false,4);
  }
  return all;
 }

@@ -1,10 +1,11 @@
-import {example,exampleReview} from './example.mjs?v=10';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=10';
-import {drawReport} from './pane.mjs?v=10';
+import {draft,feedback} from './teacher.mjs?v=11';
+import {example,exampleReview} from './example.mjs?v=11';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=11';
+import {drawReport} from './pane.mjs?v=11';
 import db from './data.mjs';
-import {review} from './engine.mjs?v=10';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=10';
-import {interpret,counter} from './flow.mjs?v=10';
+import {review} from './engine.mjs?v=11';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=11';
+import {interpret,counter} from './flow.mjs?v=11';
 
 const $=id=>document.getElementById(id);
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
@@ -176,7 +177,7 @@ function grade(deep=false){
   if(!hasReport()){
    const r=review({...data,min:manual?0:settings.min,target:manual?0:settings.target,max:+data.limit,manual},{dimensions:true});
    forget();
-   result=sample?readerReport(r,exampleReview,'教学示例 · 虚构学校与文稿 · 预写评语'):localOverview(r);
+   result=sample?.lesson==='mentor'?readerReport(r,feedback,'GPT 试批 · 评语经复核 · 虚构文稿'):sample?readerReport(r,exampleReview,'教学示例 · 虚构学校与文稿 · 预写评语'):localOverview(r);
    resultKey=signature();
   }
   if(deep)openGPT(result);else openReport();
@@ -191,6 +192,10 @@ $('submission').onkeydown=e=>{
  if(!e.isComposing&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();grade();}
 };
 if(/Mac|iPhone|iPad/.test(navigator.platform||''))$('shortcut').textContent='⌘ + Enter 本机快评';
+$('mentor').onclick=()=>{
+ if(active)return;
+ sample={...snapshot(),lesson:'mentor'};loadForm({data:draft,source:'教学试稿'});grade();
+};
 $('try').onclick=()=>{
  if(active)return;
  sample=snapshot();loadForm({data:example,source:'教学示例'});grade();
@@ -285,4 +290,5 @@ function openGPT(r){
  if($('output').hidden)panel.append(btn('先看本机快评',()=>{$('popup').close();showReport();}));
 }
 $('popup').onclose=()=>{onlineAbort?.abort();onlineAbort=null;$('inside').replaceChildren();};
+if(new URLSearchParams(location.search).get('sample')==='mentor')$('mentor').click();
 if(new URLSearchParams(location.search).get('sample')==='school')$('try').click();

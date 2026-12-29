@@ -1,3 +1,4 @@
+import {evidenceRows,guideFor} from './links.mjs?v=11';
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{const p=el('p','',cls);p.append(el('strong',k+'　'),document.createTextNode(s));return p;};
 const section=(id,label,sub)=>{
@@ -39,6 +40,12 @@ function dimensions(r){
 function resources(r){
  const x=section('links','学校与我的关联','下面是六种可选写法。只要一条关系讲得透，也能得高分。题目明确要求的内容优先。');
  const index=el('div','','routeIndex');
+ const all=r.findings.flatMap(f=>f.items);
+ if(all.length){
+  const developed=all.filter(a=>a.detail&&a.bridge&&a.personal).length;
+  const only=all.filter(a=>!a.detail).length;
+  x.append(el('p','共找到 '+all.length+' 处资源或机会。'+(developed?developed+' 处能看出为什么适合你。':'还没找到同时写清学校内容、个人需要和匹配原因的一处。')+(only?only+' 处只写到名称或泛称。':''),'matchCounts'));
+ }
  for(const [i,f] of r.findings.entries()){
   const b=el('button','','routeJump');
   b.append(el('b',(i+1)+'  '+f.name),el('span',f.items.length?(f.items.length===1?f.items[0].status:f.items.length+' 处提及'):'未提及'));
@@ -47,13 +54,15 @@ function resources(r){
   b.onclick=()=>{card.focus({preventScroll:true});card.scrollIntoView({block:'start'});};index.append(b);
   const h=el('h3',(i+1)+'　'+f.name);
   if(!f.items.length)h.append(el('small','未提及','eBadge missing'));
-  card.append(h,leaf('可以怎么写',f.how,'how'));
+  const g=guideFor(f.key),help=el('details','','guideExample');
+  help.append(el('summary','判断方法与写法示例'),el('p',g.test),leaf('虚构示例',g.example));
+  card.append(h,leaf('可以怎么写',f.how,'how'),help);
   for(const item of f.items){
    const part=el('div','','routeItem');
-   part.append(el('span',item.status,'eBadge '+item.level));
-   const quotes=el('div','','eGrid');
-   quotes.append(evidence('学校提供什么',item.resource),evidence('和我有什么关系',item.personal),evidence('我打算怎么用',item.action));
-   part.append(quotes,el('p',item.analysis,'judgment'));card.append(part);
+   part.append(el('span',item.status,'eBadge '+(item.rank>=4?'complete':'mention')));
+   const quotes=el('div','','linkEvidence');
+   for(const field of evidenceRows(f.key,item))quotes.append(evidence(field.label,field.quote));
+   part.append(quotes,leaf('判断',item.analysis,'judgment'),leaf('取舍与修改',item.revision,'revision'));card.append(part);
   }
   x.append(card);
  }
@@ -61,13 +70,33 @@ function resources(r){
 }
 export function drawReport(r,summary,body,nav){
  const top=el('div','','impression');
- top.append(el('h2',r.reader?'模拟招生官总评':'本机快评'),el('p',r.summary),el('h3','读完还想知道'),el('p',r.doubt));
+ const d=r.diagnosis;
+ if(d){
+  const verdict=el('h2',r.reader?'主线判断　':'本机初判　');
+  verdict.append(el('span',d.verdict,'verdict'));
+  top.append(verdict,el('p',d.why),leaf('值得保留',d.keep,'coachPoint'),leaf('关键问题',d.missing,'coachPoint'));
+  const reader=el('details','','readerView');
+  reader.append(el('summary',r.reader?'模拟招生官总评':'读者印象与追问'),el('p',r.summary),leaf('读完还想知道',r.doubt));
+  reader.open=r.reader;
+  top.append(reader);
+ }else top.append(el('h2',r.reader?'模拟招生官总评':'本机快评'),el('p',r.summary),el('h3','读完还想知道'),el('p',r.doubt));
  if(!r.reader)top.append(el('small','按文字线索估分，可能漏掉隐含关系或误读上下文。','localHint'));
  summary.replaceChildren(top);
  const plan=section('priorities','下一稿怎么改','先处理最影响说服力的地方。');
  r.priorities.forEach((p,i)=>{const a=el('article','','priority');const copy=el('div');copy.append(el('h3',p.title+(p.title===p.name?'':'　·　'+p.name)),el('p',p.step));a.append(el('span',i+1,'stepIndex'),copy);plan.append(a);});
- const sections=[['修改方向',plan],['维度评分',dimensions(r)]];
- if(r.findings.length)sections.push(['选校关联',resources(r)]);
+ if(r.comments?.length){
+  const notes=el('div','','feedbackNotes');
+  notes.append(el('h2',r.reader?'老师批注':'原文与修改建议'));
+  for(const c of r.comments){
+   const n=el('article','','teacherNote');
+   n.append(evidence('原文',c.quote),el('p',c.comment),leaf('怎么改',c.move,'move'));
+   notes.append(n);
+  }
+  plan.append(notes);
+ }
+ const sections=[['修改方向',plan]];
+ if(r.findings.length)sections.push(['选校证据',resources(r)]);
+ sections.push(['维度评分',dimensions(r)]);
 
  const text=section('original','文书原稿',r.length);
  r.paras.forEach((s,i)=>{const p=el('p','','draftPara');p.append(el('small','第 '+(i+1)+' 段'),document.createTextNode(s));text.append(p);});

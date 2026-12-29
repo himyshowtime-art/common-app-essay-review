@@ -29,7 +29,7 @@ export function inferType(essay=''){
  const resource=/\b(?:seminar|professor|lab|laboratory|cooperative|program|curriculum|studio|courses?|clubs?|residential college|[A-Z]{2,7}[- ]?\d{3})\b|课程|教授|社团|研讨课|实验室|双学位|培养项目|校园生活/iu.test(t);
  const school=/\b(?:[A-Z][a-zA-Z]+ (?:University|College)|your (?:college|campus|university|school)|[Aa]t [A-Z][A-Za-z]+,|[A-Z][A-Za-z]+['’]s (?:[A-Z]|program|campus|curriculum))|贵校|这所大学|大学的|学校的|入学后/u.test(t)||Object.values(db.schools).some(c=>c.name.split(' · ').some(n=>n.length>=3&&t.includes(n)));
  const plan=/\b(?:I(?:['’]d|['’]ll| plan| want| will| hope| could| would)|draws? me|excites me|I am drawn|opportunity)\b|我想|希望|将|期待|计划|想参加|我会|吸引我/iu.test(t);
- if(school&&plan&&resource)return field?'combined':'school';
+ if((school&&plan&&resource)||(/\b(?:your (?:research|lab|program|courses?|faculty|curriculum|clubs?)|at [A-Z][a-zA-Z]+,? I (?:plan|hope|could|would)|(?:[A-Z]{2,7}[- ]?\d{2,4}).{1,70}(?:lab|seminar|courses?|research))\b|贵校|你校|大学的/iu.test(t)&&resource))return field?'combined':'school';
  if(field)return 'major';
  if(/\b(?:my community|our community|belonging|sense of belonging)\b|归属感|我的社群|我们社区/iu.test(t))return 'community';
  if(/\b(?:gives? me joy|brings? me joy|my happiest|my favorite part of)\b|最开心|快乐的事/iu.test(t))return 'joy';

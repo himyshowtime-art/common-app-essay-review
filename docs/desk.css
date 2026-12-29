@@ -315,3 +315,29 @@ dialog::backdrop{background:#142b2270}
 .priority+.priority{border-top:1px solid #e7eee9}
 .priority{padding:12px 0 14px}
 #priorities .caption{margin-bottom:0}
+#mentor{display:inline-flex;align-items:center;padding:3px 0 0;gap:7px;color:var(--green);font-size:.89rem;font-weight:650;letter-spacing:.01em}
+#mentor:hover{text-decoration:underline}
+.verdict{display:inline-block;font-size:.97rem;padding:2px 11px;border-radius:6px;background:var(--deep);color:white;vertical-align:2px}
+.impression .coachPoint{margin-top:8px}
+.coachPoint strong,.move strong{color:var(--deep)}
+.readerView{margin-top:13px;border-top:1px solid #d6e5dc;padding-top:10px}
+.readerView summary{font-weight:700;color:var(--deep);cursor:pointer}
+.readerView p{margin-top:6px}
+.feedbackNotes{margin-top:24px;line-height:1.8;overflow-wrap:anywhere}
+.teacherNote{padding:15px 0 7px}
+.teacherNote+.teacherNote{margin-top:7px;border-top:1px solid var(--line)}
+.teacherNote .citation{margin:0 0 9px;padding:10px 15px;border-left:3px solid #89ae9d;background:#f4f7f5}
+.teacherNote .citation p{font-family:Georgia,"Songti SC",serif;font-size:1.08rem;color:#193f34;line-height:1.65}
+.teacherNote .move{margin-top:5px}
+@media(max-width:580px){#mentor{font-size:.8rem}.teacherNote .citation p{font-size:1rem}}
+.matchCounts{margin:12px 0;background:#f1f6f2;padding:10px 14px;border-radius:8px;color:var(--deep)}
+.guideExample{color:#446258;margin:7px 0 0;font-size:.94rem}
+.guideExample summary{cursor:pointer;color:var(--green);font-weight:600}
+.guideExample p{margin-top:6px}
+.linkEvidence{margin:10px 0;border:1px solid #dfe9e2;border-radius:9px;overflow:hidden}
+.linkEvidence .citation{border-radius:0;display:grid;grid-template-columns:minmax(120px,25%) minmax(0,1fr);gap:12px;padding:10px 13px;background:#fff;overflow-wrap:anywhere}
+.linkEvidence .citation+.citation{border-top:1px solid #e7ede9}
+.linkEvidence .citation:nth-child(odd){background:#f7faf8}
+.linkEvidence .citation b{margin:2px 0 0}.linkEvidence .citation.empty p{color:#916124}
+.routeItem .revision{margin:6px 0;color:var(--deep);line-height:1.72}
+@media(max-width:600px){.linkEvidence .citation{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px 11px}}

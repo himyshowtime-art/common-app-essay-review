@@ -19,12 +19,14 @@ const evidence={
  economy:[[4,'the Urban Mobility Lab and the student-run Bicycle Cooperative.','两个新机构把读者的注意力从公交问题上带开了。'],[4,'whether Tuesdays could tell me anything about Thursdays.','最后的自问很像本人说话，后面还可以留一点推理。']]
 };
 export const exampleReview={
+ diagnosis:{verdict:'保留主线',why:'弟弟的钢琴课把选校理由和生活里的一个判断连在一起。读者能看懂为什么这门课对你有用。',keep:'九分钟和四点这两个数字都保留。它们分别代表统计结果和弟弟真正的需要。',missing:'尚未交代自己坐车计时会补上公交到站记录里没有的哪段信息。'},
+ comments:[{quote:e,comment:'刚读到两条线路的比较，读者正想知道你会怎样试。这里一下子多了两个机构，后文也没有再用到。',move:'先删去这两项。如果实验室确实能帮你处理两个工作日的差异，再把具体方法接回去。'},{quote:h,comment:'最后这个自问说明你已经意识到两个工作日不能直接等同。它比前面的机构名称更能说明你的思考。',move:'保留问题，往前补一层判断。哪些信息可以靠实地走访获得，哪些需要另看周四的记录？'}],
  findings:[
-  {key:'course',items:[{resource:c,personal:b,action:d,analysis:'弟弟赶不赶得上钢琴课，解释了为什么你需要到站记录。你把“等多久”换成了“迟到几次”，课程选择就有了自己的理由。'}]},
-  {key:'research',items:[{resource:e,personal:'',action:'',analysis:'目前只看得到实验室名称。如果说不出它比课堂数据多提供哪种方法，这个名字可以删。'}]},
+  {key:'course',items:[{resource:'Alderwick’s Transit Planning seminar',identified:true,detail:'students work with arrival records from the buses I ride.',personal:b,bridge:'compare how often two routes with the same average wait would get my brother to piano on time.',action:'I’d use those records to compare how often two routes with the same average wait would get my brother to piano on time.',revision:'保留课堂数据和弟弟四点的约束。读者已经知道你需要这门课的原因，不必再加课号或教授。',analysis:'弟弟赶不赶得上钢琴课，解释了为什么你需要到站记录。你把“等多久”换成了“迟到几次”，课程选择就有了自己的理由。'}]},
+  {key:'research',items:[{resource:'the Urban Mobility Lab',identified:true,detail:'',personal:'',bridge:'',action:'',revision:'查这个组究竟研究哪种出行问题。若不能帮你区分周二和周四这两类情况，删掉名字比再加一位教授更好。',analysis:'目前只看得到实验室名称。如果说不出它比课堂数据多提供哪种方法，这个名字可以删。'}]},
   {key:'program',items:[]},
-  {key:'practice',items:[{resource:e,personal:'',action:'',analysis:'能看出这是学生运营的组织。全文还没有解释，你为什么会从等公交想到参与自行车合作社。'}]},
-  {key:'mechanism',items:[{resource:f,personal:need,action:g,analysis:'周二可以试走另一条线，弟弟不用冒迟到的风险。还要说清周二的观察能帮你判断周四的哪一部分。'}]},
+  {key:'practice',items:[{resource:'the student-run Bicycle Cooperative.',identified:true,detail:'',personal:'',bridge:'',action:'',revision:'建议先删。只有成员的日常工作能解决弟弟赶课时遇到的具体困难，才值得为它单开一句。',analysis:'能看出这是学生运营的组织。全文还没有解释，你为什么会从等公交想到参与自行车合作社。'}]},
+  {key:'mechanism',items:[{resource:'its Tuesday field block.',identified:true,detail:'The college keeps an afternoon free of classes so students can return to the same site each week.',personal:need,bridge:'',action:g,revision:'把周四不敢试慢车的顾虑放在周二安排之前。解释哪种现场信息可以跨日参考，哪种必须另看周四记录。',analysis:'周二可以试走另一条线，弟弟不用冒迟到的风险。还要说清周二的观察能帮你判断周四的哪一部分。'}]},
   {key:'place',items:[]}
  ],
  marks:[

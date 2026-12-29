@@ -1,7 +1,8 @@
-import {planRevision} from './coach.mjs?v=10';
+import {inspect,guideFor} from './links.mjs?v=11';
+import {planRevision} from './coach.mjs?v=11';
 // Offline hints only. A lexical match is not a verified school offering.
-import {criteria,noTask} from './checks.mjs?v=10';
-import {routes,hasSchool} from './rubrics.mjs?v=10';
+import {criteria,noTask} from './checks.mjs?v=11';
+import {routes,hasSchool} from './rubrics.mjs?v=11';
 const cues={
  course:/\b(?:[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?|courses?|classes|seminars?|lectures?|studios?|workshops?)\b|课程|研讨课|工作坊|选修课|课堂|门课|课上/iu,
  research:/\b(?:labs?|laborator(?:y|ies)|research(?:ers?| (?:program|project|cent[er]+|group|opportunit\w*|initiative|team))?|prof(?:essor)?s?|undergraduate research|research institutes?)\b|实验室|课题组|科研|教授|研究(?:所|团队|项目|中心|组|计划|课题|机会)/iu,
@@ -33,30 +34,79 @@ function classify(s){
  if(extra('mechanism',/开放(?:式)?课程|核心课程/iu)&&!/(?:课号|研讨课|课程名|[A-Z]{2,5}\d)/u.test(s))drop('course');
  return keys;
 }
+const names={
+ course:/\b[A-Z]{2,8}[ -]?\d{2,4}[A-Za-z]?\b|\b(?:[A-Z][\w-]+ ){1,5}(?:[Ss]eminar|[Ww]orkshop|[Cc]ourse|[Ss]tudio|[Cc]lass)\b|《[^》]{2,28}》|[\u4e00-\u9fa5]{2,12}(?:研讨课|工作坊|选修课)/gu,
+ research:/\b(?:[A-Z][\w-]+ ){1,5}(?:Lab(?:oratory)?|Research (?:Center|Project|Group)|Institute)\b|\b(?:Professor|Prof\.) [A-Z][a-z-]+|[\u4e00-\u9fa5]{2,12}(?:实验室|课题组|研究所|研究中心)/gu,
+ program:/\b(?:[A-Z][\w-]+ ){1,5}(?:Program(?:me)?|Fellowship|Certificate|Initiative|Scholars|Degree)\b|[\u4e00-\u9fa5]{2,12}(?:双学位|联合培养|培养项目|奖学金项目)/gu,
+ practice:/\b(?:[A-Z][\w-]+ ){1,5}(?:Society|Club|Cooperative|Orchestra|Council|Collective|Association|Newspaper|Team)\b|[\u4e00-\u9fa5]{2,12}(?:社团|乐团|协会|合作社|志愿队)/gu,
+ mechanism:/\b(?:(?:open|core|flexible) curriculum|residential (?:colleges?|houses?)|honou?r code|quarter system|(?:\w+ )?field block|cross[- ]registration|pass[ /-]fail|tutorial system)\b|开放(?:式)?课程|核心课程|跨校选课|住宿学院|书院制|学季制|导师制|自由选课/giu,
+ place:/\b(?:Lake [A-Z][a-z]+|[A-Z][a-z]+ (?:Lake|River|Bay|Harbor|Park)|Chicago|New York City|Silicon Valley|Boston|Evanston)\b|密歇根湖|芝加哥|波士顿|硅谷|纽约市/gu
+};
+const teaching={
+ course:/\b(?:students (?:will |can |must )?(?:work|read|build|study|compare|learn|examine|use|write|create|design|analy[zs]e)|taught (?:through|by using)|teaches|covers|coursework|syllabus|class project|weekly (?:critique|workshop)|uses? (?:a |the )?(?:field|case|real|archiv|data|primary)|we (?:read|study|build|examine))\b|课程(?:要求|介绍|安排|涵盖|讲授)|课上(?:要|会|学生|需要)|学生(?:将|能|要|可以|学习|会|用)|教我们/iu,
+ research:/\b(?:(?:studies|investigates|examines|tracks|measures|measuring|tracking|studying|examining|explores|investigating|analy[sz]es|models|focuses on|research on|research into|uses|using|collects|develops|maps|testing) [\w-]+|(?:field|interview|survey|patient|sensor) data)\b|(?:研究|尝试|利用|探究|追踪|测量|记录|分析|采集|研究的)[\u4e00-\u9fa5]{3,}/iu,
+ program:/\b(?:combines?|pairs?|requires?|integrates?|rotations?|joint (?:studio|capstone)|capstone|bridges?|alternates?|semesters? (?:of|in)|offers? (?:a |the )?(?:joint|cross|dual))\b|联合开设|轮转|共同完成|要求学生|交替|结合|跨院修读|双导师|毕业设计/iu,
+ practice:/\b(?:hosts?|runs?|mentors?|trains?|serves?|tutors?|repairs?|publishes|broadcasts|rehearses?|meets? (?:each|weekly|every)|organizes?|partners? with|works? with|produces?|prints?|performs?)\b|定期|每周|为.{1,16}提供|组织.{1,10}活动|服务于|排练|刊登|维修|辅导/iu,
+ mechanism:/\b(?:keeps?|allows?|lets?|requires?|choose|take .{1,40} without|no (?:fixed|distribution|core)|every (?:week|student|month)|free of classes|without (?:a |the )?(?:grade|requirement)|opt out|shared meals)\b|无需|不必|允许|每周|每学期|跨院(?:修|选)|自由选择|要求.{2,}/iu,
+ place:/\b(?:walk(?:ing)?|within|blocks?|bus ride|train ride|minutes? (?:away|from|to|by)|each morning|every afternoon|short ride|across (?:the|from))\b|步行|分钟|直达|一站|每天|每周/iu
+};
+function identify(line,key){
+ const hits=[...line.s.matchAll(names[key])].map(x=>x[0].replace(/^(?:I |In |At |The |Your |在贵校的|在学校的|学校的|我(?:会|还想|想|很想|打算)?(?:加入|选择|申请|参加|选修)|学校的|贵校的|这里的)/u,'')).filter(s=>!(/^(?:the |its |your |a |学校|该|学校的|校内|著名|一流|丰富的|先进的|顶尖|知名|贵校)?(?:[Ll]abs?|[Cc]lubs?|[Cc]ourse|[Ss]eminar|[Pp]rogram|实验室|课题组|社团|工作坊)$/u.test(s)));
+ return [...new Set(hits.map(s=>s.replace(/^(?:学校的|贵校的)/u,'')))];
+}
+const pointer=/\b(?:these|those|there|it|this|that|its|mine|such|their)\b|用它|在那里|这门|这些|该项目|这项|这样|这套|该校|该组|该课|其中/iu;
+const explains=/\b(?:because|so that|which (?:would|could|lets?)|would (?:allow|help|let|give)|to (?:compare|test|distinguish|trace|understand|find out|see (?:if|how)|explain|check|explore how)|unlike|without|instead of|for the first time)\b|因此|这样|因为|才能|让我(?:能|可以|有机会)|弥补|从而|用来|而不|之所以|恰好|帮我|解决了|不再/iu;
+// A school description containing “because” or “after rain” is not a student's prior experience.
+function personalSignal(l){
+ const past=/\b(?:I (?:can.t|cannot|couldn.t|measured|collected|tested|counted|compared|recorded|charted|mapped|tracked|realized|asked|observed|tried|noticed|had|wonder|struggled|need|kept|built|saw|found|grew|worked|learned|used|failed)|my (?:first|own|last|previous|project|family|team|school|spreadsheet|brother|sister|research|experience|question|hometown|goal|neighbou?rhood|parents?))\b|我.{0,10}(?:曾经|观察到|遇到|发现|负责|学过|做过|尝试过|困惑|弄不懂|想弄清|测量过)|我家|我当时|我的(?:经历|家乡|调查|记录|项目)|原来我/iu.test(l.s);
+ return past||l.f.self&&!l.f.vague&&!futureRE.test(l.s)&&(l.f.act||l.f.trouble||anchorRE.test(l.s)&&l.f.concrete);
+}
 function resources(r){
  const pool=r.lines.map((l,i)=>{
-  const s=l.s,personal=anchorRE.test(s)||(l.f.self&&l.f.act&&!futureRE.test(s));
-  const action=useRE.test(s)&&futureRE.test(s);
+  const s=l.s,personal=personalSignal(l);
+  const action=useRE.test(s)&&futureRE.test(s)&&!/(?:join|visit|attend|take) (?:the )?(?:[A-Z][a-z]+ ){0,4}(?:Club|Lab|[Pp]rogram|[Cc]ourse)\.?$/u.test(s);
   const campus=(!pastRE.test(s)||futureRE.test(s))&&(schoolRE.test(s)||/\b(?:sold me on|draws? me to|what appeals to me|their)\b/iu.test(s)||l.f.school||l.f.future||futureRE.test(s)||/['’]s |(?:[A-Z][a-z]+ ){1,4}(?:Lab|Seminar|Club|Program)|[A-Z]{2,7} ?\d{2,4}|贵校|这所|实验室|研讨课|教授的|大学的|开放课程/u.test(s));
   return {...l,i,personal,action,keys:campus?classify(s):[],terms:tokens(s)};
  });
  return routes.map(route=>{
-  const items=[];
-  for(const cur of pool.filter(t=>t.keys.includes(route.key))){
-   const near=pool[cur.i+1];
-   const linked=near?.action&&!near.keys.length&&near.p===cur.p&&(share(cur.terms,near.terms)>0||/\b(?:these|those|there|it|this|that|its|mine)\b|用它|在那里|这门|这些|该项目|这项/iu.test(near.s));
-   const act=cur.keys.length===1?(cur.action?cur:(linked?near:null)):null;
-   const tags=new Set([...cur.terms,...(act?.terms||[])]);
-   const target=pool.filter(t=>t.personal&&!t.action&&t!==cur&&t!==act&&!t.keys.length&&share(t.terms,tags)>0).sort((a,b)=>share(b.terms,tags)-share(a.terms,tags)||Math.abs(cur.i-a.i)-Math.abs(cur.i-b.i))[0];
-   const self=cur.keys.length===1?cur.personal&&(!futureRE.test(cur.s)||/because|after|since|my (?:previous|own|first)|因为|曾经|以前|困惑/iu.test(cur.s))?cur:target:null;
-   const resource=phrase(cur.s),personal=self?phrase(self.s):'',action=act?phrase(act.s):'';
-   if(items.some(m=>m.resource===resource))continue;
-   const label=cur.s.match(cues[route.key])?.[0]||route.name;
-   const analysis=personal&&action?'这里同时有个人线索和行动。对照两处原文，看看这项条件具体解决了你原来的哪个困难。':personal?'找到了和自己有关的材料，使用这项条件后会采取什么行动还不清楚。':action?'已经有做法。读者还想知道，你为什么会选择在这里做这件事。':'找到了“'+label+'”这一线索，暂未识别出它和个人需求的关系。';
-   items.push({resource,personal,action,analysis});
+  const items=[],key=route.key,g=guideFor(key);
+  for(const cur of pool.filter(t=>t.keys.includes(key))){
+   const ids=identify(cur,key);
+   const multi=cur.keys.length>1||ids.length>1;
+   const next=pool.slice(cur.i+1,cur.i+4);
+   const stop=next.findIndex(t=>t.keys.length||t.p>cur.p+1);
+   const near=stop<0?next:next.slice(0,stop);
+   const schoolDetail=l=>!pastRE.test(l.s)&&teaching[key].test(l.s)&&(!futureRE.test(l.s)||/\b(?:which|where|whose|that|students|members)\b|学生|课程要求|课上会|团队研究/iu.test(l.s));
+   const description=multi?null:schoolDetail(cur)?cur:near.find(l=>schoolDetail(l)&&(pointer.test(l.s)||l.p===cur.p&&/\b(?:students|members|the college|the course|the lab|the program|the group)\b|课上|组里|成员|学生/iu.test(l.s)));
+   const act=multi?null:cur.action?cur:near.find(l=>l.action&&(pointer.test(l.s)||share(cur.terms,l.terms)>0||description&&share(description.terms,l.terms)>0));
+   const tags=new Set([...cur.terms,...(description?.terms||[]),...(act?.terms||[])]);
+   const picked=multi?null:pool.filter(t=>t.personal&&!t.action&&t!==cur&&t!==act&&t!==description&&!t.keys.length&&share(t.terms,tags)>0).sort((a,b)=>share(b.terms,tags)-share(a.terms,tags)||Math.abs(cur.i-a.i)-Math.abs(cur.i-b.i))[0];
+   const self=multi?null:cur.personal&&(!futureRE.test(cur.s)||/because|after|since|my (?:previous|own|first)|因为|曾经|以前|困惑/iu.test(cur.s))?cur:picked;
+   const connected=self&&[cur,...near].find(t=>t!==self&&explains.test(t.s)&&(t===act||t===cur||pointer.test(t.s))&&(share(t.terms,self.terms)>0||/\b(?:my|what I|because I)\b|我|困惑/iu.test(t.s)));
+   const explicit=connected||(self===cur&&explains.test(cur.s)&&cur);
+   const detail=phrase(description?.s||''),personal=phrase(self?.s||''),action=phrase(act?.s||''),bridge=phrase(explicit?.s||'');
+   for(const id of ids.length?ids:['']){
+    const resource=id||phrase(cur.s);
+    const identified=!!(id||detail);
+    if(items.some(m=>m.resource===resource))continue;
+    const item={resource,identified,personal,action,detail,bridge};
+    const {gap,rank}=inspect(item);
+    const name='“'+tiny(resource)+'”';
+    const analysis=[
+     '在'+name+'里能读到一个机会类别，还无法辨认具体安排。',
+     '能辨认'+name+'。'+(action?'你已写了打算做的事，但':'')+'原稿里还找不到关于“'+g.labels[1]+'”的独立说明。',
+     name+'有了具体内容。'+(action?'也有你想做的事。':'')+'读者还不知道这个选择从你自己的什么需要出发。',
+     '能分别找到'+name+'和个人材料。为什么学校提供的这一点能回应你原来的问题，还得由读者推断。',
+     '已经找到你选择'+name+'的个人理由。如果题目只问偏好，理由讲清楚即可。',
+     '能从个人问题读到'+name+'的用法。这一条优先保留，没必要再凑同类资源。'
+    ][rank];
+    const revision=gap<0?'保留“'+tiny(action)+'”中与你之前经历呼应的部分。与这一选择无关的介绍可以缩短。':g.next[gap];
+    items.push({...item,analysis,revision});
+    if(items.length>=12)break;
+   }
    if(items.length>=12)break;
   }
-  return {key:route.key,items};
+  return {key,items};
  });
 }
 const flags={motive:['reason','act'],puzzle:['inquiry'],explore:['act','method'],thinking:['turn'],method:['field','method'],next:['future','inquiry']};
@@ -81,12 +131,12 @@ const links={
 };
 function assess(r,table,findings){
  const all=findings.flatMap(g=>g.items.map(x=>({...x,key:g.key})));
- const get=x=>+!!x.personal*3+2*!!x.action;
+ const get=x=>inspect(x).rank*4+2*!!x.personal+Number(!!x.action);
  const best=all.sort((a,b)=>get(b)-get(a))[0],use=all.find(a=>a.action),loose=all.find(a=>!a.action&&!a.personal);
  const title=x=>routes.find(y=>y.key===x?.key)?.name;
- const own=r.lines.find(l=>anchorRE.test(l.s)&&!futureRE.test(l.s));
+ const own=r.lines.find(l=>personalSignal(l)&&!futureRE.test(l.s));
  const a=best?.resource||'',p=best?.personal||own?.s||'',u=use?.action||'',kind=title(best);
- const only=best&&!best.personal&&!best.action,full=best?.personal&&best.action;
+ const only=best&&!best.detail,full=best?.personal&&best.detail&&best.bridge&&best.action;
  const marks=table.map(([key,name,max,high,weak,guide])=>{
   const m=r.metrics.find(x=>x.key===key);
   const general=()=>[m?.rate/100||0,m?.reason?.startsWith('全文还没明确写出')?'':m?.quote||'',m?.reason?.replace(/第\s*\d+\s*段(?:第\s*\d+\s*句)?|第\s*\d+\s*句/g,'原稿').replace(/原稿\s*·?\s*原稿/g,'原稿')||'暂未识别出相关材料。',guide];
@@ -104,6 +154,16 @@ function assess(r,table,findings){
     schoolRows.motive=[p?.83:0,p,p?'能找到个人出发点。'+(best?.personal?'它与'+subject+'可能有关。':'与学校的联系仍不清楚。'):'还看不出选择背后的具体需求。',guide];
     schoolRows.answer=[!a?.25:best.personal?.86:.58,a||r.lines[0].s,a?'写到了学校提供的条件。'+(best.personal?'有自己的选校线索。':'个人理由还有待展开。'):'暂未定位到这所学校吸引你的具体原因。',guide];
    }
+   if(best){
+    const route=guideFor(best.key);
+    const name='“'+tiny(a)+'”';
+    if(schoolRows.resource){schoolRows.resource[2]=best.detail?name+'有具体内容可以核对。':name+'只写到了'+(best.identified?'名称':'一类机会')+'，尚未识别出'+route.labels[1]+'。';schoolRows.resource[3]=best.detail?'保留解释'+route.labels[1]+'的内容，删去同义赞美。':route.next[0];}
+    schoolRows.fit[2]=best.analysis;
+    schoolRows.fit[3]=best.revision;
+    if(!u)schoolRows.use[3]=route.next[3];
+    if(!best.detail)schoolRows.distinct[2]='去掉'+name+'之后，还看不出哪个具体安排会改变你的选择。';
+    if(!best.detail&&schoolRows.answer){schoolRows.answer[0]=best.personal?.6:.35;schoolRows.answer[2]='稿件点到学校条件，还需解释为什么这项条件值得你选择这里。';}
+   }
    row=schoolRows[key]||row;
   }
   if(key==='answer'&&noTask(r)){
@@ -116,11 +176,16 @@ function assess(r,table,findings){
   const checks=criteria(r,[key,name,max,high]).map((item,i)=>{
    let text=quote,ratio=rate,why=reason;
    const pair=links[key];
-   if(hasSchool(r)&&key==='fit'){
-    text=i?best?.personal||'':a;ratio=i?(full?.86:.72):best?.personal?.9:.48;
-    why=i?'个人材料与学校条件有相同线索，仍需核对因果。':'校方条件在原文中可以定位。';
+   if(hasSchool(r)&&key==='resource'){
+    text=i?best?.detail:a;ratio=i?.87:best?.identified?.9:.28;
+    why=i?'能定位该机会具体提供的内容。':best?.identified?'已辨认具体的学校条件。':'目前只能辨认机会类别。';
+   }else if(hasSchool(r)&&key==='fit'){
+    text=i?best?.bridge:best?.personal||a;
+    ratio=i?(full?.86:.76):best?.personal?(best.detail?.9:.55):.24;
+    why=i?'该处把个人理由同选校条件连了起来。':best?.personal?'能找到与这项条件有关的个人材料。':'只能找到学校一侧，缺少学生需要的证据。';
    }else if(hasSchool(r)&&key==='use'){
-    text=u;ratio=i?.72:.86;why=i?'有可对照的行动，项目资格和可行性仍需核实。':'找到了想尝试的具体动作。';
+    text=i?use?.bridge||use?.detail&&u:u;ratio=i?.72:.86;
+    why=i?'文中找到了使用这项条件的依据，本机未核实项目资格。':'找到了想尝试的具体动作。';
    }else if(pair&&quote&&r.type!=='short'&&!(key==='answer'&&noTask(r))){
     const keys=pair[i].split(' ');
     const line=r.lines.filter(l=>keys.some(k=>l.f[k])&&!l.f.vague).sort((a,b)=>keys.filter(k=>b.f[k]).length-keys.filter(k=>a.f[k]).length||b.val-a.val)[0];
