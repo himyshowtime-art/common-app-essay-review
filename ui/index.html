@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小文书批改台</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body>
+<header><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#115d52"/><path d="M9 10h13M9 16h9M9 22h6M16 24l4 4L29 14" stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>小文书批改台 <i>Common App</i></div>
+<div class="tools"><button id="sample">看一份示例</button><button id="settings">批改设置</button></div></header>
+<div id="alert" role="status" hidden></div>
+<main>
+<nav>
+<div class="split"><h2>本批文书 <small id="total">1</small></h2><button id="add" aria-label="新增文书">＋</button></div>
+<button id="drop"><strong>↑　拖入或选择文件</strong><span>Word .docx、TXT 或 MD，可多选</span></button><input type="file" accept=".txt,.docx,.md" id="files" multiple hidden>
+<div id="queue"></div>
+<div class="batch"><button class="mainbtn" id="all">批改全部</button><button class="outline" id="bundle">下载全部 Word 与汇总</button>
+<div id="status" role="status"></div><button class="quiet" id="clear">清空本批</button></div>
+</nav>
+<section class="paper">
+<div class="split"><h1>文书与原题</h1><button id="remove" class="quiet">移除此篇</button></div>
+<div class="row"><label>学生编号<input id="id" maxlength="48" placeholder="S001"></label><label>专业或学院 <span>选填</span><input id="program" maxlength="100" placeholder="如 Statistics"></label></div>
+<div class="row"><label>学校 · Top 20<select id="school"><option value="">不指定学校</option></select></label><label>校本题 · 2026–27<select id="preset"></select></label></div>
+<div id="lens"></div>
+<div class="row wide"><label>题型<select id="type"></select></label><label>长度单位<select id="unit"><option value="words">英文词数</option><option value="characters">字符数（含空格）</option></select></label></div>
+<div class="row triple"><label>最少<input id="min" type="number" min="0" max="30000" placeholder="不限制"></label><label>最多<input id="max" type="number" min="0" max="30000" placeholder="按网申填写"></label><label>建议约 <span>非硬性</span><input id="target" type="number" min="0" max="30000" placeholder="选填"></label></div>
+<label>当年原题<textarea id="prompt" maxlength="4000" rows="2" placeholder="粘贴学校原题，保留所有子问。"></textarea></label>
+<div class="split hint"><button id="copy" class="quiet">把题目和限制应用到本批空白题目</button></div>
+<label>学生原文 <span id="counter"></span><textarea id="essay" maxlength="16000" rows="11" placeholder="直接粘贴正文，或从左边选择文件。每份只放一篇文书。建议用编号代替姓名，删除电话和邮箱。"></textarea></label>
+<details><summary>指定必答点或对照上一稿</summary>
+<label>必答点，一行一项 <span>可留空，由模型拆题</span><textarea id="requirements" rows="2" maxlength="1200"></textarea></label>
+<label>上一稿 <span>仅用于比较，不参与本次打分</span><textarea id="previous" rows="4" maxlength="16000"></textarea></label>
+</details>
+<div class="split actions"><button class="mainbtn" id="go">批改并生成 Word</button><button class="outline" id="manual">用 ChatGPT 辅助批改</button></div>
+<p class="fine">文书仅保存在本页内存，刷新会清空。先下载报告再关闭。只导入获得授权、已去标识化的材料。</p>
+</section>
+<aside><div class="split"><h2>批改单</h2><small id="state">未批改</small></div><div id="result"></div></aside>
+</main>
+<dialog id="modelDialog"><form method="dialog">
+<div class="split"><h2>批改设置</h2><button class="close" aria-label="关闭">×</button></div>
+<p>自动批改通过本机服务调用 OpenAI API，按 API 账户用量计费。也可以关闭本窗口，选择「用 ChatGPT 辅助批改」。</p>
+<label>模型<input id="model" maxlength="80"></label>
+<label>OpenAI API 密钥 <input id="key" type="password" autocomplete="off" placeholder="sk-…"></label>
+<p class="fine" id="keyHint"></p>
+<label class="box"><input id="agree" type="checkbox">我有权处理材料，并同意将本轮的原题、学校专业、正文及选填的上一稿和必答点发给 OpenAI。每篇会单独请求。</label>
+<button class="mainbtn" id="save" value="ok">确认设置</button></form></dialog>
+<dialog id="manualDialog"><form method="dialog">
+<div class="split"><h2>用 ChatGPT 辅助批改</h2><button aria-label="关闭">×</button></div>
+<p>1. 下载本篇评阅任务。确认可分享后，将任务文件交给 ChatGPT，让它按文件要求只返回 JSON。此处不会自动上传。</p>
+<button type="button" id="packet" class="outline">下载评阅任务 TXT</button>
+<label>2. 粘贴返回的完整 JSON<textarea id="paste" rows="8" placeholder="包含评分依据与原句的 JSON 对象"></textarea></label>
+<p id="manualError" role="alert"></p>
+<button class="mainbtn" type="button" id="apply">校验并生成 Word</button>
+</form></dialog>
+</body></html>

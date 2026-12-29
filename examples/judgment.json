@@ -1,0 +1,111 @@
+{
+ "summary": "读者记得你发现了被漏掉的人，却还不清楚你打算用统计学解决哪个难题。",
+ "keep": {
+  "quote": "I had never written down anyone who left without getting one",
+  "why": "这个观察让读者看清，平均数可能遗漏了最需要被看到的人。"
+ },
+ "coverage": [
+  {
+   "ask": "想在大学学习的方向",
+   "state": "完整",
+   "quote": "I want to study statistics"
+  },
+  {
+   "ask": "为什么想学这个方向",
+   "state": "完整",
+   "quote": "I love working with numbers"
+  }
+ ],
+ "scores": {
+  "answer": {
+   "rate": 80,
+   "quote": "I want to study statistics",
+   "reason": "明确选统计，但给出的直接理由没有用上前文的发现。"
+  },
+  "puzzle": {
+   "rate": 90,
+   "quote": "I couldn't tell how much longer they would have waited",
+   "reason": "清楚区分观察到的等待与不能观察到的等待。"
+  },
+  "motive": {
+   "rate": 85,
+   "quote": "the library where I volunteer",
+   "reason": "日常志愿工作给出在意问题的理由，还能再交代关心这个数字的原因。"
+  },
+  "detail": {
+   "rate": 95,
+   "quote": "I marked a small cross whenever someone gave up",
+   "reason": "一个记号就让抽象的漏记问题变得可见。"
+  },
+  "agency": {
+   "rate": 90,
+   "quote": "I kept their times in a separate column",
+   "reason": "能看见本人在发现问题后主动选择如何记录。"
+  },
+  "explore": {
+   "rate": 85,
+   "quote": "For a week I marked a small cross",
+   "reason": "有后续尝试，需要说明如何看待两组记录。"
+  },
+  "thinking": {
+   "rate": 70,
+   "quote": "The two columns told different stories.",
+   "reason": "只宣布发现有差异，没有呈现这差异怎样改变判断。"
+  },
+  "method": {
+   "rate": 70,
+   "quote": "I kept their times in a separate column",
+   "reason": "已能区分数据来源，尚未说出希望学习如何处理哪些观测。"
+  },
+  "choice": {
+   "rate": 60,
+   "quote": "I love working with numbers",
+   "reason": "喜欢数字也适用于会计或数学，前面关于看不见的等待才是选择统计的线索。"
+  },
+  "focus": {
+   "rate": 80,
+   "quote": "I hope to use data to make better decisions",
+   "reason": "收尾从具体场景跳到泛指社区决策。"
+  },
+  "voice": {
+   "rate": 90,
+   "quote": "That sounded about right until I realized",
+   "reason": "把自己起初没察觉问题的状态写得自然。"
+  },
+  "economy": {
+   "rate": 85,
+   "quote": "I love working with numbers",
+   "reason": "前两段集中，最后两句可腾出篇幅。"
+  }
+ },
+ "tasks": [
+  {
+   "key": "choice",
+   "quote": "I love working with numbers",
+   "issue": "喜欢数字解释不了为何偏偏选统计",
+   "action": "划掉这句泛泛的理由。回到离开的人，写出一个你想在统计课上学会回答的问题。",
+   "question": "只知道他们离开前等了多久，哪些结论还不能下？"
+  },
+  {
+   "key": "thinking",
+   "quote": "The two columns told different stories.",
+   "issue": "你看到了差别，读者还没看到",
+   "action": "补一个记录中的真实对比，说明它怎样影响你对十一分钟的判断。没有数据就说明局限。",
+   "question": "哪一次记录最让你怀疑原先的平均数？"
+  },
+  {
+   "key": "focus",
+   "quote": "make better decisions for my community",
+   "issue": "结尾突然把范围扩大了",
+   "action": "用图书馆真正面临的一项选择收尾，说明这项选择需要哪类证据。",
+   "question": "如果明天要向馆员提一个问题，你会问什么？"
+  }
+ ],
+ "concern": "无",
+ "verify": "",
+ "revision": "",
+ "school_read": {
+  "quote": "I love working with numbers",
+  "comment": "你已经点明专业。把这句换成漏记离队者让你产生的统计问题，就能把两段经历用起来。"
+ }
+}

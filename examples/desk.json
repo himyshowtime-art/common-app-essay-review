@@ -1,0 +1,10 @@
+{
+ "id": "S014",
+ "school": "washu",
+ "type": "major",
+ "prompt": "Please tell us what you are interested in studying at college and why.",
+ "max": 250,
+ "essay": "At the library where I volunteer, the average wait for a computer was eleven minutes. That sounded about right until I realized I had never written down anyone who left without getting one.\n\nFor a week I marked a small cross whenever someone gave up. I couldn't tell how much longer they would have waited, so I kept their times in a separate column. The two columns told different stories.\n\nI want to study statistics because I love working with numbers. I hope to use data to make better decisions for my community.",
+ "preset": "study",
+ "program": "Statistics"
+}

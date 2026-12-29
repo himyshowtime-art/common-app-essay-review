@@ -1,0 +1,863 @@
+{
+ "princeton": {
+  "name": "Princeton · 普林斯顿",
+  "alias": "Princeton University,普林斯顿大学",
+  "guide": "学术题按申请学位分流。公共服务、校园对话和简答各自独立。",
+  "url": "https://admission.princeton.edu/apply/princeton-specific-questions",
+  "prompts": {
+   "ab": {
+    "type": "combined",
+    "name": "A.B. 或未定方向",
+    "max": 250,
+    "guide": "用感兴趣的问题连接校内学习方式。未定专业也可以答好。",
+    "parts": [
+     "好奇的学术领域",
+     "普林斯顿的项目怎样契合"
+    ]
+   },
+   "bse": {
+    "type": "combined",
+    "name": "B.S.E. 工程",
+    "max": 250,
+    "guide": "把一次接触工程后的具体疑问接到项目上。课堂或日常接触也算，不要求实验室经历。",
+    "parts": [
+     "为何学工程",
+     "已有的工程接触或经历",
+     "普林斯顿项目怎样契合"
+    ]
+   },
+   "voice": {
+    "type": "contribution",
+    "name": "经历与校园对话",
+    "min": 400,
+    "max": 500,
+    "guide": "追踪个人经历如何改变参与讨论的方式，让同学能从中学到什么。",
+    "parts": [
+     "亲历的事和学到的东西",
+     "对校园交流和同学的影响"
+    ]
+   },
+   "service": {
+    "type": "lead",
+    "name": "服务与公民参与",
+    "max": 250,
+    "guide": "找个人与公共责任的交点，可从小处入手，避免把服务写成时长证明。",
+    "parts": []
+   },
+   "mini": {
+    "type": "short",
+    "name": "新技能、快乐或歌曲（每题）",
+    "max": 50,
+    "guide": "只对本题的一个选择评分，不追问学术规划。",
+    "parts": []
+   }
+  }
+ },
+ "harvard": {
+  "name": "Harvard · 哈佛",
+  "alias": "Harvard University,Harvard College,哈佛大学",
+  "guide": "短答各司其职。不要把每一项都写成领导力或学术履历。",
+  "url": "https://college.harvard.edu/guides/application-tips",
+  "prompts": {
+   "contribute": {
+    "type": "contribution",
+    "name": "个人经历与贡献",
+    "max": 150,
+    "guide": "贡献要能从过往的处事方式看出来。",
+    "parts": [
+     "塑造自己的经历",
+     "能带给哈佛的贡献"
+    ]
+   },
+   "debate": {
+    "type": "dialogue",
+    "name": "重大分歧",
+    "max": 150,
+    "guide": "看双方分歧、交流动作和本人所得，允许双方仍然不同意。",
+    "parts": [
+     "一次重要分歧",
+     "如何沟通或互动",
+     "自己学到了什么"
+    ]
+   },
+   "activity": {
+    "type": "activity",
+    "name": "活动或家庭责任",
+    "max": 150,
+    "guide": "课外、工作、旅行或家庭责任都可以，关键是它怎样塑造你。",
+    "parts": [
+     "实际经历",
+     "对自己的影响"
+    ]
+   },
+   "future": {
+    "type": "goals",
+    "name": "未来如何使用教育",
+    "max": 150,
+    "guide": "从想作的一个决定反推教育的用途，允许暂时没有职业头衔。",
+    "parts": [
+     "未来想做什么",
+     "哈佛教育如何派上用场"
+    ]
+   },
+   "room": {
+    "type": "roommate",
+    "name": "室友想了解的三件事",
+    "max": 150,
+    "guide": "三件可辨认的生活信息。不强求书信格式或同一主题。",
+    "parts": [
+     "向室友介绍三件事"
+    ]
+   }
+  }
+ },
+ "yale": {
+  "name": "Yale · 耶鲁",
+  "alias": "Yale University,耶鲁大学",
+  "guide": "把一个学术想法写明白。短答的限制单位是字符，长答则按词。",
+  "url": "https://admissions.yale.edu/essay-topics",
+  "prompts": {
+   "idea": {
+    "type": "idea",
+    "name": "学术想法",
+    "max": 200,
+    "guide": "把读者带进一个同所选领域相关的想法，呈现吸引力。不必写校方资源或职业蓝图。",
+    "parts": [
+     "与所选领域相关的想法",
+     "吸引自己的原因"
+    ]
+   },
+   "short": {
+    "type": "short",
+    "name": "Short takes（每题）",
+    "max": 200,
+    "unit": "characters",
+    "guide": "每题按含空格字符计，约 35 词只是提示。一个准确的选择就可能足够。",
+    "parts": []
+   },
+   "talk": {
+    "type": "dialogue",
+    "name": "分歧对话",
+    "max": 400,
+    "guide": "回到对话为什么对自己有意义，允许以仍未解决的疑问收束。",
+    "parts": []
+   },
+   "group": {
+    "type": "community",
+    "name": "社群意义",
+    "max": 400,
+    "guide": "写出一个群体对你意味着什么。无需承诺大学里的贡献。",
+    "parts": []
+   },
+   "personal": {
+    "type": "identity",
+    "name": "经历与未来校园",
+    "max": 400,
+    "guide": "先解释人如何被经历塑造，再看这段经历可能给大学带来什么。",
+    "parts": []
+   }
+  }
+ },
+ "caltech": {
+  "name": "Caltech · 加州理工",
+  "alias": "California Institute of Technology,加州理工学院",
+  "guide": "区分兴趣、学习过程与探索。请核对学校的 AI 指引，反馈只供自问，学生独立构思和写作。",
+  "url": "https://www.admissions.caltech.edu/apply/first-year-applicants/supplemental-application-essays",
+  "prompts": {
+   "study": {
+    "type": "major",
+    "name": "学术兴趣",
+    "min": 150,
+    "max": 200,
+    "guide": "说明目前为何选择这一个或两个方向，保留不确定性。",
+    "parts": [
+     "感兴趣的方向或课题",
+     "选择的原因"
+    ]
+   },
+   "shared": {
+    "type": "dialogue",
+    "name": "协作学习",
+    "max": 200,
+    "guide": "同伴怎样影响了学习，帮助与被帮助均可。不必有分歧。",
+    "parts": [
+     "共同学习的具体过程",
+     "对合作学习的理解"
+    ]
+   },
+   "process": {
+    "type": "experience",
+    "name": "解题过程",
+    "max": 200,
+    "guide": "即使结果失败，仍能说清当时的取舍。",
+    "parts": [
+     "问题与取舍",
+     "面对不确定性的方法",
+     "仍愿意坚持的做法"
+    ]
+   },
+   "interest": {
+    "type": "idea",
+    "name": "STEM 深入追问",
+    "max": 200,
+    "guide": "允许不同于申报方向的好奇，找出具体让人着迷的转折。",
+    "parts": []
+   },
+   "pursue": {
+    "type": "inquiry",
+    "name": "持续探索",
+    "max": 200,
+    "guide": "跟踪同一个问题随时间深化，不靠名词的难度加分。",
+    "parts": [
+     "吸引自己的问题",
+     "自己怎样持续追索",
+     "仍想弄懂什么"
+    ]
+   },
+   "make": {
+    "type": "creative",
+    "name": "动手制作",
+    "max": 200,
+    "guide": "聚焦解决什么问题及过程带来的发现。",
+    "parts": [
+     "制作或改进的对象",
+     "希望解决的问题",
+     "过程中的发现"
+    ]
+   },
+   "fun": {
+    "type": "contribution",
+    "name": "想与校园分享的事",
+    "min": 100,
+    "max": 150,
+    "guide": "可以是学术之外的个人乐趣。不要默认要办社团。",
+    "parts": []
+   }
+  }
+ },
+ "stanford": {
+  "name": "Stanford · 斯坦福",
+  "alias": "Stanford University,斯坦福大学",
+  "guide": "分别想象同学、室友、校园成员读完能认识你哪一面。",
+  "url": "https://admission.stanford.edu/apply/first-year/apply.html",
+  "prompts": {
+   "idea": {
+    "type": "idea",
+    "name": "学习的兴奋感",
+    "min": 100,
+    "max": 250,
+    "guide": "看哪一步让你还想往下学。亲身经历或想法都成立，避免把兴趣等同获奖。",
+    "parts": [
+     "具体的想法或经历",
+     "它如何激发学习热情"
+    ]
+   },
+   "note": {
+    "type": "roommate",
+    "name": "给未来室友的便条",
+    "min": 100,
+    "max": 250,
+    "guide": "对一个人自然地说话，写出可以一起度过的日常。不要套哈佛三件事格式。",
+    "parts": [
+     "面向未来室友",
+     "能认识作者的信息"
+    ]
+   },
+   "contribute": {
+    "type": "contribution",
+    "name": "独特贡献",
+    "min": 100,
+    "max": 250,
+    "guide": "经历、兴趣或性格怎样转化为在校参与方式。",
+    "parts": [
+     "自己独有的经验或特点",
+     "它如何影响校园参与"
+    ]
+   },
+   "mini": {
+    "type": "short",
+    "name": "短答（每题）",
+    "min": 3,
+    "max": 50,
+    "guide": "分清社会问题、两个暑假、历史时刻、责任、五件事。数量要求只按所选题检查。",
+    "parts": []
+   }
+  }
+ },
+ "penn": {
+  "name": "Penn · 宾大",
+  "alias": "University of Pennsylvania,UPenn,宾夕法尼亚大学",
+  "guide": "分清通用短答和学院题。学院不同，要求不同，不要把校名互换后套写。",
+  "url": "https://admissions.upenn.edu/how-to-apply/preparing-your-application/writing",
+  "prompts": {
+   "note": {
+    "type": "thanks",
+    "name": "感谢便条",
+    "min": 50,
+    "max": 200,
+    "guide": "感谢落在对方做过的事上，语气像真会给对方看。分享便条及写感受是鼓励项。",
+    "parts": [
+     "向尚未正式致谢的人表达感谢"
+    ]
+   },
+   "community": {
+    "type": "mutual",
+    "name": "双向社群",
+    "min": 50,
+    "max": 200,
+    "guide": "写出如何接触一个社群，分别核对自己受到什么影响和会带来什么。",
+    "parts": [
+     "如何探索宾大社群",
+     "学校如何影响自己的视角",
+     "自己如何影响社群"
+    ]
+   },
+   "cas": {
+    "type": "combined",
+    "name": "文理学院",
+    "min": 50,
+    "max": 200,
+    "guide": "由一个真实的好奇心推进到在学院如何探索。不强制确定专业。",
+    "parts": [
+     "想探索的问题或新方法",
+     "在文理学院怎样探索"
+    ]
+   },
+   "wharton": {
+    "type": "wharton",
+    "name": "沃顿商学院",
+    "min": 50,
+    "max": 200,
+    "guide": "将当下议题缩到实际的决策、成因或取舍，再解释沃顿的学习怎样帮助理解。",
+    "parts": [
+     "在意的当下议题",
+     "沃顿教育如何帮助探索"
+    ]
+   },
+   "seas": {
+    "type": "combined",
+    "name": "工程学院",
+    "min": 50,
+    "max": 200,
+    "guide": "把预期专业的学习计划对准具体工程兴趣，资源要能用得上。",
+    "parts": [
+     "工程兴趣和预期专业",
+     "在宾大如何推进"
+    ]
+   },
+   "nursing": {
+    "type": "goals",
+    "name": "护理学院",
+    "min": 50,
+    "max": 200,
+    "guide": "核对动机、未来角色和医疗公平三项，不把笼统的助人愿望视作完整回答。",
+    "parts": [
+     "为何护理",
+     "职业方向",
+     "如何促进医疗公平"
+    ]
+   }
+  }
+ },
+ "duke": {
+  "name": "Duke · 杜克",
+  "alias": "Duke University,杜克大学",
+  "guide": "选校与社群是不同任务。可选题只评实际所答，不因少写选答而扣分。",
+  "url": "https://admissions.duke.edu/apply/",
+  "prompts": {
+   "fit": {
+    "type": "school",
+    "name": "Why Duke",
+    "max": 250,
+    "guide": "学校给你的印象要和自己的目标、价值或兴趣相连。具体学院与活动是可能的例子。",
+    "parts": [
+     "对杜克的认识",
+     "与自己相合的理由"
+    ]
+   },
+   "community": {
+    "type": "contribution",
+    "name": "塑造自己的社群",
+    "max": 250,
+    "guide": "从一段社群经历走到今天的自己，再到能够带来的一项做法。",
+    "parts": [
+     "社群及对自己的影响",
+     "希望带到杜克的收获"
+    ]
+   },
+   "difference": {
+    "type": "dialogue",
+    "name": "与在乎的人意见不同",
+    "max": 250,
+    "guide": "注意关系背景以及所得，不以说服对方计分。",
+    "parts": []
+   },
+   "excited": {
+    "type": "joy",
+    "name": "最近一次兴奋",
+    "max": 250,
+    "guide": "保留事情的近期性和情绪缘由，不强制学术延伸。",
+    "parts": []
+   },
+   "view": {
+    "type": "contribution",
+    "name": "观点与经历",
+    "max": 250,
+    "guide": "看补充的经历能否让人理解你会如何参与校园。",
+    "parts": []
+   }
+  }
+ },
+ "jhu": {
+  "name": "Johns Hopkins · 约翰斯·霍普金斯",
+  "alias": "Johns Hopkins University,Hopkins,约翰霍普金斯大学,约翰斯霍普金斯大学",
+  "guide": "围绕实际互动、个人所得和今后与不同的人合作的方式。",
+  "url": "https://apply.jhu.edu/hopkins-insider/advice-for-crafting-your-supplemental-essay/",
+  "prompts": {
+   "bridges": {
+    "type": "dialogue",
+    "name": "跨越差异",
+    "max": 350,
+    "guide": "差异可以来自方法或经验。听完后做了什么，比只说尊重他人更有用，不要求和解。",
+    "parts": [
+     "亲历的差异和互动",
+     "从中学到了什么",
+     "如何影响对合作或建立联系的理解"
+    ]
+   }
+  }
+ },
+ "northwestern": {
+  "name": "Northwestern · 西北大学",
+  "alias": "Northwestern University,NU,西北",
+  "guide": "区分必答的成长背景和可选的校园问题。可选题要求少于 200 词，按最多 199 处理。",
+  "url": "https://admissions.northwestern.edu/apply/requirements.html",
+  "prompts": {
+   "context": {
+    "type": "contribution",
+    "name": "背景与参与",
+    "max": 300,
+    "guide": "把一个背景因素接到可想象的校园参与方式。题面列出多个方面，选适用的即可。",
+    "parts": [
+     "背景中的重要因素",
+     "如何塑造参与西北大学的方式"
+    ]
+   },
+   "project": {
+    "type": "project",
+    "name": "跨学科创意",
+    "max": 199,
+    "guide": "项目要说明尝试什么，以及哪些协作者的角度有用。",
+    "parts": [
+     "拟议课程、研究或创作",
+     "理想合作者"
+    ]
+   },
+   "rock": {
+    "type": "creative",
+    "name": "The Rock",
+    "max": 199,
+    "guide": "图像、文字或颜色的选择怎样传达自己的用意。",
+    "parts": [
+     "准备画什么",
+     "为何这样画"
+    ]
+   },
+   "belong": {
+    "type": "school",
+    "name": "校园社群",
+    "max": 199,
+    "guide": "选自己愿意参与的社群并解释连接，避免罗列所有组织。",
+    "parts": []
+   },
+   "location": {
+    "type": "school",
+    "name": "地理位置",
+    "max": 199,
+    "guide": "把地点写成会影响日常学习或生活的一种条件。",
+    "parts": []
+   },
+   "view": {
+    "type": "contribution",
+    "name": "观点贡献",
+    "max": 199,
+    "guide": "检查个人背景如何给课堂或校园带来视角。",
+    "parts": []
+   }
+  }
+ },
+ "uchicago": {
+  "name": "UChicago · 芝加哥大学",
+  "alias": "University of Chicago,芝大,Chicago",
+  "guide": "Why Chicago 与创意长文是两套任务。不要给未明确上限的题捏造字数要求。",
+  "url": "https://collegeadmissions.uchicago.edu/apply/essay/",
+  "prompts": {
+   "fit": {
+    "type": "school",
+    "name": "Why UChicago",
+    "guide": "具体的学习、社群与未来愿望怎样在这里实现。不能只重复学校喜欢思辨。",
+    "parts": [
+     "希望怎样学习、生活和发展",
+     "和芝加哥大学的对应关系"
+    ]
+   },
+   "extended": {
+    "type": "extended",
+    "name": "创意长文",
+    "guide": "严肃或异想天开都可以，须回应所选题的设定。看假设能否被继续推演，允许没有人生总结。",
+    "parts": []
+   }
+  }
+ },
+ "columbia": {
+  "name": "Columbia · 哥伦比亚",
+  "alias": "Columbia University,哥伦比亚大学,哥大",
+  "guide": "本轮未能直接核读官网题目，使用通用题型。请按网申粘贴完整原题和限制。",
+  "url": "https://undergrad.admissions.columbia.edu/apply/process/columbia-questions",
+  "prompts": {},
+  "general": true
+ },
+ "dartmouth": {
+  "name": "Dartmouth · 达特茅斯",
+  "alias": "Dartmouth College,达特茅斯学院",
+  "guide": "百词选校和较长的个人题分别评。学术、社群、环境可选，不需要面面俱到。",
+  "url": "https://admissions.dartmouth.edu/glossary-term/writing-supplement",
+  "prompts": {
+   "fit": {
+    "type": "school",
+    "name": "百词选校",
+    "max": 100,
+    "guide": "在百词里留下一个有来由的连接。校方列的是可选角度。",
+    "parts": [
+     "吸引自己的学校特点",
+     "为什么适合自己"
+    ]
+   },
+   "home": {
+    "type": "identity",
+    "name": "成长环境",
+    "max": 250,
+    "guide": "写出实际生活条件怎样塑造自己。",
+    "parts": []
+   }
+  }
+ },
+ "cmu": {
+  "name": "Carnegie Mellon · 卡内基梅隆",
+  "alias": "Carnegie Mellon University,卡内基梅隆大学",
+  "guide": "专业起源、学习目标与补充信息分开评。",
+  "url": "https://www.cmu.edu/admission/admission/admission-consideration",
+  "prompts": {
+   "why": {
+    "type": "major",
+    "name": "专业动机",
+    "max": 300,
+    "guide": "看推动选择的兴趣如何发展。不强求写 CMU 资源。",
+    "parts": [
+     "促成专业选择的兴趣或启发"
+    ]
+   },
+   "learn": {
+    "type": "learning",
+    "name": "怎样定义大学成功",
+    "max": 300,
+    "guide": "写清自己的衡量标准与学习过程，不要只列毕业去向。",
+    "parts": [
+     "大学成功的定义",
+     "学习过程与成功的关系"
+    ]
+   },
+   "extra": {
+    "type": "other",
+    "name": "想补充的信息",
+    "max": 300,
+    "guide": "直接说明想让读者知道什么，不能靠外部链接代替正文。",
+    "parts": []
+   }
+  }
+ },
+ "cornell": {
+  "name": "Cornell · 康奈尔",
+  "alias": "Cornell University,康奈尔大学,康大",
+  "guide": "按实际申请学院选题。工程和 CALS 各有单独的专业与学院题。",
+  "url": "https://admissions.cornell.edu/how-to-apply/first-year-applicants",
+  "prompts": {
+   "why": {
+    "type": "major",
+    "name": "工程学院 · 为什么学工程",
+    "max": 200,
+    "guide": "看怎样用工程思路处理一个具体问题。为何选这所学院留给另一题。",
+    "parts": [
+     "为什么学工程"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "fit": {
+    "type": "school",
+    "name": "工程学院 · 为什么选 Duffield",
+    "max": 200,
+    "guide": "解释愿意在这里学习的原因，避免重复专业起源。",
+    "parts": [
+     "学院与自己的匹配"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "joy": {
+    "type": "joy",
+    "name": "工程学院 · 快乐",
+    "max": 100,
+    "guide": "用一处可感知的细节说明快乐。",
+    "parts": [],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "contribute": {
+    "type": "contribution",
+    "name": "工程学院 · 新的贡献",
+    "max": 100,
+    "guide": "说明个人视角如何带来贡献，是否与其他材料重复由老师复核。",
+    "parts": [],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "activity": {
+    "type": "activity",
+    "name": "工程学院 · 活动或责任",
+    "max": 100,
+    "guide": "重在为何重要，可写家庭责任。",
+    "parts": [],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "award": {
+    "type": "activity",
+    "name": "工程学院 · 成就",
+    "max": 100,
+    "guide": "看本人如何理解这项成就，不按奖项级别评分。",
+    "parts": [],
+    "url": "https://admissions.cornell.edu/first-year-duffield-engineering-applicants"
+   },
+   "cals": {
+    "type": "major",
+    "name": "CALS · 专业",
+    "max": 350,
+    "guide": "看课内外经历、问题和目标如何影响专业选择。",
+    "parts": [
+     "专业吸引力",
+     "影响选择的经历、问题与目标"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-cals-applicants"
+   },
+   "calsfit": {
+    "type": "school",
+    "name": "CALS · 学院",
+    "max": 350,
+    "guide": "选择对自己重要的学习、社群或影响机会，解释如何匹配。",
+    "parts": [],
+    "url": "https://admissions.cornell.edu/first-year-cals-applicants"
+   },
+   "arts": {
+    "type": "combined",
+    "name": "A&S · 文理学院",
+    "max": 650,
+    "guide": "具体的兴趣如何通过博雅课程相互连接，不能只列课名。",
+    "parts": [
+     "吸引自己的学术问题",
+     "怎样借课程探索与连接兴趣"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-arts-sciences-applicants"
+   },
+   "dyson": {
+    "type": "wharton",
+    "name": "商学院 · Dyson 或 Nolan",
+    "max": 650,
+    "guide": "从经历解释关心的议题，具体到实际申请的学院。",
+    "parts": [
+     "自己的商科兴趣和经历",
+     "为何在意",
+     "与目标学院的对应"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-sc-johnson-college-applicants"
+   },
+   "ilr": {
+    "type": "wharton",
+    "name": "ILR · 关心的议题",
+    "max": 650,
+    "guide": "从经历说明关心的议题及与 ILR 的关系。",
+    "parts": [
+     "议题、经历与原因",
+     "与 ILR 的联系"
+    ],
+    "url": "https://admissions.cornell.edu/first-year-ilr-applicants"
+   }
+  }
+ },
+ "brown": {
+  "name": "Brown · 布朗",
+  "alias": "Brown University,布朗大学",
+  "guide": "开放课程、成长、授课和快乐分别评。特殊项目另以网申为准。",
+  "url": "https://admission.brown.edu/apply/how-apply",
+  "prompts": {
+   "open": {
+    "type": "learning",
+    "name": "开放课程",
+    "min": 150,
+    "max": 250,
+    "guide": "看某项个人特质怎样影响在开放课程中的学习选择，不要求罗列校方给的全部特质。",
+    "parts": [
+     "个人特质",
+     "如何影响使用开放课程的方式"
+    ]
+   },
+   "grow": {
+    "type": "contribution",
+    "name": "成长与贡献",
+    "min": 150,
+    "max": 250,
+    "guide": "本人经历的挑战或启发怎样成为未来的贡献。",
+    "parts": [
+     "成长中的挑战或启发",
+     "可以带来的贡献"
+    ]
+   },
+   "teach": {
+    "type": "project",
+    "name": "自设课堂",
+    "min": 100,
+    "max": 150,
+    "guide": "允许非学术技能，重点是教什么。不要求列出合作者。",
+    "parts": []
+   },
+   "joy": {
+    "type": "joy",
+    "name": "生活中的快乐",
+    "min": 100,
+    "max": 150,
+    "guide": "日常细节和重大突破都可成立，不按影响规模评分。",
+    "parts": []
+   }
+  }
+ },
+ "rice": {
+  "name": "Rice · 莱斯",
+  "alias": "Rice University,莱斯大学",
+  "guide": "学术题也问在校探索。第二题另看学校体验，避免重复。",
+  "url": "https://admission.rice.edu/apply/first-year-international-applicants",
+  "prompts": {
+   "major": {
+    "type": "combined",
+    "name": "学术方向与校内探索",
+    "max": 150,
+    "guide": "在有限字数内给一个兴趣缘由和在莱斯继续探索的具体办法。",
+    "parts": [
+     "所选领域吸引自己的原因",
+     "准备如何在莱斯探索"
+    ]
+   },
+   "fit": {
+    "type": "school",
+    "name": "莱斯体验",
+    "max": 150,
+    "guide": "一项学校体验为何对自己有吸引力，和学术题错开。",
+    "parts": []
+   },
+   "house": {
+    "type": "contribution",
+    "name": "住宿学院",
+    "max": 500,
+    "guide": "个人生活经历或视角如何进入与同学分享的日常。",
+    "parts": []
+   },
+   "change": {
+    "type": "contribution",
+    "name": "参与改变",
+    "max": 500,
+    "guide": "由背景形成的视角如何促使自己参与改变。",
+    "parts": []
+   }
+  }
+ },
+ "vanderbilt": {
+  "name": "Vanderbilt · 范德堡",
+  "alias": "Vanderbilt University,范德堡大学,Vandy",
+  "guide": "建议篇幅与硬性上限要区分。",
+  "url": "https://admissions.vanderbilt.edu/apply/personal-essay-and-short-answer-prompts",
+  "prompts": {
+   "growth": {
+    "type": "contribution",
+    "name": "Dare to Grow",
+    "target": 250,
+    "guide": "背景带来的改变必须能解释今后会如何参与校园。",
+    "parts": [
+     "与成长有关的背景",
+     "具体的个人成长",
+     "可能带来的校园贡献"
+    ]
+   }
+  }
+ },
+ "washu": {
+  "name": "WashU · 圣路易斯华盛顿",
+  "alias": "Washington University in St. Louis,WUSTL,圣路易斯华盛顿大学,Washington University in St Louis",
+  "guide": "普通学术兴趣题重在想学什么和为什么。特殊项目另按原题评。",
+  "url": "https://admissions.washu.edu/whats-new-at-washu/",
+  "prompts": {
+   "study": {
+    "type": "major",
+    "name": "学术兴趣与原因",
+    "max": 250,
+    "guide": "用一段经历解释为什么想学这个方向。题面没有要求列出学校资源。",
+    "parts": [
+     "想在大学学习的方向",
+     "为什么想学这个方向"
+    ]
+   }
+  }
+ },
+ "nd": {
+  "name": "Notre Dame · 圣母大学",
+  "alias": "University of Notre Dame,Notre Dame,圣母",
+  "guide": "看个人价值和实际选择。不预设信仰。请核对官网 AI 使用要求，学生自己决定内容并独立写作。",
+  "url": "https://admissions.nd.edu/apply/application-overview/",
+  "prompts": {
+   "must": {
+    "type": "principle",
+    "name": "择校不可妥协的条件",
+    "max": 150,
+    "guide": "解释真正影响择校的底线及个人原因。不要强制罗列学校资源。",
+    "parts": [
+     "择校时不可或缺的条件"
+    ]
+   },
+   "service": {
+    "type": "lead",
+    "name": "服务他人",
+    "min": 50,
+    "max": 100,
+    "guide": "看具体如何回应他人需要。",
+    "parts": []
+   },
+   "faith": {
+    "type": "principle",
+    "name": "信仰与决定",
+    "min": 50,
+    "max": 100,
+    "guide": "只看信仰怎样影响个人选择。",
+    "parts": []
+   },
+   "background": {
+    "type": "contribution",
+    "name": "个人经历",
+    "min": 50,
+    "max": 100,
+    "guide": "背景为何重要，怎样丰富社群。",
+    "parts": []
+   },
+   "cause": {
+    "type": "issue",
+    "name": "愿意争取什么",
+    "min": 50,
+    "max": 100,
+    "guide": "允许小而具体的关切，重在理由。",
+    "parts": []
+   }
+  }
+ }
+}

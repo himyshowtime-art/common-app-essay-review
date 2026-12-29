@@ -1,0 +1,1064 @@
+{
+ "sources": {
+  "ce": "https://www.collegeessayguy.com/blog/why-major-college-essay",
+  "cv": "https://blog.collegevine.com/why-this-major-college-essay",
+  "ar": "https://admitreport.com/blog/why-this-major-essay-examples",
+  "bro": "https://www.collegeessayguy.com/blog/brown-supplemental-essays",
+  "co": "https://www.collegeessayguy.com/blog/cornell-supplemental-essay",
+  "pex": "https://www.collegeessayguy.com/blog/upenn-university-pennsylvania-supplemental-essay",
+  "wus": "https://www.collegeessayguy.com/blog/why-this-college-essay",
+  "db": "https://www.collegeessayguy.com/blog/dartmouth-supplemental-essay",
+  "stx": "https://www.collegeessayguy.com/blog/stanford-supplemental-essay",
+  "yx": "https://www.collegeessayguy.com/blog/yale-supplemental-essay",
+  "jun": "https://apply.jhu.edu/hopkins-insider/advice-for-crafting-your-supplemental-essay/",
+  "cmex": "https://www.collegeessayguy.com/blog/carnegie-mellon-supplemental-essay",
+  "waex": "https://www.collegeessayguy.com/blog/washington-university-st-louis-supplemental-essay",
+  "calex": "https://blog.collegevine.com/caltech-stem-experience-essay",
+  "cal2": "https://www.collegeessayguy.com/blog/caltech-supplemental-essays",
+  "riceex": "https://blog.collegevine.com/rice-university-essay-examples/",
+  "ric": "https://www.collegeessayguy.com/blog/rice-university-supplemental-essays",
+  "coex": "https://www.collegeessayguy.com/blog/columbia-supplemental-essay",
+  "haex": "https://www.collegeessayguy.com/blog/harvard-supplemental-essay",
+  "nwex": "https://www.collegeessayguy.com/blog/northwestern-supplemental-essay",
+  "duex": "https://www.collegeessayguy.com/blog/duke-supplemental-essay",
+  "ndex": "https://www.collegeessayguy.com/blog/university-notre-dame-supplemental-essays",
+  "chex": "https://www.collegeessayguy.com/blog/uchicago-extended-essay",
+  "prc": "https://www.collegeessayguy.com/blog/princeton-supplemental-essays"
+ },
+ "cards": [
+  {
+   "id": "R01",
+   "source": "ce",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "idea"
+   ],
+   "topic": "电气工程·餐馆的安防",
+   "lesson": "家庭经营的具体限制导出技术兴趣，短篇就能建立动机",
+   "boundary": "听亲人介绍与自己做过尝试应分开评分",
+   "keywords": "electrical security engineering",
+   "campus": ""
+  },
+  {
+   "id": "R02",
+   "source": "ce",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "idea",
+    "experience"
+   ],
+   "topic": "性别研究·课堂延伸",
+   "lesson": "课堂反事实追问接到阅读、观察和实际选择",
+   "boundary": "列出多个交叉领域仍需指出共同问题",
+   "keywords": "gender rights policy",
+   "campus": ""
+  },
+  {
+   "id": "R03",
+   "source": "ce",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "goals"
+   ],
+   "topic": "神经科学·自身经历",
+   "lesson": "经历落在想研究的发育过程，专业和行医目标各有位置",
+   "boundary": "医学类比和宏大数据需核实，故事不自动提高准确度",
+   "keywords": "brain biology neuroscience",
+   "campus": ""
+  },
+  {
+   "id": "R04",
+   "source": "ce",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "creative"
+   ],
+   "topic": "文学艺术·叙事媒介",
+   "lesson": "同一兴趣从接收故事走向制作音频与文字作品",
+   "boundary": "若只是书影音书单，仍看不到作者的创作选择",
+   "keywords": "film literary media music",
+   "campus": ""
+  },
+  {
+   "id": "R05",
+   "source": "ce",
+   "kind": "公开教辅示例",
+   "types": [
+    "idea",
+    "major",
+    "short"
+   ],
+   "topic": "数学与计算·多方向",
+   "lesson": "短篇可用一个跨领域的共同疑问统领不同选择",
+   "boundary": "不要把涉及方向多误判为理解深",
+   "keywords": "math physics computer",
+   "campus": ""
+  },
+  {
+   "id": "R06",
+   "source": "cv",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "major"
+   ],
+   "topic": "Duke·生物医学工程",
+   "lesson": "从电路玩具到医疗器械，能看见技术用途如何改变问题",
+   "boundary": "跨学科项目还要说明本人希望解决的环节",
+   "keywords": "biomedical engineering circuits",
+   "campus": "duke"
+  },
+  {
+   "id": "R09",
+   "source": "ar",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "lead",
+    "issue"
+   ],
+   "topic": "青年投票行动",
+   "lesson": "招募伙伴后的分歧推动了对政策分析方式的追问",
+   "boundary": "组织规模与作者理解问题的深度分开评",
+   "keywords": "politics policy vote",
+   "campus": ""
+  },
+  {
+   "id": "R20",
+   "source": "bro",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "school"
+   ],
+   "topic": "Brown 1·外交与发展",
+   "lesson": "区域对象和经济问题组织起不同学习路径",
+   "boundary": "往年课程举例并不自动回答当年的个人特质题",
+   "keywords": "international development politics",
+   "campus": "brown"
+  },
+  {
+   "id": "R21",
+   "source": "bro",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "major"
+   ],
+   "topic": "Brown 2·性别与经济",
+   "lesson": "主动阅读留下的问题可以解释为何要用两种方法",
+   "boundary": "罗列第二专业却不解释交点时，匹配不充分",
+   "keywords": "gender economics",
+   "campus": "brown"
+  },
+  {
+   "id": "R22",
+   "source": "bro",
+   "kind": "公开教辅示例",
+   "types": [
+    "experience",
+    "combined"
+   ],
+   "topic": "Brown 3·历史论文",
+   "lesson": "高中独立写作构成进入多种研究视角的起点",
+   "boundary": "要分清论文已有的结论和下一步探索",
+   "keywords": "history feminism",
+   "campus": "brown"
+  },
+  {
+   "id": "R23",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "school"
+   ],
+   "topic": "Cornell A&S 1·宏观经济",
+   "lesson": "用上课后急着讲给朋友听的内容表现真实兴奋",
+   "boundary": "熟悉校友或校园地标不等于学术匹配",
+   "keywords": "economics data trade",
+   "campus": "cornell"
+  },
+  {
+   "id": "R24",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "school",
+    "combined"
+   ],
+   "topic": "Cornell A&S 2·细胞与合唱",
+   "lesson": "把非学术兴趣也放进具体生活想象",
+   "boundary": "书信创意与校园双关不能替代核心专业理由",
+   "keywords": "cell biology singing",
+   "campus": "cornell"
+  },
+  {
+   "id": "R25",
+   "source": "pex",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "goals"
+   ],
+   "topic": "Penn·材料与可持续",
+   "lesson": "从已有材料研究能力推到进一步要掌握的方法",
+   "boundary": "旧版长文不能成为短题要求资源数量的依据",
+   "keywords": "material energy engineering",
+   "campus": "penn"
+  },
+  {
+   "id": "R26",
+   "source": "pex",
+   "kind": "公开教辅示例",
+   "types": [
+    "major",
+    "combined"
+   ],
+   "topic": "Penn·语言与谈判",
+   "lesson": "家庭沟通困难延伸到语言研究和商业应用",
+   "boundary": "跨学院机会要确认资格，不要直接许诺参加",
+   "keywords": "language business linguistics",
+   "campus": "penn"
+  },
+  {
+   "id": "R28",
+   "source": "wus",
+   "kind": "公开教辅示例",
+   "types": [
+    "combined",
+    "school"
+   ],
+   "topic": "Penn·触觉技术",
+   "lesson": "由人机交互需要推到设计、测试与转化课程",
+   "boundary": "例文中的导师归属可能已变，不能当作今年事实",
+   "keywords": "robotics design haptics",
+   "campus": "penn"
+  },
+  {
+   "id": "R29",
+   "source": "db",
+   "kind": "公开教辅示例",
+   "types": [
+    "school",
+    "goals",
+    "short"
+   ],
+   "topic": "Dartmouth·气候经济",
+   "lesson": "极短篇也能把一道现实问题带进校园实践",
+   "boundary": "开门见山可以很好，不能强制故事起笔",
+   "keywords": "climate economy",
+   "campus": "dartmouth"
+  },
+  {
+   "id": "R34",
+   "source": "pex",
+   "kind": "公开教辅示例",
+   "types": [
+    "thanks"
+   ],
+   "topic": "Penn·编程课感谢信",
+   "lesson": "写清对方怎样改变自己在课堂里的处境，受信人始终在场",
+   "boundary": "只列个人成就或空泛赞美会挤掉感谢",
+   "keywords": "teacher programming",
+   "campus": "penn"
+  },
+  {
+   "id": "R35",
+   "source": "pex",
+   "kind": "公开教辅示例",
+   "types": [
+    "contribution",
+    "mutual",
+    "lead"
+   ],
+   "topic": "Penn·从羊群到环境行动",
+   "lesson": "实地观察说明为什么希望把短期努力延伸为长期参与",
+   "boundary": "未来校园承诺与已完成结果要分开",
+   "keywords": "environment park",
+   "campus": "penn"
+  },
+  {
+   "id": "R36",
+   "source": "pex",
+   "kind": "公开教辅示例",
+   "types": [
+    "mutual",
+    "roommate"
+   ],
+   "topic": "Penn·与自己不同的同学",
+   "lesson": "想象相互邀请的具体活动，两个方向都有动作",
+   "boundary": "不能只写别人给我的机会",
+   "keywords": "roommate exchange",
+   "campus": "penn"
+  },
+  {
+   "id": "R37",
+   "source": "yx",
+   "kind": "公开教辅示例",
+   "types": [
+    "dialogue",
+    "issue"
+   ],
+   "topic": "校队标志争论",
+   "lesson": "公开冲突后转入持续私下交流，能看见互动方式变化",
+   "boundary": "异校例文不得照搬结尾校名，观点胜负不计分",
+   "keywords": "mascot debate",
+   "campus": "yale"
+  },
+  {
+   "id": "R38",
+   "source": "yx",
+   "kind": "公开教辅示例",
+   "types": [
+    "dialogue"
+   ],
+   "topic": "语言课上的漫画",
+   "lesson": "分歧影响到同伴关系，事后辨认自身偏向",
+   "boundary": "将来愿意倾听不能抹去现场回应的缺失",
+   "keywords": "politics caricature",
+   "campus": "yale"
+  },
+  {
+   "id": "R39",
+   "source": "jun",
+   "kind": "官方教学",
+   "types": [
+    "dialogue",
+    "lead"
+   ],
+   "topic": "JHU 官方拆题·合作",
+   "lesson": "区分倾听、协作和挑战假设，改变提问方式也有价值",
+   "boundary": "这是命题指导，不能要求所有分歧都和解",
+   "keywords": "collaboration",
+   "campus": "jhu"
+  },
+  {
+   "id": "R45",
+   "source": "db",
+   "kind": "公开教辅示例",
+   "types": [
+    "identity",
+    "creative"
+   ],
+   "topic": "Dartmouth·自造词",
+   "lesson": "语言游戏把观察和兴趣编排在独特的自我介绍里",
+   "boundary": "花样结构仍需让读者读懂作者",
+   "keywords": "language camera",
+   "campus": "dartmouth"
+  },
+  {
+   "id": "R46",
+   "source": "db",
+   "kind": "公开教辅示例",
+   "types": [
+    "identity",
+    "contribution"
+   ],
+   "topic": "Dartmouth·家庭餐桌",
+   "lesson": "家庭中被忽略的经历和后来创作儿童书形成联系",
+   "boundary": "不应要求每个身份故事都发展为社会事业",
+   "keywords": "gender family",
+   "campus": "dartmouth"
+  },
+  {
+   "id": "R47",
+   "source": "db",
+   "kind": "公开教辅示例",
+   "types": [
+    "identity",
+    "other"
+   ],
+   "topic": "Dartmouth·迁居年表",
+   "lesson": "用人生节点标出地方、语言和兴趣的变化",
+   "boundary": "时间线要有选择，不能变成履历",
+   "keywords": "photo migration",
+   "campus": "dartmouth"
+  },
+  {
+   "id": "R53",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "joy",
+    "short"
+   ],
+   "topic": "Cornell·节日积木",
+   "lesson": "每年重复的家庭小仪式本身就能回答快乐",
+   "boundary": "不必额外补学术意义",
+   "keywords": "lego family",
+   "campus": "cornell"
+  },
+  {
+   "id": "R54",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "joy"
+   ],
+   "topic": "仰望夜空",
+   "lesson": "同一活动既有同伴玩笑也有独处时的思绪",
+   "boundary": "不要用抽象宇宙感悟挤掉私人感受",
+   "keywords": "star night",
+   "campus": "cornell"
+  },
+  {
+   "id": "R55",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "community",
+    "identity"
+   ],
+   "topic": "Cornell·记忆教育",
+   "lesson": "身份接到具体教育责任，个人与群体相互影响",
+   "boundary": "不能因题材历史重量额外加分",
+   "keywords": "history community",
+   "campus": "cornell"
+  },
+  {
+   "id": "R56",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "community",
+    "creative"
+   ],
+   "topic": "Cornell·讲故事的人",
+   "lesson": "用共同实践定义不受地理限制的群体",
+   "boundary": "点名一群人之后还需写自己怎样身处其中",
+   "keywords": "stories",
+   "campus": "cornell"
+  },
+  {
+   "id": "R57",
+   "source": "co",
+   "kind": "公开教辅示例",
+   "types": [
+    "lead",
+    "community"
+   ],
+   "topic": "饮水设施倡议",
+   "lesson": "第一次提议遇阻后转向集体争取，影响可观察",
+   "boundary": "团队结果要进一步区分个人贡献和估算口径",
+   "keywords": "water service",
+   "campus": "cornell"
+  },
+  {
+   "id": "R60",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "issue"
+   ],
+   "topic": "Stanford·AI 滥用",
+   "lesson": "极短答从如何定义问题切入",
+   "boundary": "反问之后仍要交代自己的判断",
+   "keywords": "ethics AI",
+   "campus": "stanford"
+  },
+  {
+   "id": "R61",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "activity"
+   ],
+   "topic": "Stanford·假期与鸡舍",
+   "lesson": "课程工作与家中发明并列，在清单里展现反差",
+   "boundary": "允许片语，不按长文过渡要求打分",
+   "keywords": "coding summer",
+   "campus": "stanford"
+  },
+  {
+   "id": "R62",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short"
+   ],
+   "topic": "Stanford·购物的总统",
+   "lesson": "选历史人物的一个具体日常时刻，显出私人好奇心",
+   "boundary": "陌生冷知识要能说明为什么想亲见",
+   "keywords": "history",
+   "campus": "stanford"
+  },
+  {
+   "id": "R63",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "creative"
+   ],
+   "topic": "Stanford·画室一刻",
+   "lesson": "把宏观艺术兴趣压到完成一幅画的时刻",
+   "boundary": "别只列名作和作者",
+   "keywords": "art studio",
+   "campus": "stanford"
+  },
+  {
+   "id": "R64",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "activity",
+    "short"
+   ],
+   "topic": "Stanford·处理采访噪声",
+   "lesson": "极短篇里交代困难、制作决策和结果",
+   "boundary": "工时与结果之间仍需可信联系",
+   "keywords": "video sound",
+   "campus": "stanford"
+  },
+  {
+   "id": "R65",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "joy"
+   ],
+   "topic": "Stanford·五件小事",
+   "lesson": "可见的生物观察与球场日常并列，显示多面性",
+   "boundary": "清单先核数量，无需硬补人生感悟",
+   "keywords": "volleyball family",
+   "campus": "stanford"
+  },
+  {
+   "id": "R66",
+   "source": "stx",
+   "kind": "公开教辅示例",
+   "types": [
+    "roommate"
+   ],
+   "topic": "Stanford·深夜的来信",
+   "lesson": "作息、音乐和点歌邀请能让未来室友参与",
+   "boundary": "独特习惯无需全部包装成成就",
+   "keywords": "violin roommate",
+   "campus": "stanford"
+  },
+  {
+   "id": "R67",
+   "source": "yx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "creative"
+   ],
+   "topic": "Yale·虚拟课程",
+   "lesson": "像一门真正能开的课，题目同时带出态度和角度",
+   "boundary": "用字符上限判定，不能默认为相同词数",
+   "keywords": "course media",
+   "campus": "yale"
+  },
+  {
+   "id": "R68",
+   "source": "yx",
+   "kind": "公开教辅示例",
+   "types": [
+    "short",
+    "activity"
+   ],
+   "topic": "Yale·深夜游戏开发",
+   "lesson": "从做游戏的多项工作中挑出最享受的一个交流瞬间",
+   "boundary": "和活动表重复时需要有新增视角",
+   "keywords": "game code",
+   "campus": "yale"
+  },
+  {
+   "id": "R71",
+   "source": "cmex",
+   "kind": "公开教辅示例",
+   "campus": "cmu",
+   "topic": "氢能与飞行器",
+   "types": [
+    "major",
+    "idea"
+   ],
+   "lesson": "把做车时的限制变成飞行器的新问题",
+   "boundary": "未来设计还只是设想，别当作成果",
+   "keywords": "cmu major idea"
+  },
+  {
+   "id": "R72",
+   "source": "cmex",
+   "kind": "公开教辅示例",
+   "campus": "cmu",
+   "topic": "装机与辅助视觉",
+   "types": [
+    "major"
+   ],
+   "lesson": "拆装小事接到技术成本和跨学科需求",
+   "boundary": "童年和未来宏愿之间要有自己如何探索的证据",
+   "keywords": "cmu major"
+  },
+  {
+   "id": "R73",
+   "source": "cmex",
+   "kind": "公开教辅示例",
+   "campus": "cmu",
+   "topic": "发布工具与协作",
+   "types": [
+    "goals",
+    "activity"
+   ],
+   "lesson": "上线瞬间引出自己认为什么样的学习有价值",
+   "boundary": "环境好不自动说明怎样和同伴学习",
+   "keywords": "cmu goals activity"
+  },
+  {
+   "id": "R74",
+   "source": "cmex",
+   "kind": "公开教辅示例",
+   "campus": "cmu",
+   "topic": "料理社团与交流",
+   "types": [
+    "goals",
+    "community"
+   ],
+   "lesson": "厨房和学术场合共享一个建立联系的标准",
+   "boundary": "把不同场景并列仍要点明衡量方法",
+   "keywords": "cmu goals community"
+  },
+  {
+   "id": "R75",
+   "source": "cmex",
+   "kind": "公开教辅示例",
+   "campus": "cmu",
+   "topic": "巴西手工市场",
+   "types": [
+    "identity",
+    "other"
+   ],
+   "lesson": "一件民间出版物使文化身份有了可以触摸的物件",
+   "boundary": "物件来历要给个人体验让位",
+   "keywords": "cmu identity other"
+  },
+  {
+   "id": "R76",
+   "source": "waex",
+   "kind": "公开教辅示例",
+   "campus": "washu",
+   "topic": "地铁广告与科学观念",
+   "types": [
+    "major",
+    "idea"
+   ],
+   "lesson": "从一则广告追问对一类事物的直觉判断",
+   "boundary": "介绍专家工作不能替代个人好奇",
+   "keywords": "washu major idea"
+  },
+  {
+   "id": "R77",
+   "source": "waex",
+   "kind": "公开教辅示例",
+   "campus": "washu",
+   "topic": "亲人病情与遗传学",
+   "types": [
+    "major",
+    "experience"
+   ],
+   "lesson": "原定机会取消后主动换途径继续学习",
+   "boundary": "列课程不足以说明理解发生了什么变化",
+   "keywords": "washu major experience"
+  },
+  {
+   "id": "R78",
+   "source": "waex",
+   "kind": "公开教辅示例",
+   "campus": "washu",
+   "topic": "孕产健康与交通",
+   "types": [
+    "combined",
+    "issue"
+   ],
+   "lesson": "将复杂公共问题拆成能分析的交通条件",
+   "boundary": "学生参与校方项目的权限必须另核",
+   "keywords": "washu combined issue"
+  },
+  {
+   "id": "R79",
+   "source": "calex",
+   "kind": "公开教辅示例",
+   "campus": "caltech",
+   "topic": "机器人绕路",
+   "types": [
+    "experience",
+    "major",
+    "creative"
+   ],
+   "lesson": "失败现象让选择算法有了具体动机",
+   "boundary": "算法名本身不能证明理解和本人贡献",
+   "keywords": "caltech experience major creative"
+  },
+  {
+   "id": "R80",
+   "source": "calex",
+   "kind": "公开教辅示例",
+   "campus": "caltech",
+   "topic": "课堂实验的意外",
+   "types": [
+    "experience",
+    "idea"
+   ],
+   "lesson": "追问结果和预期不符的原因，体现主动学习",
+   "boundary": "同时做多处改变不能断言是哪项导致结果",
+   "keywords": "caltech experience idea"
+  },
+  {
+   "id": "R81",
+   "source": "cal2",
+   "kind": "公开教辅示例",
+   "campus": "caltech",
+   "topic": "图形编程到兴趣聚焦",
+   "types": [
+    "major"
+   ],
+   "lesson": "长期接触的领域逐渐收窄，读者能跟上方向的选择",
+   "boundary": "技术密度和思考深度应分开",
+   "keywords": "caltech major"
+  },
+  {
+   "id": "R82",
+   "source": "cal2",
+   "kind": "公开教辅示例",
+   "campus": "caltech",
+   "topic": "制作相机图样",
+   "types": [
+    "creative",
+    "experience"
+   ],
+   "lesson": "小作品展示工具选择与个人审美的交点",
+   "boundary": "软件名不能代替制作时的决定",
+   "keywords": "caltech creative experience"
+  },
+  {
+   "id": "R83",
+   "source": "cal2",
+   "kind": "公开教辅示例",
+   "campus": "caltech",
+   "topic": "开放日的颜色观察",
+   "types": [
+    "idea",
+    "experience"
+   ],
+   "lesson": "具体可见的课堂体验使问题产生吸引力",
+   "boundary": "一次接触不能证明已经持续研究",
+   "keywords": "caltech idea experience"
+  },
+  {
+   "id": "R84",
+   "source": "riceex",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "宿舍晚间讨论",
+   "types": [
+    "community",
+    "contribution",
+    "mutual"
+   ],
+   "lesson": "寝室学习的回忆支撑了日后想一起做的事",
+   "boundary": "未来小组不能写成现有组织",
+   "keywords": "rice community contribution mutual"
+  },
+  {
+   "id": "R85",
+   "source": "ric",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "分子研究与伦理",
+   "types": [
+    "major",
+    "idea"
+   ],
+   "lesson": "从营地兴趣转向学科的用途和伦理边界",
+   "boundary": "回答新版结合题还要另谈校内探索",
+   "keywords": "rice major idea"
+  },
+  {
+   "id": "R86",
+   "source": "ric",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "课堂知识与暑期项目",
+   "types": [
+    "experience",
+    "major"
+   ],
+   "lesson": "把学科积累接到实习任务中",
+   "boundary": "项目目标不等于个人贡献",
+   "keywords": "rice experience major"
+  },
+  {
+   "id": "R87",
+   "source": "ric",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "同伴支持与校园生活",
+   "types": [
+    "school",
+    "mutual"
+   ],
+   "lesson": "一次同辈互助解释在意何种校园条件",
+   "boundary": "其他学校是否也有不能凭感觉断定",
+   "keywords": "rice school mutual"
+  },
+  {
+   "id": "R88",
+   "source": "ric",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "团队活动与合作环境",
+   "types": [
+    "school"
+   ],
+   "lesson": "从不同活动提取对合作方式的偏好",
+   "boundary": "合作是常见词，需具体说明如何合作",
+   "keywords": "rice school"
+  },
+  {
+   "id": "R89",
+   "source": "ric",
+   "kind": "公开教辅示例",
+   "campus": "rice",
+   "topic": "舞蹈和游戏",
+   "types": [
+    "school",
+    "contribution"
+   ],
+   "lesson": "兴趣能带出多种真实的参与方式",
+   "boundary": "多个专名会挤掉对个人理由的解释",
+   "keywords": "rice school contribution"
+  },
+  {
+   "id": "R90",
+   "source": "coex",
+   "kind": "公开教辅示例",
+   "campus": "columbia",
+   "topic": "课外接触清单",
+   "types": [
+    "short"
+   ],
+   "lesson": "选择组合本身就能传递阅读偏好",
+   "boundary": "旧示例的作者标注和格式不可套用",
+   "keywords": "columbia short"
+  },
+  {
+   "id": "R91",
+   "source": "coex",
+   "kind": "公开教辅示例",
+   "campus": "columbia",
+   "topic": "线上读书社群",
+   "types": [
+    "mutual",
+    "contribution"
+   ],
+   "lesson": "用师生轮流参与的方式说明如何维系群体",
+   "boundary": "要再看自己受到了怎样的影响",
+   "keywords": "columbia mutual contribution"
+  },
+  {
+   "id": "R92",
+   "source": "coex",
+   "kind": "公开教辅示例",
+   "campus": "columbia",
+   "topic": "与父亲的分歧",
+   "types": [
+    "dialogue"
+   ],
+   "lesson": "公共议题回到长期而具体的家庭关系",
+   "boundary": "有分歧不等于有互动，需回到对话",
+   "keywords": "columbia dialogue"
+  },
+  {
+   "id": "R93",
+   "source": "coex",
+   "kind": "公开教辅示例",
+   "campus": "columbia",
+   "topic": "暑期讨论与核心课程",
+   "types": [
+    "school",
+    "combined"
+   ],
+   "lesson": "以前追问过的问题为关注课程体系提供了来由",
+   "boundary": "后面增加机会清单可能冲淡核心动机",
+   "keywords": "columbia school combined"
+  },
+  {
+   "id": "R94",
+   "source": "haex",
+   "kind": "公开教辅示例",
+   "campus": "harvard",
+   "topic": "同一社群里的差异",
+   "types": [
+    "identity",
+    "community",
+    "contribution"
+   ],
+   "lesson": "同学的日常习惯让群体内部差异可见",
+   "boundary": "停留在理解多样性仍没有交代未来贡献",
+   "keywords": "harvard identity community contribution"
+  },
+  {
+   "id": "R95",
+   "source": "nwex",
+   "kind": "公开教辅示例",
+   "campus": "northwestern",
+   "topic": "用墙纸意象作画",
+   "types": [
+    "creative",
+    "short"
+   ],
+   "lesson": "图像的每个具体构件都能解释其用意",
+   "boundary": "分析原作品不应完全盖过自己的选取理由",
+   "keywords": "northwestern creative short"
+  },
+  {
+   "id": "R96",
+   "source": "nwex",
+   "kind": "公开教辅示例",
+   "campus": "northwestern",
+   "topic": "田径队慢跑者",
+   "types": [
+    "community"
+   ],
+   "lesson": "承认自己跑得慢使归属感的来源更鲜明",
+   "boundary": "仍需回应题面是否问未来参与",
+   "keywords": "northwestern community"
+  },
+  {
+   "id": "R97",
+   "source": "duex",
+   "kind": "公开教辅示例",
+   "campus": "duke",
+   "topic": "性别平等与创业",
+   "types": [
+    "school",
+    "combined"
+   ],
+   "lesson": "同一个目标贯穿专业和校外行动设想",
+   "boundary": "未来服务不能假定对象有同样需求",
+   "keywords": "duke school combined"
+  },
+  {
+   "id": "R98",
+   "source": "duex",
+   "kind": "公开教辅示例",
+   "campus": "duke",
+   "topic": "能源与环境工程",
+   "types": [
+    "school",
+    "combined"
+   ],
+   "lesson": "由希望弄懂的装置连接课程选择",
+   "boundary": "写成已获教师指导前须有事实根据",
+   "keywords": "duke school combined"
+  },
+  {
+   "id": "R99",
+   "source": "duex",
+   "kind": "公开教辅示例",
+   "campus": "duke",
+   "topic": "房间里的家庭合照",
+   "types": [
+    "identity"
+   ],
+   "lesson": "一个具体空间承载身份选择的疑惑",
+   "boundary": "意象过多会挤掉本人的思考",
+   "keywords": "duke identity"
+  },
+  {
+   "id": "R100",
+   "source": "ndex",
+   "kind": "公开教辅示例",
+   "campus": "nd",
+   "topic": "金融与人文",
+   "types": [
+    "school",
+    "principle"
+   ],
+   "lesson": "把跨学科愿望写成对决策局限的真实关注",
+   "boundary": "学校细节不能替代择校底线",
+   "keywords": "nd school principle"
+  },
+  {
+   "id": "R101",
+   "source": "ndex",
+   "kind": "公开教辅示例",
+   "campus": "nd",
+   "topic": "每日善举",
+   "types": [
+    "lead",
+    "principle"
+   ],
+   "lesson": "把信念落实到持续发生的小事",
+   "boundary": "罗列行动不等于解释如何做决定",
+   "keywords": "nd lead principle"
+  },
+  {
+   "id": "R102",
+   "source": "chex",
+   "kind": "公开教辅示例",
+   "campus": "uchicago",
+   "topic": "气泡水的阵营",
+   "types": [
+    "extended",
+    "creative",
+    "issue"
+   ],
+   "lesson": "从日常争论推到消费心理，使假设继续生长",
+   "boundary": "理论定义过多会削弱作者声音",
+   "keywords": "uchicago extended creative issue"
+  },
+  {
+   "id": "R103",
+   "source": "chex",
+   "kind": "公开教辅示例",
+   "campus": "uchicago",
+   "topic": "茶杯与原创性",
+   "types": [
+    "extended",
+    "creative",
+    "idea"
+   ],
+   "lesson": "用一个艺术品贯穿抽象问题的多次推演",
+   "boundary": "名家观点不能代替自己的结论",
+   "keywords": "uchicago extended creative idea"
+  },
+  {
+   "id": "R104",
+   "source": "prc",
+   "kind": "公开教辅示例",
+   "campus": "princeton",
+   "topic": "机器人工作坊",
+   "types": [
+    "major",
+    "combined"
+   ],
+   "lesson": "由一次具体接触追问希望独立研究什么",
+   "boundary": "学校要求和个人参与资格需核对",
+   "keywords": "princeton major combined"
+  },
+  {
+   "id": "R105",
+   "source": "prc",
+   "kind": "公开教辅示例",
+   "campus": "princeton",
+   "topic": "编程与机器人",
+   "types": [
+    "major",
+    "combined"
+   ],
+   "lesson": "长时间动手能说明兴趣怎样形成",
+   "boundary": "动手年数不能代替一次具体决定",
+   "keywords": "princeton major combined"
+  }
+ ]
+}
