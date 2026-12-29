@@ -13,18 +13,18 @@ export const feedback={
  "comments": [
   {
    "quote": "I wrote “bad data” in the margin of my notebook and moved on.",
-   "comment": "这句值得留。先把问题归给数据，后来又去翻记录，读者才看得到你改变了判断。删掉这次草率的决定，开头就只剩一次顺利的发现。",
-   "move": "保留这句和后面的时间戳。省下解释自己“严谨”的篇幅，让读者从前后对照里得出结论。"
+   "comment": "“bad data” 这两个字我舍不得删。你当时已经给这件事下了结论，过了一周却又翻回那一页。",
+   "move": "如果还记得是什么让你起了疑心，就在核对时间之前写一句。"
   },
   {
    "quote": "Chicago offers countless opportunities to gain real-world experience, and Evanston has the perfect balance of a college town and a big city.",
-   "comment": "上一段刚发现两个样本不能轻易放在一起比，我在等你说下一次会怎样取样。这里转去介绍城市，最值得追问的线索断了。",
-   "move": "删去这层概括。原题让你挑最吸引自己的地方，单写湖岸就足够。除非两座城市能改变你观察水体的办法，否则不用分别补写。"
+   "comment": "刚读到两次采样差了好几个小时，我正等你说下回打算怎么取样。这里突然开始介绍城市，我有点跟不上了。",
+   "move": "试着把这一段拿掉，直接接上那句一下午能走回湖边好几次的话。"
   },
   {
    "quote": "I hope to become a responsible steward of our planet.",
-   "comment": "前一句让我看见你一下午几次走回湖边。这句把一个有具体习惯的人写成了任何想保护环境的申请者。",
-   "move": "收在一次可想象的观察上。可以呼应开头的笔记本，想清楚下一次你会在写下“bad data”以前先核对哪一项。"
+   "comment": "我更喜欢你刚才写的那个来回走了好几趟的人。写到保护地球，反而看不见他了。",
+   "move": "结尾可以回到那本笔记上。如果两次读数又对不上，这回你会先看哪里？"
   }
  ],
  "findings": [],

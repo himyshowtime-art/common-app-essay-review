@@ -1,5 +1,5 @@
 import {inspect,guideFor,nextComparison} from './links.mjs?v=13';
-import {planRevision} from './coach.mjs?v=16';
+import {planRevision} from './coach.mjs?v=18';
 // Offline hints only. A lexical match is not a verified school offering.
 import {criteria,noTask} from './checks.mjs?v=13';
 import {routes,hasSchool} from './rubrics.mjs?v=13';
@@ -96,12 +96,15 @@ function resources(r){
      '在'+name+'里能读到一个机会类别，还无法辨认具体安排。',
      '能辨认'+name+'。'+(action?'你已写了打算做的事，但':'')+'原稿里还找不到关于“'+g.labels[1]+'”的独立说明。',
      name+'有了具体内容。'+(action?'也有你想做的事。':'')+'读者还不知道这个选择从你自己的什么需要出发。',
-     '能分别找到'+name+'和个人材料。为什么学校提供的这一点能回应你原来的问题，还得由读者推断。',
+     '我读到了你为什么在意这件事，也看懂了'+name+'的安排。可如果少了它，你原来的计划会在哪一步遇到困难？',
      '已经找到你选择'+name+'的个人理由。如果题目只问偏好，理由讲清楚即可。',
      '能从个人问题读到'+name+'的用法。这一条优先保留，没必要再凑同类资源。'
     ][rank];
     const revision=gap<0?'保留“'+tiny(action)+'”中与你之前经历呼应的部分。与这一选择无关的介绍可以缩短。':g.next[gap];
-    const specific=nextComparison(item,key);
+    let specific=nextComparison(item,key);
+    if(!specific&&rank===3&&key==='mechanism'&&action&&/(?:each|every) (?:week|month|year)|weekly|每[周月年]/iu.test(detail)){
+     specific={why:'你已经写了想用'+name+'做什么。读到这里，我还想知道为什么值得一再回去。',step:'写写第二次去的时候，你想拿什么和第一次比。这会让人明白，学校固定留出这段时间对你有什么用。'};
+    }
     items.push({...item,analysis:specific?.why||analysis,revision:specific?.step||revision});
     if(items.length>=12)break;
    }

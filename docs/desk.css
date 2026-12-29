@@ -112,7 +112,7 @@ select,input{height:45px;padding:6px 9px;margin-top:5px;font-size:16px;font-weig
 .downloads button{padding:10px 16px}
 .reportLayout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:23px;align-items:start}
 .readingPanel{min-width:0;line-height:1.8;font-size:var(--copy)}
-#modes{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 var(--inset);border-bottom:1px solid var(--line);background:var(--paper);border-radius:17px 17px 0 0}
+#modes{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-start;gap:32px;padding:0 var(--inset);border-bottom:1px solid var(--line);background:var(--paper);border-radius:17px 17px 0 0}
 #modes button{position:relative;color:#46536b;padding:0 3px;height:61px;font-size:16px;font-weight:500;border-radius:0;white-space:nowrap}
 #modes button:hover,#modes button[aria-pressed="true"]{color:var(--blue)}
 #modes button[aria-pressed="true"]{font-weight:700}
@@ -162,9 +162,9 @@ details>p{margin-top:8px}
 .rowHead{gap:12px;font-size:var(--subtitle)}
 .rowHead .points b{color:var(--blue)}
 .rowHead .points span{font-size:var(--small)}
-.dimRow,.teacherNote,.routeCard{border-top:1px solid var(--line);padding:23px 0;scroll-margin-top:78px}
-.dimTable,.teacherNote:first-of-type,.routeCard:first-of-type{margin-top:20px}
-.dimRow:last-child,.teacherNote:last-child,.routeCard:last-child{padding-bottom:0}
+.dimRow{border-top:1px solid var(--line);padding:23px 0;scroll-margin-top:78px}
+.dimTable{margin-top:20px}
+.dimRow:last-child{padding-bottom:0}
 .dimRow:focus .rowHead h3{color:var(--blue)}
 .checkList,.guideExample{margin-top:12px}
 .checkList+.guideExample{margin-top:1px}
@@ -174,19 +174,10 @@ details>p{margin-top:8px}
 .checkPart .rowHead{font-size:var(--copy);margin-bottom:5px}
 .checkPart .citation{margin-top:10px}
 .citation b,.draftPara small{display:block;font:600 var(--small)/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--sub);margin-bottom:5px}
-.teacherNote blockquote{border-left:3px solid #96aadc;padding:0 0 0 17px;margin:11px 0 20px}
-.citation.empty blockquote{font:inherit;font-size:var(--small);color:var(--sub)}
-.routeCard{padding:15px 0}
-.routeCard>summary{font-size:var(--copy);color:var(--ink)}
-.routeCard>summary b{font-size:var(--subtitle)}
-.routeCard>summary:hover b{color:var(--blue)}
-.status{margin-left:auto;text-align:right;font-size:var(--small);color:var(--blue);flex-shrink:0}
-.absent{color:var(--sub);font-weight:400}
-.routeItem{padding:3px 0 4px}
-.routeItem h3{margin:14px 0 4px}
-.linkEvidence{padding-left:18px;border-left:3px solid var(--line);margin-top:20px}
-.linkEvidence .citation{margin-bottom:12px}
-.draftPara{margin-top:23px}
+.draftQuestion{color:var(--sub);font-size:var(--small);line-height:1.65;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.passage+.passage,.draftQuestion+.passage{margin-top:21px}
+.draftPara mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-color:#91a7ce;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.marginNote{margin:13px 0 4px;padding:0 0 0 17px;border-left:3px solid #879fcc;font-size:var(--copy);line-height:1.8;overflow-wrap:anywhere}
 #saved{position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);padding:11px 18px;background:var(--ink);color:#fff;max-width:95vw;width:max-content;border-radius:10px;box-shadow:var(--shadow)}
 dialog{max-width:min(635px,94vw);width:100%;max-height:88vh;margin:auto;color:var(--ink);background:var(--paper);padding:0;border:0;border-radius:16px;box-shadow:0 10px 70px #07122a33}
 dialog::backdrop{background:#0c172c70}
@@ -269,18 +260,15 @@ dialog::backdrop{background:#0c172c70}
  #scoreCard{padding:11px 18px}
  .total{gap:10px}
  .grade{font-size:30px}.grade small{font-size:15px}
- #modes{padding-inline:13px;gap:3px;border-radius:13px 13px 0 0}
+ #modes{padding-inline:var(--inset);gap:26px;border-radius:13px 13px 0 0}
  #modes button{padding-inline:0;font-size:clamp(13px,3.45vw,15px);height:52px}
  #lead,#details>section{padding-top:20px}
  .labeled{display:block;margin-top:14px}
  .labeled strong{display:block;margin-bottom:3px}
- .routeCard>summary{flex-wrap:wrap;gap:7px}
- .routeCard>summary b{font-size:var(--copy)}
- .routeCard>summary .status{font-size:14px}
- .teacherNote,.dimRow{padding:18px 0}
+ .dimRow{padding:18px 0}
  .upgrade{flex-wrap:wrap}
  .upgrade button{flex-grow:1}
- .checkPart,.guideExample[open]>p,.guideExample .labeled,.linkEvidence{padding-left:11px}
+ .checkPart,.guideExample[open]>p,.guideExample .labeled{padding-left:11px}
 }
 @media(max-width:400px){
  .bar,main{padding-inline:10px}
@@ -294,7 +282,7 @@ dialog::backdrop{background:#0c172c70}
 }
 @media(max-width:350px){
  nav button{font-size:13px}.brand img,.reportNav button svg{display:none}
- #modes{display:grid;grid-template-columns:repeat(3,1fr);padding:4px 7px}
+ #modes{display:grid;grid-template-columns:repeat(2,1fr);padding:4px 7px}
  #modes button{height:36px}
  .dimRow{scroll-margin-top:96px}
 }

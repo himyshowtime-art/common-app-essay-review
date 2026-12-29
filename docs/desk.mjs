@@ -1,11 +1,11 @@
 import {families,familyFor} from './families.mjs?v=13';
-import {draft,feedback} from './teacher.mjs?v=17';
-import {example,exampleReview} from './example.mjs?v=17';
-import {readerReport,taskText,localOverview} from './reader.mjs?v=17';
-import {drawReport} from './pane.mjs?v=17';
+import {draft,feedback} from './teacher.mjs?v=18';
+import {example,exampleReview} from './example.mjs?v=18';
+import {readerReport,taskText,localOverview} from './reader.mjs?v=18';
+import {drawReport} from './pane.mjs?v=18';
 import db from './data.mjs?v=13';
 import {review} from './engine.mjs?v=13';
-import {makeWord,makePDF,readFile} from './formats.mjs?v=17';
+import {makeWord,makePDF,readFile} from './formats.mjs?v=18';
 import {interpret,counter} from './flow.mjs?v=13';
 
 const $=id=>document.getElementById(id);
@@ -304,3 +304,4 @@ function openGPT(r){
 $('popup').onclose=()=>{onlineAbort?.abort();onlineAbort=null;$('inside').replaceChildren();};
 if(new URLSearchParams(location.search).get('sample')==='mentor')$('mentor').click();
 if(new URLSearchParams(location.search).get('sample')==='school')$('try').click();
+if(sample&&new URLSearchParams(location.search).get('view')==='notes')$('modes').querySelector('[aria-controls="notes"]')?.click();

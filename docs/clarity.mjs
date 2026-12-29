@@ -74,3 +74,41 @@ export function scoringView(r){
  }
  return {brief:'',metrics};
 }
+
+// The student's paragraph is the citation. Keep a single continuous note below it.
+// When no note was supplied, use at most one relevant school observation for a
+// paragraph, without duplicating the score table or displaying empty fields.
+export function annotatedDraft(r){
+ const groups=r.paras.map((text,i)=>({text,p:i+1,notes:[],ranges:[]}));
+ const used=new Set();
+ const add=(q,comment,move)=>{
+  const g=groups[q.p-1],start=g.text.indexOf(q.text);
+  if(start<0)return;
+  const parts=[comment,move].map(s=>s.trim()).filter(s=>s&&!used.has(s)&&used.add(s));
+  if(!parts.length)return;
+  const note=parts.map((s,i)=>i&&!/[。！？.!?…”」]$/u.test(parts[i-1])?'。'+s:s).join('');
+  g.notes.push({start,note});
+  if(q.text.length<g.text.length&&q.text.length<=150)g.ranges.push([start,start+q.text.length]);
+ };
+ for(const c of r.comments||[])add(c.quote,c.comment,c.move);
+ const table=scoringView(r).metrics;
+ const items=(r.findings||[]).flatMap(f=>f.items)
+   .filter(t=>!table.some(m=>m.reason===t.analysis||m.action===t.revision))
+   .sort((a,b)=>Number(!!b.personal)-Number(!!a.personal)||b.rank-a.rank);
+ let left=3-(r.comments?.length||0);
+ for(const t of items){
+  if(left<=0)break;
+  if(groups[t.resource.p-1].notes.length)continue;
+  add(t.resource,t.analysis,t.revision);left--;
+ }
+ return groups.map(({p,text,notes,ranges})=>{
+  const note=notes.sort((a,b)=>a.start-b.start).map(x=>x.note).join('');
+  const spans=[];
+  for(const [start,end] of ranges.sort((a,b)=>a[0]-b[0])){
+   const last=spans.at(-1);
+   if(last&&start<=last[1])last[1]=Math.max(end,last[1]);
+   else spans.push([start,end]);
+  }
+  return {p,text,note,spans};
+ });
+}

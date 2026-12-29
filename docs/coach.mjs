@@ -123,9 +123,21 @@ export function planRevision(r,raw){
     if(!main.action)add('use','按题意决定是否继续展开','如果原题追问参与方式，'+g.next[3]+'只问选择理由时，写到你为什么看重这项条件就可以。');
    }
    if(spare&&stepsOut.length<3){
-    const advice='试着删掉'+detail(spare.resource)+'。如果'+focus+'已经能解释你的选择，省下这句就好。若要保留，'+spare.revision;
-    add('economy','给第二项资源做一次取舍',advice);
-    note(part(spare.resource),'这一处新名称没有带来与前文不同的选择理由。读者的注意力被分到了另一项资源上。',advice);
+    const target=part(spare.resource);
+    const peers=items.filter(x=>x!==main&&x.rank<2&&target?.s.includes(x.resource));
+    const list=peers.length>1;
+    if(target&&!target.s.includes(main.resource)&&main.detail){
+     const clause=list?'这些名字':'这个名字';
+     const next=lines[lines.indexOf(target)+1];
+     const adjacent=target!==first&&next&&next.p>target.p?'从上一句直接读到下一段':'把前后文连起来读';
+     const cue=list&&peers.length===2&&peers.every(x=>x.resource.length<45)?peers.map(x=>detail(x.resource)).join('和'):list?'并排出现的这几个名字':detail(spare.resource);
+     add('economy','把篇幅留给你最想做的事','先试着删掉'+cue+'。如果'+focus+'已经解释了你为什么想来，就不必再添名字。');
+     note(target,'试着遮住这句，'+adjacent+'。少了'+clause+'，你想在'+focus+'做的事还说得清吗？',list?'如果读起来更顺，这句就可以删。要是其中有一项能帮你解决前面没解决的问题，只留下那一项，写清它能帮上哪一步。':'如果没有少掉一个重要理由，就把这句删掉。若想留下它，'+spare.revision);
+    }else if(target){
+     const advice='先挑出最想用的一项。'+g.next[0]+'其余名称如果说不出用途，可以省掉。';
+     add('economy','给这句话留一个重点',advice);
+     note(target,'读完这句，我还不知道你会先选哪一个。',advice);
+    }
    }
    if((r.type==='combined'||r.type==='wharton')&&stepsOut.length<3)add(r.type==='combined'?'method':'judgment','核对专业或议题的理由',discipline(content)||'从'+excerpt(start)+'解释你为什么想用这个领域的方法继续追问，再接回学院能提供的条件。');
   }else{

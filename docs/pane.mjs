@@ -1,20 +1,13 @@
-import {evidenceRows,guideFor} from './links.mjs?v=13';
-import {readingGuide,scoringView} from './clarity.mjs?v=17';
+import {annotatedDraft,readingGuide,scoringView} from './clarity.mjs?v=18';
 
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{
  const p=el('div','','labeled '+cls);
  p.append(el('strong',k),el('p',s));return p;
 };
-const section=(id,label,sub='')=>{
- const x=el('section','','reportBlock');x.id=id;x.tabIndex=-1;
- x.append(el('h2',label));
- if(sub)x.append(el('p',sub,'caption'));
- return x;
-};
 function evidence(title,e){
  const x=el('div','',e?'citation':'citation empty');
- x.append(el('b',title+(e?'　·　第 '+e.p+' 段':'')),el('blockquote',e?.text||'未找到对应原文'));
+ x.append(el('b',title+(e?'　·　第 '+e.p+' 段':'')),el('blockquote',e?.text||''));
  return x;
 }
 function points(m){
@@ -36,7 +29,8 @@ function dimensions(r){
   for(const c of m.checks){
    const item=el('section','','checkPart'),h=el('div','','rowHead');
    h.append(el('b',c.label),points(c));
-   item.append(h,el('p',c.reason),evidence('原文',c.quote));
+   item.append(h,el('p',c.reason));
+   if(c.quote)item.append(evidence('原文',c.quote));
    read.append(item);
   }
   const guide=el('details','','guideExample'),q=readingGuide(r,m);
@@ -47,30 +41,25 @@ function dimensions(r){
  }
  x.append(list);return x;
 }
-function resources(r){
- const x=section('links','学校与我的关联','六种写法供你选择。讲透一条理由就可以，没写到的类别不单独扣分。');
- const selected=r.findings.find(f=>f.items.length)||r.findings[0];
- for(const f of r.findings){
-  const card=el('details','','routeCard');card.open=f===selected;
-  const h=el('summary'),count=f.items.length;
-  h.append(el('b',f.name),el('span',count?(count===1?f.items[0].status:count+' 处提及'):'未提及',count?'status':'status absent'));
-  card.append(h);
-  for(const [i,item] of f.items.entries()){
-   const part=el('div','','routeItem');
-   if(count>1)part.append(el('h3',(i+1)+'　'+item.status));
-   part.append(leaf('判断',item.analysis),leaf('怎么改',item.revision,'direction'));
-   const quotes=el('div','','linkEvidence');
-   const rows=evidenceRows(f.key,item);
-   for(const field of rows)if(field.quote)quotes.append(evidence(field.label,field.quote));
-   const missing=rows.filter(t=>!t.quote).map(t=>t.label);
-   if(missing.length)quotes.append(el('p','没有找到相应原文的部分有「'+missing.join('」「')+'」。','caption'));
-   part.append(quotes);card.append(part);
+function manuscript(r){
+ const blocks=annotatedDraft(r);
+ const annotated=blocks.some(p=>p.note);
+ const title=annotated?'原文批注':'文书原稿';
+ const x=el('section','','reportBlock');x.id='notes';x.setAttribute('aria-label',title);
+ if(r.prompt||r.presetName)x.append(el('p',r.prompt||r.presetName,'draftQuestion'));
+ for(const {text,spans,note} of blocks){
+  const group=el('div','','passage');
+  const p=el('p','','draftPara');
+  let offset=0;
+  for(const [lo,hi] of spans){
+   p.append(document.createTextNode(text.slice(offset,lo)),el('mark',text.slice(lo,hi)));
+   offset=hi;
   }
-  const help=el('details','','guideExample');help.open=!count;
-  help.append(el('summary','这种关联怎么写？'),el('p',f.how),leaf('虚构示例',guideFor(f.key).example));
-  card.append(help);x.append(card);
+  p.append(document.createTextNode(text.slice(offset)));group.append(p);
+  if(note)group.append(el('p',note,'marginNote'));
+  x.append(group);
  }
- return x;
+ return [title,x];
 }
 function scoreCard(r,open){
  const box=document.getElementById('scoreCard');
@@ -96,20 +85,7 @@ export function drawReport(r,summary,body,nav){
  const view={...r,metrics};
  summary.replaceChildren(...(brief?[el('p',brief,'impression')]:[]));
  const grade=dimensions(view);
- const sections=[['维度评分',grade]];
- if(r.comments?.length){
-  const notes=section('notes','原文批注');
-  for(const c of r.comments){
-   const n=el('article','','teacherNote');
-   n.append(evidence('原文',c.quote),el('p',c.comment),leaf('怎么改',c.move,'direction'));
-   notes.append(n);
-  }
-  sections.push(['原文批注',notes]);
- }
- if(r.findings.length)sections.push(['选校证据',resources(r)]);
- const text=section('original','文书原稿',r.length);
- r.paras.forEach((s,i)=>{const p=el('p','','draftPara');p.append(el('small','第 '+(i+1)+' 段'),document.createTextNode(s));text.append(p);});
- sections.push(['原稿',text]);
+ const sections=[['维度评分',grade],manuscript(r)];
  const lead=document.getElementById('lead');
  const choose=(current,index,initial=false)=>{
   const scrolled=!initial&&nav.parentNode.getBoundingClientRect().top<0;
