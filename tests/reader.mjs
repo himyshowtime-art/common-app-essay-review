@@ -19,11 +19,17 @@ assert(rows.indexOf(r.summary)>=0&&rows.indexOf(r.summary)<rows.indexOf('维度�
 assert(!/模拟招生官|读者印象与追问|读者感受|主线判断|保留主线/.test(rows));
 const labeled=readerReport(original,{...exampleReview,impression:'模拟招生官总评：'+exampleReview.impression});
 assert.equal(labeled.summary,exampleReview.impression);
-assert(rows.indexOf('维度评分')>rows.indexOf('下一稿先改什么'));
+assert(!/下一稿先改什么|值得保留\n|先改这里\n/.test(rows));
+const reportStart=reportRows(r),firstGrid=reportStart.findIndex(a=>a.header);
+assert.equal(firstGrid,3);
+assert.equal(reportStart[0].score,r.score+' / 100');
+assert.equal(reportStart[firstGrid+1].cells[0],r.priorities[0].name);
+assert(!reportStart.slice(0,firstGrid+r.metrics.length+1).some(a=>a.page));
+assert.equal(reportStart.find(a=>a.page)?.s,'原文批注');
 assert(!/需本人确认|逐句|修订全文|原句|改句/.test(rows));
-for(const record of [r.summary,r.doubt,...r.priorities.map(p=>p.step),...r.metrics.flatMap(m=>[m.reason,m.direction,m.quote.text])])assert(rows.includes(record));
+for(const record of [r.summary,...r.priorities.map(p=>p.step),...r.metrics.flatMap(m=>[m.reason,m.quote.text])])assert(rows.includes(record));
 const xml=await xmlFromZip(makeWord(r));
-assert(xml.includes(r.doubt));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,23);
+assert(xml.indexOf('<w:tbl>')<xml.indexOf('<w:pageBreakBefore/>'));assert(!xml.includes('commentRangeStart'));assert.equal((xml.match(/<w:tr>/g)||[]).length,23);
 const task=taskText(original);
 for(const word of ['impression','findings','personal','resource','action','research','mechanism','课程','本科研究机会','社团','跨院','原文','未选用的路径不扣分'])assert(task.includes(word));
 const local=localOverview(original);
@@ -179,7 +185,9 @@ assert(!report14.some(a=>a.s.includes('常见不足') || a.bg));
 assert(!xml.includes('<w:shd'));
 assert(report14.some(a=>a.cells?.[2]==='为什么这样评'&&a.cells[3]==='下一稿怎么改'));
 for(const m of r.metrics){
- assert(report14.slice(0,appendix14).some(a=>a.cells?.[0]===m.name&&a.cells[2].includes(m.reason)&&a.cells[3]===m.direction));
+ const step=r.priorities.find(p=>p.key===m.key)?.step||m.direction;
+ const matched=report14.slice(0,appendix14).filter(a=>a.cells?.[0]===m.name&&a.cells[2].includes(m.reason)&&a.cells[3]===step);
+ assert.equal(matched.length,1);
 }
 assert(report14.slice(appendix14).some(a=>a.s.includes('换一所学校，我的计划')));
 const noPrompt=localOverview(review({essay:'I moved the microphone.',prompt:''},{dimensions:true}));

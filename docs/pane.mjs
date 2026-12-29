@@ -1,5 +1,5 @@
 import {evidenceRows,guideFor} from './links.mjs?v=13';
-import {readingGuide,reviewNote} from './clarity.mjs?v=16';
+import {readingGuide,scoringView} from './clarity.mjs?v=17';
 
 const el=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;e.className=cls;return e;};
 const leaf=(k,s,cls='')=>{
@@ -23,13 +23,13 @@ function points(m){
  return score;
 }
 function dimensions(r){
- const x=section('scores','维度评分',r.metrics.length+' 个维度，共 '+r.metrics.flatMap(m=>m.checks).length+' 个小项。展开每一项可对照原文。');
+ const x=el('section','','reportBlock');x.id='scores';x.setAttribute('aria-label','维度评分');
  const list=el('div','','dimTable');
  for(const [i,m] of r.metrics.entries()){
   const row=el('article','','dimRow');
   row.id='metric-'+i;row.tabIndex=-1;
   const head=el('div','','rowHead');head.append(el('h3',m.name),points(m));
-  row.append(head,leaf('评分依据',m.reason),leaf('怎么改',m.direction,'direction'));
+  row.append(head,leaf('评分依据',m.reason),leaf(m.priority?'优先修改':'怎么改',m.action,'direction'));
   if(m.limited)row.append(el('p','现有的选校证据限制了这一项的得分。','caption'));
   const read=el('details','','checkList');
   read.append(el('summary','查看原文和分项得分（'+m.checks.length+'）'));
@@ -92,23 +92,11 @@ function scoreCard(r,open){
  box.replaceChildren(total,list);
 }
 export function drawReport(r,summary,body,nav){
- const top=el('div','','impression'),note=reviewNote(r);
- for(const paragraph of note.intro)top.append(el('p',paragraph));
- if(note.keep)top.append(leaf('值得保留',note.keep));
- if(note.missing)top.append(leaf('先改这里',note.missing));
- if(note.question)top.append(el('p',note.question,'followUp'));
- summary.replaceChildren(top);
- const plan=section('priorities','下一稿先改什么');
- r.priorities.forEach((p,i)=>{
-  const a=el('article','','priority'),copy=el('div');
-  if(p.title!==p.name)copy.append(el('h3',p.title));
-  copy.append(el('p',p.step));
-  a.append(el('span',String(i+1).padStart(2,'0'),'stepIndex'),copy);
-  plan.append(a);
- });
- if(!r.reader)plan.append(el('p','本机根据文字线索估分，可能漏读上下文。','caption'));
- const grade=dimensions(r);
- const sections=[['总评与建议',plan],['维度评分',grade]];
+ const {brief,metrics}=scoringView(r);
+ const view={...r,metrics};
+ summary.replaceChildren(...(brief?[el('p',brief,'impression')]:[]));
+ const grade=dimensions(view);
+ const sections=[['维度评分',grade]];
  if(r.comments?.length){
   const notes=section('notes','原文批注');
   for(const c of r.comments){
@@ -125,7 +113,7 @@ export function drawReport(r,summary,body,nav){
  const lead=document.getElementById('lead');
  const choose=(current,index,initial=false)=>{
   const scrolled=!initial&&nav.parentNode.getBoundingClientRect().top<0;
-  lead.hidden=current!==plan;
+  lead.hidden=current!==grade;
   for(const [,node,b] of sections){
    node.hidden=node!==current;
    b.setAttribute('aria-pressed',String(node===current));
@@ -142,10 +130,10 @@ export function drawReport(r,summary,body,nav){
  nav.replaceChildren();body.replaceChildren();
  for(const item of sections){
   const [label,node]=item,b=el('button',label);item.push(b);
-  b.setAttribute('aria-controls',node===plan?'lead priorities':node.id);
+  b.setAttribute('aria-controls',node===grade?'lead scores':node.id);
   b.onclick=()=>choose(node);
   nav.append(b);body.append(node);
  }
- scoreCard(r,i=>choose(grade,i));
- choose(plan,undefined,true);
+ scoreCard(view,i=>choose(grade,i));
+ choose(grade,undefined,true);
 }

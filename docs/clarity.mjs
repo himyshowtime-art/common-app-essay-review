@@ -43,16 +43,34 @@ export function readingGuide(r,m){
  return {question:item?.[0]||(r.location&&place[m.key])||prompts[m.key]||m.high,example:item?.[1]||''};
 }
 
-// Present a single editorial note. Internal classification labels never become headings.
-export function reviewNote(r){
- const d=r.diagnosis,seen=new Set(r.priorities.map(p=>p.step.trim()));
- const once=s=>{
-  const t=s?.trim();
-  if(!t||seen.has(t))return '';
-  seen.add(t);return t;
- };
- const intro=[once(r.summary),once(d?.why)].filter(Boolean);
- const keep=once(d?.keep),missing=once(d?.missing);
- const question=r.reader||(/[?？]$/.test(r.doubt)&&!/[?？]/.test([missing,...intro].join('')))?once(r.doubt):'';
- return {intro,keep,missing,question};
+// One short assessment and a single action per criterion. Keep the score data intact.
+export function scoringView(r){
+ const tasks=new Map();
+ const used=new Set();
+ for(const p of r.priorities||[]){
+  const step=p.step.trim();
+  if(!step||used.has(step))continue;
+  used.add(step);
+  if(!tasks.has(p.key))tasks.set(p.key,[]);
+  tasks.get(p.key).push(step);
+ }
+ const byKey=new Map(r.metrics.map(m=>[m.key,m]));
+ const metrics=[];
+ for(const key of new Set([...tasks.keys(),...byKey.keys()])){
+  const m=byKey.get(key);
+  if(!m)continue;
+  const steps=tasks.get(key);
+  metrics.push({...m,priority:!!steps,action:steps?steps.join(' '):m.direction});
+ }
+ // Prefer complete sentences. Avoid a fragment or an unfinished quote in a short header.
+ const choice=r.reader?[r.summary,r.diagnosis?.why]:[r.diagnosis?.why,r.summary];
+ for(const t of choice){
+  if(!t||used.has(t)||metrics.some(m=>m.action===t||m.reason===t))continue;
+  const lines=t.trim().split(/(?<=[。！？])(?=[^”’」』】])/u);
+  const first=lines[0];
+  const two=lines.slice(0,2).join('');
+  const brief=two.length<=90?two:first;
+  if(brief&&brief.length<=98)return {brief,metrics};
+ }
+ return {brief:'',metrics};
 }

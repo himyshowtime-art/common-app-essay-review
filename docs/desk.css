@@ -118,25 +118,21 @@ select,input{height:45px;padding:6px 9px;margin-top:5px;font-size:16px;font-weig
 #modes button[aria-pressed="true"]{font-weight:700}
 #modes button[aria-pressed="true"]:after{position:absolute;content:"";height:3px;border-radius:2px;bottom:-1px;left:0;right:0;background:currentColor}
 #lead,#details{padding-inline:var(--inset)}
-#lead{padding-top:28px}
+#lead{padding-top:23px}
+.impression{font-size:calc(var(--copy) + 1px);line-height:1.75;color:var(--title)}
+#details>#scores{padding-top:0}
+#scores .dimTable{margin-top:18px}
+#scores .dimRow{padding:19px 0}
+#scores .dimRow:last-child{padding-bottom:0}
 #details{padding-bottom:30px}
 #details>section{padding-top:26px}
-#details>section#priorities{border-top:1px solid var(--line);margin-top:25px;padding-top:24px}
 .readingPanel h2{font-size:var(--heading);letter-spacing:-.01em}
 .readingPanel h3{font-size:var(--subtitle)}
-.impression>p:first-child{font-size:calc(var(--copy) + 1px);color:var(--title);line-height:1.78}
-.impression>p+p{margin-top:10px}
-.impression>p+.labeled{margin-top:19px}
-.followUp{padding-left:calc(4.3em + 16px);margin-top:6px}
-.impression>p+.followUp{padding-left:0}
 .labeled{display:grid;grid-template-columns:4.3em minmax(0,1fr);gap:16px;margin-top:11px}
 .labeled strong{font-weight:650}
 .labeled p{min-width:0}
 .direction strong{color:var(--blue)}
 .caption{font-size:var(--small);color:var(--sub);margin-top:8px;line-height:1.65}
-.priority{display:grid;grid-template-columns:31px minmax(0,1fr);align-items:start;gap:12px;margin-top:22px}
-.stepIndex{font-size:var(--subtitle);font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue);line-height:1.36}
-.priority h3+p{margin-top:5px}
 summary{cursor:pointer;color:var(--blue);font-size:var(--small,16px);font-weight:600;list-style:none;display:flex;align-items:center;gap:10px;min-height:34px}
 summary::-webkit-details-marker{display:none}
 summary:after{content:"";width:7px;height:7px;border-bottom:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-right:4px;flex-shrink:0}
@@ -277,9 +273,7 @@ dialog::backdrop{background:#0c172c70}
  #modes button{padding-inline:0;font-size:clamp(13px,3.45vw,15px);height:52px}
  #lead,#details>section{padding-top:20px}
  .labeled{display:block;margin-top:14px}
- .followUp{padding-left:0}
  .labeled strong{display:block;margin-bottom:3px}
- .priority{grid-template-columns:24px 1fr;gap:7px;margin-top:17px}
  .routeCard>summary{flex-wrap:wrap;gap:7px}
  .routeCard>summary b{font-size:var(--copy)}
  .routeCard>summary .status{font-size:14px}

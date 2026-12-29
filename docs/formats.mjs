@@ -1,4 +1,4 @@
-import {readingGuide,reviewNote} from './clarity.mjs?v=16';
+import {readingGuide,scoringView} from './clarity.mjs?v=17';
 import {evidenceRows,guideFor} from './links.mjs?v=13';
 const enc=new TextEncoder(),bytes=s=>enc.encode(s),decode=a=>new TextDecoder('utf8',{fatal:true}).decode(a);
 const safe=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -62,31 +62,15 @@ export function reportRows(r){
  const row=(cells,header=false)=>put(cells.join('    '),widths===narrow?10:10.5,ink,header,0,{cells,header,widths});
  const label=e=>e?'第 '+e.p+' 段  '+e.text:'未找到对应原文';
  const evidence=(name,e)=>put(name+'    '+label(e),10.5,ink,false,3,{keep:true,prefix:name});
+ const {brief,metrics}=scoringView(r);
+ const total=r.score+' / 100';
  const meta=[r.school!=='通用评阅'?r.school:'',r.length,r.source].filter(Boolean).join('   ·   ');
- put(r.name,18,title,true,2);
- put(meta,10.5,dim,false,10);
- const note=reviewNote(r);
- put(r.score+' / 100',19,accent,true,7,{head:true});
- for(const paragraph of note.intro)put(paragraph,12,ink,false,8);
- if(note.keep){heading('值得保留');put(note.keep);}
- if(note.missing){heading('先改这里');put(note.missing);}
- if(note.question)put(note.question,11.5,title,false,8);
- for(const s of r.warnings)put(s,10.5,gold);
- subtitle('下一稿先改什么');
- r.priorities.forEach((p,i)=>{
-  const n=String(i+1).padStart(2,'0');
-  if(p.title!==p.name){
-   heading(n+'    '+p.title,12);
-   put(p.step,11.5,ink,false,8);
-  }else put(n+'    '+p.step,11.5,ink,false,9,{prefix:n});
- });
- put(r.reader?'分数仅供改稿参考。':'本机根据文字线索估分，可能漏读上下文。分数仅供改稿参考。',10,dim);
- subtitle('维度评分',true);
- put('每行对应一个维度。想对照自己的原文，可以翻到「分项评分与证据」。',10.5,dim,false,8);
- row(['评估维度','得分','为什么这样评','下一稿怎么改'],true);
- for(const m of r.metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 这项得分受现有选校证据限制。':''),m.direction]);
- put('合计    '+r.score+' / 100',12,title,true,4,{head:true});
- put('各维度得分相加即为总分。不同维度的满分不同。',10.5,dim);
+ put(r.name+'\t'+total,17,title,true,3,{score:total,keep:true});
+ put(meta,10.5,dim,false,8,{keep:true});
+ if(brief)put(brief,11.5,ink,false,9,{keep:true});
+ for(const s of r.warnings)put(s,10.5,gold,false,4,{keep:true});
+ row(['维度评分','得分','为什么这样评','下一稿怎么改'],true);
+ for(const m of metrics)row([m.name,m.points+' / '+m.weight,m.reason+(m.limited?' 这项得分受现有选校证据限制。':''),m.action]);
  if(r.comments?.length){
   subtitle('原文批注',true);
   for(const [i,n] of r.comments.entries()){
@@ -145,12 +129,13 @@ export function reportRows(r){
 }
 export function makeWord(r){
  const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',rn='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
- function para({s,sz,c,b,gap,head,page,keep,prefix}){
-  const pr=(head||keep?'<w:keepNext/>':'')+'<w:keepLines/>'+(page?'<w:pageBreakBefore/>':'');
+ function para({s,sz,c,b,gap,head,page,keep,prefix,score}){
+  const pr=(head||keep?'<w:keepNext/>':'')+'<w:keepLines/>'+(page?'<w:pageBreakBefore/>':'')+(score?'<w:tabs><w:tab w:val="right" w:pos="10200"/></w:tabs>':'');
   const run=(bold,color)=>'<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(bold?'<w:b/><w:bCs/>':'')+'<w:color w:val="'+color+'"/><w:sz w:val="'+Math.round(sz*2)+'"/></w:rPr>';
   const lead=prefix?'<w:r>'+run(true,accent)+'<w:t>'+safe(prefix)+'</w:t></w:r>':'';
-  const lines=s.slice(prefix?.length||0).split('\n').map(line=>'<w:t xml:space="preserve">'+safe(line)+'</w:t>').join('<w:br/>');
-  return '<w:p><w:pPr>'+pr+'<w:spacing w:line="'+Math.round(sz*29)+'" w:lineRule="atLeast" w:after="'+(gap*20)+'" w:before="'+(head?70:0)+'"/></w:pPr>'+lead+'<w:r>'+run(b,c)+lines+'</w:r></w:p>';
+  const tail=score?'<w:r>'+run(true,accent)+'<w:tab/><w:t>'+safe(score)+'</w:t></w:r>':'';
+  const lines=(score?s.split('\t')[0]:s.slice(prefix?.length||0)).split('\n').map(line=>'<w:t xml:space="preserve">'+safe(line)+'</w:t>').join('<w:br/>');
+  return '<w:p><w:pPr>'+pr+'<w:spacing w:line="'+Math.round(sz*29)+'" w:lineRule="atLeast" w:after="'+(gap*20)+'" w:before="'+(head?70:0)+'"/></w:pPr>'+lead+'<w:r>'+run(b,c)+lines+'</w:r>'+tail+'</w:p>';
  }
  const table=rows=>{
   const w=rows[0].widths.map(x=>x*20);
@@ -242,7 +227,7 @@ export async function makePDF(r){
  };
  const content=reportRows(r).map(a=>{
   if(a.cells)return tableRow(a);
-  const text=wrap(a.s,500,a.sz,a.b),ht=a.sz*1.5;
+  const text=wrap(a.score?a.s.split('\t')[0]:a.s,a.score?397:500,a.sz,a.b),ht=a.sz*1.5;
   return {...a,text,ht,h:text.length*ht+a.gap+(a.head?4:0)};
  });
  let th;
@@ -265,6 +250,10 @@ export async function makePDF(r){
   while((content[ix]?.head||content[ix]?.keep||content[ix]?.header)&&content[ix+1])need+=content[++ix].h;
   if(a.page||(y+Math.min(need,735)>797&&y>51)){await finish();start();}
   if(a.head)y+=4;
+  if(a.score){
+   font(sz,true);
+   paint(a.score,550-c.measureText(a.score).width,y+sz,sz,accent,true);
+  }
   for(const s of a.text){
    if(y+ht>797){await finish();start();}
    if(a.prefix&&s===a.text[0]&&s.startsWith(a.prefix)){
